@@ -4,10 +4,15 @@
   "private": true,
   "description": "Finnish vehicle catalog (make, model, year, dimensions) built from Traficom open data",
   "type": "module",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "download": "node scripts/download.ts",
     "build": "node scripts/build.ts",
+    "split": "node scripts/split.ts",
+    "site": "npm run split && rm -rf site && mkdir -p site && cp demo/index.html site/ && cp -r dist/data site/data && esbuild demo/main.ts --bundle --format=esm --target=es2022 --minify --outfile=site/main.js",
+    "demo": "npm run site && npx --yes serve site",
     "test": "node --test test/",
     "typecheck": "tsc --noEmit"
   },
@@ -16,6 +21,7 @@
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
+    "esbuild": "0.28.2",
     "typescript": "^5.9.0"
   }
 }

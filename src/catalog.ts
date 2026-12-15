@@ -1,6 +1,9 @@
 import { Readable } from 'node:stream';
 import { parse } from 'csv-parse';
 import { clean, type Dim } from './plausible.ts';
+import type { MakeEntry, YearEntry } from './types.ts';
+
+export type { DimStats, YearEntry, ModelEntry, MakeEntry } from './types.ts';
 import {
   cleanDisplay, familyOf, isAllCaps, loadMappings, makeKey, median, modelKey, prettify, stripModelNoise, type Mappings,
 } from './normalize.ts';
@@ -26,10 +29,6 @@ export interface BuildOptions {
   minYear: number;
 }
 
-export interface DimStats { median: number; min: number; max: number; n: number }
-export interface YearEntry { year: number; vehicles: number; complete: boolean; dimensions: Partial<Record<Dim, DimStats>> }
-export interface ModelEntry { name: string; years: YearEntry[] }
-export interface MakeEntry { name: string; models: ModelEntry[] }
 export interface Result { makes: MakeEntry[]; unmapped: { make: string; model: string; vehicles: number; allCaps: boolean }[]; stats: Record<string, number> }
 
 export async function buildCatalog(csv: Readable, opts: BuildOptions): Promise<Result> {

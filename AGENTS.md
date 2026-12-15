@@ -31,6 +31,7 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 - Pipeline works end to end locally (~1 min for 5.26 M rows) and has a CI workflow (not yet run on GitHub).
 - Last build: ~2.73 M passenger cars, ~8,400 combinations, 70 makes, ~1,300 models. 99.8 % of kept vehicles belong to combinations with all four dimensions.
+- Per-make output: `npm run split` writes `dist/data/index.json` + `makes/<slug>.json`; `src/index.ts` is the browser-safe client (`createCatalogClient`). Demo in `demo/` (plain HTML/TS, bundled by esbuild via `npm run site` into `site/`), deployed by `.github/workflows/pages.yml` (not yet run; needs Pages source set to "GitHub Actions").
 - Normalization covers the top makes reasonably; BMW/Mercedes families work.
 
 ## Backlog (rough priority)
@@ -40,7 +41,7 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 3. Strip variant junk from model names (`Hiace 2.5 D-4D…`, `ID. BUZZ GTX…`, `S60 T6 Twin Engine`, `V40 (cross Country)`, `CLE 300 4MATIC`); consider more family rules (Volvo, VW, Audi, old Mercedes `190E`, `300 SL`, `R 280 CDI`, old Volvo numbers).
 4. Mercedes cars with missing `kaupallinenNimi` (~10,900) are dropped; consider recovering the class from `mallimerkinta`.
 5. Old cars (<2005) are often missing height: decide on patching (external source) or leaving partial.
-6. Decide the npm package API and file layout (single JSON vs per-make files, ESM types) and the release process (needs owner approval, attribution to Traficom CC BY 4.0).
+6. Finish the npm package (client API and per-make layout exist; still needs `exports`/`files`, type declarations, data bundling) and the release process (needs owner approval, attribution to Traficom CC BY 4.0).
 7. Add a basic sanity check to CI (e.g. fail if the number of makes/combinations drops sharply versus expectations).
 
 ## Useful facts
