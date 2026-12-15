@@ -1,0 +1,15 @@
+import duckdb
+c=duckdb.connect('v.db')
+def q(s,n=60):
+    r=c.execute(s); print([d[0] for d in r.description])
+    for x in r.fetchmany(n): print(x)
+    print()
+q("select count(distinct make), count(distinct upper(make)), count(distinct regexp_replace(upper(make),'[^A-Z0-9]','','g')) from t where cls in ('M1','M1G')")
+q("select make,count(*) n from t where cls in ('M1','M1G') group by 1 order by 2 desc limit 45")
+print("## case variants of same upper(make) in M1")
+q("""select upper(make) u, list(make||':'||n order by n desc) v from (select make,count(*) n from t where cls in ('M1','M1G') group by 1) group by 1 having count(*)>1 order by sum(n) desc limit 25""")
+print("## punctuation/space variants")
+q("""select k, list(make||':'||n order by n desc) v from (select regexp_replace(upper(make),'[^A-Z0-9]','','g') k, make, count(*) n from t where cls in ('M1','M1G') group by 1,2) group by 1 having count(distinct make)>1 order by sum(n) desc limit 30""")
+print("## makes with few vehicles (long tail)")
+q("select count(*) filter(where n<10) lt10, count(*) filter(where n<100) lt100, count(*) tot from (select make,count(*) n from t where cls in ('M1','M1G') group by 1)")
+q("select make,n from (select make,count(*) n from t where cls in ('M1','M1G') group by 1) where n<5 order by random() limit 25")

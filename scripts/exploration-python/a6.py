@@ -1,0 +1,27 @@
+import duckdb
+c=duckdb.connect('v.db')
+exec(open('a5.py').read().split('print("## vehicle-level')[0].split("c=duckdb.connect('v.db')")[1])
+def q(s,n=120):
+    r=c.execute(s); print([d[0] for d in r.description])
+    for x in r.fetchmany(n): print(x)
+    print()
+print("## top 100 models (make+model, all years)")
+q("""with g as (select mk,md,use_year,count(*) n, count(*) filter(where ok4) nok from p2 where md<>'' group by all),
+ m as (select mk,md,sum(n) veh,sum(nok) vok,count(*) nyears,count(*) filter(where nok>0) nyears_ok,min(use_year) y0,max(use_year) y1 from g group by 1,2 order by veh desc limit 100)
+ select mk,md,veh,round(100*vok/veh,1) pct_ok4,nyears,nyears_ok,y0,y1 from m order by veh desc""",100)
+print("## top100 summary")
+q("""with g as (select mk,md,use_year,count(*) n, count(*) filter(where ok4) nok from p2 where md<>'' group by all),
+ m as (select mk,md,sum(n) veh,sum(nok) vok,count(*) nyears,count(*) filter(where nok>0) nyears_ok from g group by 1,2 order by veh desc limit 100)
+ select sum(veh) veh,round(100*sum(vok)/sum(veh),2) pct_ok4, sum(nyears) model_years, sum(nyears_ok) model_nyears_ok, round(100*sum(nyears_ok)/sum(nyears),2) pct_my_ok, min(round(100*vok/veh,1)) worst from m""")
+print("## top 100 model-year combos")
+q("""with g as (select mk,md,use_year,count(*) n, count(*) filter(where ok4) nok from p2 where md<>'' group by all order by n desc limit 100)
+ select count(*), sum(n), sum(nok), count(*) filter(where nok=0) combos_no_ok, round(100*sum(nok)/sum(n),2) from g""")
+print("## coverage by use_year decade")
+q("select (use_year//5*5) y5, count(*) n, round(100*avg(has4::int),1) has4, round(100*avg((hei is not null)::int),1) hei, round(100*avg((len is not null)::int),1) len from p2 where use_year>=1985 group by 1 order by 1")
+print("## lowest-coverage popular models (veh>=2000)")
+q("""with g as (select mk,md,count(*) veh,round(100*avg(ok4::int),1) p from p2 where md<>'' group by all having count(*)>=2000) select * from g order by p limit 12""")
+print("## what's missing, M1 no has4")
+q("select count(*) filter(where len is null) nolen, count(*) filter(where wid is null) nowid, count(*) filter(where hei is null) nohei, count(*) filter(where mass is null) nomass, count(*) from p2 where not has4")
+q("select make,count(*) n from p2 where not has4 group by 1 order by 2 desc limit 8")
+print("## model-name prefix noise: model starts with legacy pattern / contains cm3 or hyphen specs")
+q("select count(*) filter(where regexp_matches(comname,'^\\d[A-Z]? ')) legacy_prefix, count(*) filter(where regexp_matches(comname,'(?i)\\d+ ?cm3|\\(.{2}\\) ')) with_bodyspec, count(*) filter(where comname<>upper(comname) and comname<>lower(comname)) mixed, count(*) filter(where comname is null) null_ from p2")

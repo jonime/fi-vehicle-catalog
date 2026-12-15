@@ -1,0 +1,40 @@
+name: Build catalog
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * 1'
+  pull_request:
+    paths: ['src/**', 'scripts/**', 'data/**', 'test/**', 'package*.json']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Cache Traficom download
+        uses: actions/cache@v4
+        with:
+          path: .cache
+          key: traficom-${{ github.run_id }}
+          restore-keys: traficom-
+      - run: npm run download
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: catalog
+          path: |
+            dist/catalog.json
+            dist/unmapped.csv
+          retention-days: 30

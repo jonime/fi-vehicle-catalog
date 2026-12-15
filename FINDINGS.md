@@ -1,0 +1,192 @@
+# Traficom data feasibility (fi-vehicle-catalog) – measurement results
+
+Measured 2026-12-15. Sources: `Ajoneuvorekisteri.zip` (CSV; file name says snapshot **2026-09-30**, zip updated 2026-10-14, 206 MB → 956 MB CSV) and the OData service `AjoneuvorekisteriVer2` (`/api/v13`). License CC BY 4.0 (attribution required). Large files live in `.cache/exploration/` (git-ignored); analysis scripts are in `scripts/exploration-python/` (DuckDB, Python).
+
+"Passenger car" = classes **M1 + M1G** (off-road M1): 2,752,156 vehicles (5,260,993 rows in the whole register). M1 only: 2,632,274.
+
+## TL;DR
+
+- Dimensions (length, width, height, mass) are present directly, in **mm and kg**. There is **no model year**; the best proxy is the year of `kayttoonottopvm` (date of first use).
+- **94.5 %** of passenger cars have all four dimensions; **97.4–100 %** for 2005 and newer. Top-100 models: 97.2 % of vehicles. The gaps are almost entirely old (<2005) cars.
+- Make/model data is **fairly messy**: our own normalization and curation layer is needed. The biggest problem is not spelling but that `kaupallinenNimi` is a variant for some makes (BMW `520d xDrive`, Mercedes `C 200 CDI`), not a model.
+- Use the **file download** for imports. OData: `$top` max 100, deep `$skip` slows down (6 s/page), full register ≈ 52,600 calls ≈ 1–2 days.
+- **Traficom alone is enough** for current and 2005+ cars; for older cars (<2005) the dimensions must be patched from elsewhere or left empty. The WVTA file does not help (fills only ~4 %).
+
+## 1. Fields and units
+
+CSV: ISO-8859-1, `;` separator, 41 columns. Quoted values may contain `;` (e.g. `"DUCATO 14-280MA7-GLOBETROTTER A53(1;2)"`), so a real CSV parser is required. All values are strings; empty = missing. Row count = OData `$count` (5,260,993).
+
+| Need | Field | Unit / format | Note |
+|---|---|---|---|
+| Make | `merkkiSelvakielinen` | text | filled for 100 % |
+| Model (commercial) | `kaupallinenNimi` | text | missing for 2.3 % of cars (Mercedes 5.3 %, Volvo 3.0 %, BMW 2.3 %) |
+| Model designation | `mallimerkinta` | text | always filled but includes body/displacement: `XC60 Farmari (AC) 5ov 1969cm3 A`. Not usable as a model name |
+| Variant / version | `variantti`, `versio`, `tyyppihyvaksyntanro` | codes | technical identifiers (e.g. `ZZE121(W)`) |
+| Length | `ajonKokPituus` | **mm** | |
+| Width | `ajonLeveys` | **mm** | |
+| Height | `ajonKorkeus` | **mm** | |
+| Kerb mass | `omamassa` | **kg** | also `teknSuurSallKokmassa`, `tieliikSuurSallKokmassa` |
+| Body type | `korityyppi` | ISO 3833 code | AA sedan, AB hatchback, AC estate, AD coupe, AE convertible, AF MPV, SA motor caravan, SC ambulance, SD hearse, … |
+| Year | `ensirekisterointipvm` (`dd.mm.yyyy`), `kayttoonottopvm` (`yyyymmdd`; 98.4 % of M1, the rest `yyyy0000`) | | see below |
+
+**There is no model year.** Options:
+- `ensirekisterointipvm` = first registration in Finland (always filled).
+- `kayttoonottopvm` = first use anywhere (year always filled; day missing for 43,000 M1).
+- 476,520 (17 %) passenger cars were taken into use before their Finnish registration (used imports; gap typically 1–7 years). The use year describes the car better → **decision: year = year of `kayttoonottopvm`**.
+- It is not a true model year: a car registered in December can be next year's model, and facelifts are invisible. A UI may show the year as a range or "registration year".
+- Data errors: 1,355 passenger cars with a use year < 1950 (some genuine museum cars, some errors, e.g. a "Mercedes A 180" from 1959).
+
+**Dimension value quality (M1):** median length 4,530 mm, width 1,799, height 1,495, mass 1,446 kg. But outliers exist: length 20…47,714, height 118…15,671,641 (!), mass 116…21,401. Filtering is needed (implausible = length <2000/>7000, width <1200/>2600, height <900/>2600, mass <400/>4000: 7,294 length, 17,966 height, 580 mass values among M1). Examples: height `13972760` (Mercedes E 220 BLUETEC 2019), `14789` (Volvo V60 PHEV), `11510` (Saab 9-5; probably 1151 cm). Visible decimal/unit errors.
+
+## 2. Completeness
+
+Passenger cars (M1+M1G, n = 2,752,156):
+
+| Dimension | Filled |
+|---|---|
+| length | 98.9 % |
+| width | 99.95 % |
+| height | 94.4 % (**weakest**) |
+| kerb mass | 99.99 % |
+| **all 4** | **94.5 %** (93.8 % with plausibility filtering) |
+
+Other classes (all rows, 5.26 M): all 4 only 70.2 %. N1 (vans) 89.5 %.
+
+**The gap is in old cars** (all 4 dimensions, by use year):
+
+| Year | Vehicles | All 4 |
+|---|---|---|
+| 1985–89 | 15,780 | 19.5 % |
+| 1990–94 | 26,609 | 19.0 % |
+| 1995–99 | 80,364 | 47.6 % |
+| 2000–04 | 250,924 | 86.8 % |
+| 2005–09 | 472,424 | 97.4 % |
+| 2010–14 | 548,896 | 99.7 % |
+| 2015–19 | 656,143 | 99.9 % |
+| 2020–24 | 533,489 | 99.9 % |
+| 2025– | 129,915 | 100 % |
+
+Mostly height is missing. 152,106 passenger cars lack ≥1 dimension (151,727 height, 27,828 length); ~49 % of them are 1995–2004, ~48 % pre-1995, only ~3 % (≈5,000) are 2005 or newer.
+
+**Make+model+year combinations** (roughly normalized, see §3; year = use year):
+
+| Metric | Value |
+|---|---|
+| Combinations total (model known) | 50,592 (2,687,890 vehicles) |
+| …with ≥1 car having all 4 plausible dimensions | 67.0 % (**98.97 % of vehicles**) |
+| Combinations with ≥10 vehicles | 10,750 (cover 97.3 % of vehicles) |
+| …of which all 4 dimensions available | **97.96 %** |
+| Top-100 combinations (model+year) | 100 % coverage |
+| Make+model without year | 22,716; ≥50 vehicles: 1,571, 98.7 % complete |
+
+The long tail is large: 79 % of combinations have <10 vehicles. The relevant core for a web shop is ≈10,000 combinations (≥10 vehicles).
+
+**Top-30 makes** (passenger cars, 97.0 % of all; "4 dims" plausibility-filtered):
+
+| Make | Vehicles | 4 dims | Note |
+|---|---|---|---|
+| Toyota | 392,833 | 94.1 % | |
+| Volkswagen (two spellings merged) | 288,863 | 93.9 % | `Volkswagen, VW` + `Volkswagen` |
+| Volvo | 261,645 | 92.7 % | |
+| Mercedes-Benz | 205,846 | 88.2 % | 3,124 "models" (variants) |
+| Skoda | 175,744 | 97.7 % | |
+| Ford | 162,561 | 94.5 % | |
+| BMW | 142,142 | 95.2 % | 1,490 "models" (variants) |
+| Nissan | 128,493 | 96.8 % | |
+| Audi | 125,465 | 94.5 % | |
+| Kia | 120,736 | 99.8 % | |
+| Opel | 96,304 | 96.5 % | |
+| Peugeot | 67,624 | 96.8 % | |
+| Hyundai | 60,659 | 99.7 % | |
+| Honda | 60,415 | 95.8 % | |
+| Renault | 48,562 | 97.9 % | |
+| Citroen | 47,007 | 96.4 % | |
+| Mazda | 41,504 | 96.9 % | |
+| Tesla | 36,475 | 99.96 % | |
+| Mitsubishi | 35,112 | 97.2 % | |
+| Seat | 28,716 | 99.2 % | |
+| Fiat | 22,375 | 89.7 % | |
+| Suzuki | 20,912 | 95.1 % | |
+| Subaru | 18,411 | 94.4 % | |
+| Saab | 15,900 | 84.1 % | old, no new cars |
+| Dacia | 14,094 | 99.95 % | |
+| Polestar | 13,055 | 99.96 % | |
+| Chevrolet | 11,132 | 75.4 % | |
+| Lexus | 10,038 | 97.5 % | |
+| Mini | 8,029 | 95.5 % | |
+| Porsche | 7,951 | 89.8 % | |
+
+**Top-100 models** (make + normalized model, all years): 1,658,463 vehicles (60 % of passenger cars), **97.2 %** with all 4 dimensions; 2,115 model+year combinations, **96.5 %** with ≥1 complete car. Weakest: Mercedes Sprinter 24 % (van/motorhome base in M1), Bora 81 %, Mercedes C 180 82 %, **Toyota Corolla 86.6 %** (largest single model, 99,572 vehicles; gaps in old cars), Honda Accord 90 %, Audi A4 91 %, Honda Civic 91 %. All others in the top 100 ≥ 91 %, most >98 %. Largest: Corolla 99,572, Golf 85,687, Octavia 81,528, Avensis 66,202, Yaris 57,761, Focus 55,478, Qashqai 53,022, Passat 49,077, V70 42,812, Auris 36,663.
+
+**Variance within one model year (important!):** among combinations with ≥10 cars, dimensions vary by variant: length median range 23 mm (p90: 270 mm), height 30 mm (p90: 110 mm), mass 137 kg (p90: 372 kg), width 0 mm (p90: 54 mm). Cause: different bodies/trims under one name (Golf / Golf Variant, wheels, roof rails, engines). Recommendation: publish **median + min–max** and document the inaccuracy. For a web shop, ±1–10 cm in length/height may be acceptable; decide per use case.
+
+## 3. Messiness of make and model names
+
+### Makes (passenger cars): 1,107 raw values → ~843 normalized
+
+- **Case:** `Toyota` 392,831 / `TOYOTA` 2; `Polestar`/`POLESTAR`; `Knaus` 318/`KNAUS` 7; `Pössl` 296/`PÖSSL` 11/`Poessl` 399/`POESSL` 1.
+- **Biggest problem, same make under different names:** `Volkswagen, VW` (160,195) vs `Volkswagen` (128,666) vs `VOLKSWAGEN-VW` (1). Without merging, VW would show as two makes and Golf, Passat etc. would be duplicated. Likewise `Tesla` (36,475) vs `Tesla Motors` (1,597).
+- **Hyphen / space:** `Land Rover` 6,747 / `LAND-ROVER` 2; `Mercedes-Benz` / `MERCEDES-BENZ-`; `Fiat-Kabe` / `FIAT KABE` / `FIAT/KABE`.
+- **Motorhomes:** make is often base + builder (`Fiat-Dethleffs`, `Ford-Hymer`, `Fiat-Adria`), many spellings. Not wanted in a web shop; excluded (see §6).
+- **Long tail:** 819 makes with <10 vehicles. E.g. `Theault`, `De Dion-Bouton`, `FORD MUSTANG` (model in make field).
+- Accents: `Pössl` vs `Poessl`; `strip_accents` + uppercase + alias map suffices. Of the top-30 makes only VW (and Tesla Motors) need a manual alias.
+
+### Models (`kaupallinenNimi`)
+
+Raw counts are large: Mercedes 3,677 distinct values, BMW 2,187, Volvo 1,166, Ford 1,368, Toyota 1,016. Causes:
+
+1. **Make name inside the model:** Toyota Corolla: `COROLLA` 58,287, **`TOYOTA COROLLA` 41,155**, `Corolla` 110, `corolla` 3, `Toyota Corolla` 15. The prefix `<MAKE> ` appears on 289,212 vehicles (10 %).
+2. **Upper/lower case:** `OCTAVIA` 80,371 vs `Octavia` 1,156; `FOCUS` 34,821 vs `Focus` 20,655; `V60 PLUG IN HYBRID`/`V60 Plug in Hybrid`.
+3. **Old rows are free text from registration documents:** `2D COROLLA 1200-KE20/2340`, `4D OCTAVIA RS COMBI 2.0TDI DPF-125-H-1Z/258`, `COROLLA Sedan (AA) 4ov 1598cm3`. A prefix `\d[A-Z]? ` (e.g. `4D `) occurs on 4,704 rows.
+4. **Variant/engine in the name (BMW, Mercedes, Volvo):** BMW `520d`, `520d xDrive`, `X3 xDrive30e`; Mercedes `C 200 CDI`, `E 220 d 4MATIC`, `GLC 300 e 4MATIC`; Volvo `XC60 T8 Twin Engine`. A clean model (BMW 5 Series, Mercedes C-Class) needs **hand-maintained family rules**. This is the single largest cost.
+5. **Sub-models/bodies as own rows:** `Golf`, `Golf Plus`, `Golf Sportsvan`, `Octavia Combi`, `Focus C-Max`, `Astra Sports Tourer`, `Yaris Hybrid`/`Yaris Cross`. Users often expect one "Golf" choice.
+6. **Missing model:** 64,243 passenger cars (2.3 %): Mercedes 10,917, Volvo 7,954, VW 6,358, Toyota 4,274, Ford 3,921, BMW 3,205.
+7. **Only `mallimerkinta` available:** it includes body info, so it is **not** a model name.
+8. Rough `upper + strip_accents + prefix removal` reduced model counts: Toyota 1,016→779, VW 1,115→894, BMW 2,187→1,290, Mercedes 3,677→2,488. Still >99 % of volume sits in ~10,000 combinations (≥10 vehicles), so **a curated top-N allowlist + automatic cleanup** is the most cost-effective approach.
+
+**Normalization need:** (a) automatic: uppercase/accent/punctuation, VW alias, make prefix and `\d[A-Z] ` prefix removal → covers top-100 models almost fully; (b) semi-automatic: BMW/Mercedes/Volvo family maps (5–10 makes, hundreds of names); (c) long tail (<10 vehicles/combination, motorhomes, museum cars) dropped by threshold.
+
+## 4. OData vs. file download
+
+Tried 2026-12-15.
+
+| | File (zip/CSV) | OData `AjoneuvorekisteriVer2` |
+|---|---|---|
+| Size | 206 MB zip → 956 MB, download a few minutes | 5,260,993 rows, no bulk download |
+| Page size | – | **`$top` max 100** (`$top=1000` → HTTP 400) |
+| Speed | – | 0.1 s without skip; **skip adds latency**: `$skip=100,000` 0.23 s, 1 M ≈ 1.5 s, 2 M ≈ 3 s, 3 M ≈ 6 s |
+| Full import | a few minutes + parsing | 52,610 calls × ~3 s ≈ **~44 h** single-threaded (no rate-limit errors in a 30-call test, no API key) |
+| Filtering | none | `$filter`/`$select`/`$orderby` work: `$filter=ajoneuvoluokka eq 'M1' and merkkiSelvakielinen eq 'Volvo'` 0.12 s |
+| Schema | same column names (`NEDC_Co2` vs OData `NEDC_CO2`) | same + `ID` |
+| Freshness | snapshot 2026-09-30, zip updated 2026-10-14 | live |
+
+**Recommendation: import from the file download** (zip → CSV, ISO-8859-1 → UTF-8, quote-aware parser, periodic build). OData is only useful for spot checks. Do not hard-code the file name: Traficom may rename the CSV inside the zip.
+
+## 5. WVTA file (type approvals, `wvta.zip`)
+
+- 1.47 GB zip → **~47 GB** unpacked (DB2 `.del` dump: `VERSIO` 10.5 M rows, `PAASTO` 50 M, …). **No header row, no field descriptions**; columns were identified empirically and matched the register only 50–80 %.
+- Join key: `tyyppihyvaksyntanro` + `variantti` + `versio`; matched 107,911 unique keys (47 % of the register's 229,825 passenger-car keys).
+- **Little benefit for patching:** of the 152,106 cars missing a dimension only **6,172 (4 %)** would get all dimensions from WVTA; older (<2005) cars have no type-approval row. Not worth it.
+
+## Recommendation
+
+1. **Traficom alone suffices** for 2005+ passenger cars (97–100 % complete) and the top-100 models (97 %), which is the vast majority of web-shop customers (≈2.34 M of 2.75 M passenger cars were taken into use 2005 or later).
+2. **Old cars (<2005; ~147,000 passenger cars missing ≥1 dimension) and the long tail** need patching: an external source (Wikidata, a purchased database, manufacturer data), a hand-curated top-N table, or leave empty and flag `partial`. Prioritize Toyota Corolla/Carina/Avensis, VW Golf/Passat/Bora, Volvo 850/V70/S60.
+3. **Pipeline:** CSV import → plausibility filter → normalization (make aliases + model cleanup + family map) → aggregation (make+model+year, median + min–max + n) → publish precomputed JSON (≈10,000 combinations, `≥10 vehicles` threshold, small package).
+
+## Open risks
+
+- Figures are a **snapshot** (2026-09-30) of vehicles in traffic, not a historical model catalog: models that left traffic disappear.
+- Model year is a proxy; variants within a year can differ by more than 10 cm.
+- Exploration scripts use rough normalization (`scripts/exploration-python/a5.py`); the real pipeline (`src/`) gives different combination counts.
+
+## 6. Decisions (2026-12-15)
+
+1. Year = year of `kayttoonottopvm` (many cars are imported).
+2. BMW and Mercedes-Benz are presented as series/classes (BMW 1-series, 2-series…, X1…; Mercedes A, B, C, GLC…).
+3. Normalization is done with mapping tables (see `data/`).
+4. Motorhomes (`korityyppi` SA, plus motorhome makes in `data/excluded-makes.csv`), ambulances (SC) and hearses (SD) are excluded.
+
+**All-caps names are not only a tail problem:** 65 % of passenger-car `kaupallinenNimi` values are entirely upper-case (1.75 M / 2.69 M). By make: Toyota 99 %, Škoda 99 %, VW 99 %, Honda 95 %, Opel 94 %, Kia 78 %, Ford 59 %, Mercedes 54 %, Volvo 30 %, Audi 25 %, BMW 2 %, Peugeot 3 %. The same model often appears in both forms (3,353 of 22,716 make+model keys have ≥2 spellings), so case conversion cannot be blind (`T-ROC`, `C-HR`, `GTI`, `RAV4`, `CX-5`, `ID.3` vs `Corolla`, `Octavia`).
+
+The mapping-table design that resulted is documented in `README.md` / `AGENTS.md`.

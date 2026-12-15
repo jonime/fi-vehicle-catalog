@@ -1,0 +1,48 @@
+# fi-vehicle-catalog
+
+Build pipeline for a catalog of passenger cars in Finnish road use: **make → model → year**, with **length, width, height (mm) and kerb mass (kg)**. Source: the Traficom vehicle register open data (CC BY 4.0, attribution required). The output is a precomputed JSON file intended to become an npm package for Finnish web shops. Nothing is published to npm yet.
+
+See [`FINDINGS.md`](FINDINGS.md) for the data feasibility study and [`AGENTS.md`](AGENTS.md) for design decisions, status and the to-do list.
+
+## Usage
+
+Requires Node.js ≥ 24 (runs `.ts` natively) and `unzip` on the PATH.
+
+```sh
+npm ci
+npm run download   # Traficom zip (~206 MB) -> .cache/ (skipped when unchanged)
+npm run build      # ~1 min -> dist/catalog.json + dist/unmapped.csv
+npm test
+npm run typecheck
+```
+
+Environment variables for `build`: `MIN_VEHICLES` (default 10, drop make+model+year combinations with fewer vehicles) and `MIN_YEAR` (default 1950).
+
+GitHub Actions: `.github/workflows/build-catalog.yml` runs typecheck, tests, download and build, and uploads `dist/` as an artifact (manual, weekly and on pull requests).
+
+## Output
+
+`dist/catalog.json`:
+
+```json
+{ "generatedAt": "...", "source": { "url": "...", "lastModified": "...", "size": 0 },
+  "makes": [ { "name": "Toyota", "models": [ { "name": "Corolla", "years": [
+    { "year": 2019, "vehicles": 1234, "complete": true,
+      "dimensions": { "length": { "median": 4370, "min": 4370, "max": 4650, "n": 1200 }, "width": {}, "height": {}, "mass": {} } } ] } ] } ] }
+```
+
+`year` is the year of `kayttoonottopvm` (first use), not a true model year. Values are the median over all vehicles in the group, with min/max, because variants differ within a model year. `complete` is true when all four dimensions exist.
+
+## Layout
+
+| Path | Purpose |
+|---|---|
+| `scripts/download.ts` | Downloads the Traficom zip into `.cache/` |
+| `scripts/build.ts` | Streams the CSV, runs `buildCatalog`, writes `dist/` |
+| `src/catalog.ts` | Filtering, grouping, aggregation |
+| `src/normalize.ts` | Normalization helpers, BMW/Mercedes family rules |
+| `src/plausible.ts` | Plausibility limits for dimensions |
+| `data/*.csv` | Hand-curated mapping tables (see `AGENTS.md`) |
+| `test/` | `node --test` tests |
+| `scripts/exploration-python/` | One-off DuckDB analyses behind `FINDINGS.md` |
+| `.cache/` | Git-ignored downloads (zip, `exploration/` raw data) |
