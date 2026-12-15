@@ -24,14 +24,18 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - name: Cache Traficom download
+        if: github.event_name != 'pull_request'
         uses: actions/cache@v4
         with:
           path: .cache
           key: traficom-${{ github.run_id }}
           restore-keys: traficom-
-      - run: npm run download
-      - run: npm run build
-      - uses: actions/upload-artifact@v4
+      - if: github.event_name != 'pull_request'
+        run: npm run download
+      - if: github.event_name != 'pull_request'
+        run: npm run build
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
         with:
           name: catalog
           path: |
