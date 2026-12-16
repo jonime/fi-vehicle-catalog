@@ -46,3 +46,4 @@ GitHub Actions: `.github/workflows/build-catalog.yml` runs typecheck, tests, dow
 | `test/` | `node --test` tests |
 | `scripts/exploration-python/` | One-off DuckDB analyses behind `FINDINGS.md` |
 | `.cache/` | Git-ignored downloads (zip, `exploration/` raw data) |
+| `.worktreeinclude` | Git-ignored files copied into new worktrees (the Traficom zip and `source.json`; the `exploration/` data is not copied) |
