@@ -25,29 +25,85 @@ export const modelKey = (s: string) => stripAccents(s).toUpperCase().replace(/\s
 
 export const isAllCaps = (s: string) => s === s.toUpperCase() && /[A-Z]{2}/.test(s);
 
-function readCsv(path: string): string[][] {
-  return readFileSync(path, 'utf8')
-    .split(/\r?\n/)
-    .slice(1)
-    .filter(Boolean)
-    .map((l) => l.split(','));
+type CsvFile = { name: string; text: string };
+type CsvRow = { line: number; fields: string[] };
+
+/** Parse mapping files without losing their header, line numbers or significant rule whitespace. */
+function parseCsv(file: CsvFile, header: string[]): CsvRow[] {
+  const lines = file.text.split(/\r?\n/);
+  const fail = (line: number, message: string): never => { throw new Error(`${file.name}:${line}: ${message}`); };
+  if (lines[0] !== header.join(',')) fail(1, `expected header ${header.join(',')}`);
+  const rows: CsvRow[] = [];
+  for (let i = 1; i < lines.length; i++) {
+    if (!lines[i] && i === lines.length - 1) continue;
+    const fields = lines[i].split(',');
+    if (fields.length !== header.length) fail(i + 1, `expected ${header.length} fields`);
+    if (lines[i].includes('"')) fail(i + 1, 'quotes are not allowed');
+    fields.forEach((value, j) => {
+      const ruleText = file.name.endsWith('model-rules.csv') && (j === 1 || j === 2);
+      if (!ruleText && value !== value.trim()) fail(i + 1, `field ${header[j]} must be trimmed`);
+      if (!value && !(file.name.endsWith('model-rules.csv') && (j === 2 || j === 3)))
+        fail(i + 1, `field ${header[j]} must not be empty`);
+    });
+    rows.push({ line: i + 1, fields });
+  }
+  return rows;
+}
+
+/** Validate and load mapping files. The same parser is used by tests and the build. */
+export function parseMappings(files: Record<string, string>): Mappings {
+  const rows = (name: string, header: string[]) => parseCsv({ name, text: files[name] }, header);
+  const aliases = rows('make-aliases.csv', ['key', 'make']);
+  const overrides = rows('model-overrides.csv', ['make', 'key', 'model']);
+  const excluded = rows('excluded-makes.csv', ['make', 'reason']);
+  const rules = rows('model-rules.csv', ['make', 'pattern', 'replacement', 'targetMake']);
+  const fail = (file: string, row: CsvRow, message: string): never => { throw new Error(`${file}:${row.line}: ${message}`); };
+  const excludedMakes = new Set<string>();
+  for (const row of excluded) {
+    const [make] = row.fields;
+    if (excludedMakes.has(make)) fail('excluded-makes.csv', row, 'duplicate make');
+    excludedMakes.add(make);
+  }
+  const makeAliases = new Map<string, string>();
+  for (const row of aliases) {
+    const [key, make] = row.fields;
+    if (!key || makeKey(key) !== key) fail('make-aliases.csv', row, 'invalid make key');
+    if (makeAliases.has(key)) fail('make-aliases.csv', row, 'duplicate alias key');
+    if (excludedMakes.has(make)) fail('make-aliases.csv', row, 'excluded alias target');
+    makeAliases.set(key, make);
+  }
+  const checkMake = (file: string, row: CsvRow, make: string) => {
+    if (excludedMakes.has(make)) fail(file, row, 'excluded make');
+    const alias = makeAliases.get(makeKey(make));
+    if (alias && alias !== make) fail(file, row, `make conflicts with alias ${alias}`);
+  };
+  for (const row of aliases) checkMake('make-aliases.csv', row, row.fields[1]);
+  const modelOverrides = new Map<string, string>();
+  for (const row of overrides) {
+    const [make, key, model] = row.fields;
+    checkMake('model-overrides.csv', row, make);
+    if (modelKey(key) !== key) fail('model-overrides.csv', row, 'invalid model key');
+    const id = `${make}|${key}`;
+    if (modelOverrides.has(id)) fail('model-overrides.csv', row, 'duplicate override');
+    modelOverrides.set(id, model);
+  }
+  const modelRules = new Map<string, ModelRule[]>();
+  for (const row of rules) {
+    const [make, pattern, replacement, targetMake] = row.fields;
+    checkMake('model-rules.csv', row, make);
+    if (targetMake) checkMake('model-rules.csv', row, targetMake);
+    let re: RegExp;
+    try { re = new RegExp(pattern, 'g'); } catch { fail('model-rules.csv', row, 'invalid regular expression'); }
+    const list = modelRules.get(make) ?? [];
+    list.push({ re: re!, replacement, targetMake: targetMake || undefined });
+    modelRules.set(make, list);
+  }
+  return { makeAliases, modelOverrides, excludedMakes, modelRules };
 }
 
 export function loadMappings(dir: string): Mappings {
-  const makeAliases = new Map<string, string>();
-  for (const [key, make] of readCsv(`${dir}/make-aliases.csv`)) makeAliases.set(key, make);
-  const modelOverrides = new Map<string, string>();
-  for (const [make, key, model] of readCsv(`${dir}/model-overrides.csv`)) {
-    modelOverrides.set(`${make}|${modelKey(key)}`, model);
-  }
-  const excludedMakes = new Set(readCsv(`${dir}/excluded-makes.csv`).map(([make]) => make));
-  const modelRules = new Map<string, ModelRule[]>();
-  for (const [make, pattern, replacement = '', targetMake] of readCsv(`${dir}/model-rules.csv`)) {
-    const rules = modelRules.get(make) ?? [];
-    rules.push({ re: new RegExp(pattern, 'g'), replacement, targetMake: targetMake || undefined });
-    modelRules.set(make, rules);
-  }
-  return { makeAliases, modelOverrides, excludedMakes, modelRules };
+  const names = ['make-aliases.csv', 'model-overrides.csv', 'excluded-makes.csv', 'model-rules.csv'];
+  return parseMappings(Object.fromEntries(names.map((name) => [name, readFileSync(`${dir}/${name}`, 'utf8')])));
 }
 
 /**

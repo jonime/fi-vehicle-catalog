@@ -25,11 +25,14 @@ Precomputed catalog of make → model → year with dimensions for passenger car
   - `excluded-makes.csv`: `make,reason` – canonical make names to drop.
   - `model-rules.csv`: `make,pattern,replacement,targetMake` – ordered regex rewrites of the model key for a canonical make (JS regex, no commas: use `\x2c` and `\d\d\d?` instead of `{2,3}`). Every matching rule is applied in file order to the result of the previous one; `$1` etc. work in the replacement; the optional `targetMake` moves the vehicles to another make. The canonical make prefix is stripped before the rules run. Rules rewrite the key only: the display name still comes from the most common matching raw spelling, else `prettify`, else an override. Overrides are keyed by the rewritten key.
 - Add a test in `test/` for every new rule in `src/normalize.ts` and for new patterns in `data/model-rules.csv`; brand casing that title-casing cannot know goes in `DISPLAY_FIXES` (`src/normalize.ts`) or `model-overrides.csv`. Run `npm run check` before finishing.
+- `npm test` validates the mapping tables in `data/`.
 - Data language: Traficom field names are Finnish (`kayttoonottopvm`, `korityyppi`, …); code, comments and docs are English.
 - Use `dist/unmapped.csv` (columns: make, model, vehicles, allCaps) as the curation worklist. Rows are sorted by vehicle count before the per-year minimum. `allCaps=true` means the display name was auto-prettified and may need a styling correction. Spec 004 defines coverage metrics for the published catalog population.
 - Use Python/`edit`-style replacements, not BSD `sed -i`, on macOS.
 
 ## Status
+
+- Spec 003 validates mapping CSV files during tests and loading.
 
 - Spec 002 uses `.nvmrc` to select Node 26 locally and in CI; the minimum supported version remains Node 24.
 
