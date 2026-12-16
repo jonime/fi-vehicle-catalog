@@ -1,6 +1,6 @@
-export type Dim = 'length' | 'width' | 'height' | 'mass';
+export type Dim = 'length' | 'width' | 'height' | 'mass' | 'technicalMaxMass' | 'legalMaxMass';
 
-/** Dimensions in millimetres, mass in kilograms. */
+/** Dimensions in millimetres, masses (kerb and maximum allowed) in kilograms. */
 export interface DimStats { median: number; min: number; max: number; n: number }
 export interface YearEntry { year: number; vehicles: number; complete: boolean; dimensions: Partial<Record<Dim, DimStats>> }
 export interface ModelEntry { name: string; years: YearEntry[] }

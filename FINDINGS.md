@@ -183,7 +183,7 @@ Tried 2026-12-15.
 ## 6. Decisions (2026-12-15)
 
 1. Year = year of `kayttoonottopvm` (many cars are imported).
-2. BMW and Mercedes-Benz are presented as series/classes (BMW 1-series, 2-series…, X1…; Mercedes A, B, C, GLC…).
+2. BMW and Mercedes-Benz are presented per variant (no series/class grouping, because variants differ in weight).
 3. Normalization is done with mapping tables (see `data/`).
 4. Motorhomes (`korityyppi` SA, plus motorhome makes in `data/excluded-makes.csv`), ambulances (SC) and hearses (SD) are excluded.
 

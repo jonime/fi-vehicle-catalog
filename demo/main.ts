@@ -17,7 +17,7 @@ const fill = (sel: HTMLSelectElement, items: string[], placeholder: string) => {
 const fmt = (d: DimStats | undefined) =>
   !d ? '–' : d.min === d.max ? String(d.median) : `${d.median} <small>(${d.min}–${d.max})</small>`;
 
-const DIMS = [['length', 'Length', 'mm'], ['width', 'Width', 'mm'], ['height', 'Height', 'mm'], ['mass', 'Mass', 'kg']] as const;
+const DIMS = [['length', 'Length', 'mm'], ['width', 'Width', 'mm'], ['height', 'Height', 'mm'], ['mass', 'Kerb mass', 'kg'], ['technicalMaxMass', 'Max mass (technical)', 'kg'], ['legalMaxMass', 'Max mass (road traffic)', 'kg']] as const;
 
 async function showVehicle() {
   result.replaceChildren();

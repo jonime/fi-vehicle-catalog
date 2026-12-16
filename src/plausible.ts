@@ -4,6 +4,8 @@ export const LIMITS = {
   width: [1200, 2600],
   height: [900, 2600],
   mass: [400, 4000],
+  technicalMaxMass: [800, 6000],
+  legalMaxMass: [800, 6000],
 } as const;
 
 export type Dim = keyof typeof LIMITS;
