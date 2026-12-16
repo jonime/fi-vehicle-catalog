@@ -75,6 +75,8 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 - The 20 drafts were reviewed against the current pipeline. Implementation status and prerequisites are tracked in the specs index.
 - Pipeline works end to end locally (~1 min for 5.26 M rows) and in GitHub Actions.
 - Last build: ~2.73 M passenger cars before model/year filtering; published catalog totals are recorded above.
+- Spec 016 recovers 306 Mercedes-Benz rows from exact validated register designations, adding 332 published vehicles on the fixed snapshot.
+
 - Per-make output: `npm run split` writes `dist/data/index.json` + `makes/<slug>.json`; `src/index.ts` is the browser-safe client (`createCatalogClient`). Demo in `demo/` (plain HTML/TS, bundled by esbuild via `npm run site` into `site/`), deployed by `.github/workflows/pages.yml` on relevant pushes, weekly, or manually.
 - Spec 013 consolidates confirmed make aliases and routes unprefixed Jaguar I-PACE entries. The fixed-snapshot comparison added 108 vehicles to existing groups and retained 64 makes.
 
