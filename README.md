@@ -28,29 +28,54 @@ GitHub Actions: `.github/workflows/build-catalog.yml` runs checks on pull reques
 `dist/catalog.json`:
 
 ```json
-{ "generatedAt": "...", "source": { "url": "...", "lastModified": "...", "size": 0 },
-  "makes": [ { "name": "Toyota", "models": [ { "name": "Corolla", "years": [
-    { "year": 2019, "vehicles": 1234, "complete": true,
-      "dimensions": { "length": { "median": 4370, "min": 4370, "max": 4650, "n": 1200 }, "width": {}, "height": {}, "mass": {}, "technicalMaxMass": {}, "legalMaxMass": {} } } ] } ] } ] }
+{
+  "generatedAt": "...",
+  "source": { "url": "...", "lastModified": "...", "size": 0 },
+  "makes": [
+    {
+      "name": "Toyota",
+      "models": [
+        {
+          "name": "Corolla",
+          "years": [
+            {
+              "year": 2019,
+              "vehicles": 1234,
+              "complete": true,
+              "dimensions": {
+                "length": { "median": 4370, "min": 4370, "max": 4650, "n": 1200 },
+                "width": {},
+                "height": {},
+                "mass": {},
+                "technicalMaxMass": {},
+                "legalMaxMass": {}
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
 ```
 
 `year` is the year of `kayttoonottopvm` (first use), not a true model year. Values are the median over all vehicles in the group, with min/max, because variants differ within a model year. `complete` is true when all four dimensions exist.
 
 ## Layout
 
-| Path | Purpose |
-|---|---|
-| `scripts/download.ts` | Downloads the Traficom zip into `.cache/` |
-| `scripts/build.ts` | Streams the CSV, runs `buildCatalog`, writes `dist/` |
-| `src/catalog.ts` | Filtering, grouping, aggregation |
-| `src/normalize.ts` | Normalization helpers: key rewrite rules (`data/model-rules.csv`), display casing fixes |
-| `src/plausible.ts` | Plausibility limits for dimensions |
-| `data/*.csv` | Hand-curated mapping tables (see `AGENTS.md`) |
-| `test/` | `node --test` tests |
-| `specs/` | One markdown spec per planned task, with index and workflow (see `specs/README.md`) |
-| `scripts/exploration-python/` | One-off DuckDB analyses behind `FINDINGS.md` |
-| `.cache/` | Git-ignored downloads (zip, `exploration/` raw data) |
-| `.worktreeinclude` | Git-ignored files copied into new worktrees (the Traficom zip and `source.json`; the `exploration/` data is not copied) |
+| Path                          | Purpose                                                                                                                 |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `scripts/download.ts`         | Downloads the Traficom zip into `.cache/`                                                                               |
+| `scripts/build.ts`            | Streams the CSV, runs `buildCatalog`, writes `dist/`                                                                    |
+| `src/catalog.ts`              | Filtering, grouping, aggregation                                                                                        |
+| `src/normalize.ts`            | Normalization helpers: key rewrite rules (`data/model-rules.csv`), display casing fixes                                 |
+| `src/plausible.ts`            | Plausibility limits for dimensions                                                                                      |
+| `data/*.csv`                  | Hand-curated mapping tables (see `AGENTS.md`)                                                                           |
+| `test/`                       | `node --test` tests                                                                                                     |
+| `specs/`                      | One markdown spec per planned task, with index and workflow (see `specs/README.md`)                                     |
+| `scripts/exploration-python/` | One-off DuckDB analyses behind `FINDINGS.md`                                                                            |
+| `.cache/`                     | Git-ignored downloads (zip, `exploration/` raw data)                                                                    |
+| `.worktreeinclude`            | Git-ignored files copied into new worktrees (the Traficom zip and `source.json`; the `exploration/` data is not copied) |
 
 ## License
 

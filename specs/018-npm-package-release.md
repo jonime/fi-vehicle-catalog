@@ -45,4 +45,4 @@ npm run download && npm run build && npm run split
 
 ## Depends on
 
-001. Needs the owner's approval before any publish step.
+1. Needs the owner's approval before any publish step.

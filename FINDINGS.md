@@ -16,20 +16,21 @@ Measured 2026-12-15. Sources: `Ajoneuvorekisteri.zip` (CSV; file name says snaps
 
 CSV: ISO-8859-1, `;` separator, 41 columns. Quoted values may contain `;` (e.g. `"DUCATO 14-280MA7-GLOBETROTTER A53(1;2)"`), so a real CSV parser is required. All values are strings; empty = missing. Row count = OData `$count` (5,260,993).
 
-| Need | Field | Unit / format | Note |
-|---|---|---|---|
-| Make | `merkkiSelvakielinen` | text | filled for 100 % |
-| Model (commercial) | `kaupallinenNimi` | text | missing for 2.3 % of cars (Mercedes 5.3 %, Volvo 3.0 %, BMW 2.3 %) |
-| Model designation | `mallimerkinta` | text | always filled but includes body/displacement: `XC60 Farmari (AC) 5ov 1969cm3 A`. Not usable as a model name |
-| Variant / version | `variantti`, `versio`, `tyyppihyvaksyntanro` | codes | technical identifiers (e.g. `ZZE121(W)`) |
-| Length | `ajonKokPituus` | **mm** | |
-| Width | `ajonLeveys` | **mm** | |
-| Height | `ajonKorkeus` | **mm** | |
-| Kerb mass | `omamassa` | **kg** | also `teknSuurSallKokmassa`, `tieliikSuurSallKokmassa` |
-| Body type | `korityyppi` | ISO 3833 code | AA sedan, AB hatchback, AC estate, AD coupe, AE convertible, AF MPV, SA motor caravan, SC ambulance, SD hearse, … |
-| Year | `ensirekisterointipvm` (`dd.mm.yyyy`), `kayttoonottopvm` (`yyyymmdd`; 98.4 % of M1, the rest `yyyy0000`) | | see below |
+| Need               | Field                                                                                                    | Unit / format | Note                                                                                                              |
+| ------------------ | -------------------------------------------------------------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Make               | `merkkiSelvakielinen`                                                                                    | text          | filled for 100 %                                                                                                  |
+| Model (commercial) | `kaupallinenNimi`                                                                                        | text          | missing for 2.3 % of cars (Mercedes 5.3 %, Volvo 3.0 %, BMW 2.3 %)                                                |
+| Model designation  | `mallimerkinta`                                                                                          | text          | always filled but includes body/displacement: `XC60 Farmari (AC) 5ov 1969cm3 A`. Not usable as a model name       |
+| Variant / version  | `variantti`, `versio`, `tyyppihyvaksyntanro`                                                             | codes         | technical identifiers (e.g. `ZZE121(W)`)                                                                          |
+| Length             | `ajonKokPituus`                                                                                          | **mm**        |                                                                                                                   |
+| Width              | `ajonLeveys`                                                                                             | **mm**        |                                                                                                                   |
+| Height             | `ajonKorkeus`                                                                                            | **mm**        |                                                                                                                   |
+| Kerb mass          | `omamassa`                                                                                               | **kg**        | also `teknSuurSallKokmassa`, `tieliikSuurSallKokmassa`                                                            |
+| Body type          | `korityyppi`                                                                                             | ISO 3833 code | AA sedan, AB hatchback, AC estate, AD coupe, AE convertible, AF MPV, SA motor caravan, SC ambulance, SD hearse, … |
+| Year               | `ensirekisterointipvm` (`dd.mm.yyyy`), `kayttoonottopvm` (`yyyymmdd`; 98.4 % of M1, the rest `yyyy0000`) |               | see below                                                                                                         |
 
 **There is no model year.** Options:
+
 - `ensirekisterointipvm` = first registration in Finland (always filled).
 - `kayttoonottopvm` = first use anywhere (year always filled; day missing for 43,000 M1).
 - 476,520 (17 %) passenger cars were taken into use before their Finnish registration (used imports; gap typically 1–7 years). The use year describes the car better → **decision: year = year of `kayttoonottopvm`**.
@@ -42,79 +43,79 @@ CSV: ISO-8859-1, `;` separator, 41 columns. Quoted values may contain `;` (e.g. 
 
 Passenger cars (M1+M1G, n = 2,752,156):
 
-| Dimension | Filled |
-|---|---|
-| length | 98.9 % |
-| width | 99.95 % |
-| height | 94.4 % (**weakest**) |
-| kerb mass | 99.99 % |
+| Dimension | Filled                                          |
+| --------- | ----------------------------------------------- |
+| length    | 98.9 %                                          |
+| width     | 99.95 %                                         |
+| height    | 94.4 % (**weakest**)                            |
+| kerb mass | 99.99 %                                         |
 | **all 4** | **94.5 %** (93.8 % with plausibility filtering) |
 
 Other classes (all rows, 5.26 M): all 4 only 70.2 %. N1 (vans) 89.5 %.
 
 **The gap is in old cars** (all 4 dimensions, by use year):
 
-| Year | Vehicles | All 4 |
-|---|---|---|
-| 1985–89 | 15,780 | 19.5 % |
-| 1990–94 | 26,609 | 19.0 % |
-| 1995–99 | 80,364 | 47.6 % |
-| 2000–04 | 250,924 | 86.8 % |
-| 2005–09 | 472,424 | 97.4 % |
-| 2010–14 | 548,896 | 99.7 % |
-| 2015–19 | 656,143 | 99.9 % |
-| 2020–24 | 533,489 | 99.9 % |
-| 2025– | 129,915 | 100 % |
+| Year    | Vehicles | All 4  |
+| ------- | -------- | ------ |
+| 1985–89 | 15,780   | 19.5 % |
+| 1990–94 | 26,609   | 19.0 % |
+| 1995–99 | 80,364   | 47.6 % |
+| 2000–04 | 250,924  | 86.8 % |
+| 2005–09 | 472,424  | 97.4 % |
+| 2010–14 | 548,896  | 99.7 % |
+| 2015–19 | 656,143  | 99.9 % |
+| 2020–24 | 533,489  | 99.9 % |
+| 2025–   | 129,915  | 100 %  |
 
 Mostly height is missing. 152,106 passenger cars lack ≥1 dimension (151,727 height, 27,828 length); ~49 % of them are 1995–2004, ~48 % pre-1995, only ~3 % (≈5,000) are 2005 or newer.
 
 **Make+model+year combinations** (roughly normalized, see §3; year = use year):
 
-| Metric | Value |
-|---|---|
-| Combinations total (model known) | 50,592 (2,687,890 vehicles) |
-| …with ≥1 car having all 4 plausible dimensions | 67.0 % (**98.97 % of vehicles**) |
-| Combinations with ≥10 vehicles | 10,750 (cover 97.3 % of vehicles) |
-| …of which all 4 dimensions available | **97.96 %** |
-| Top-100 combinations (model+year) | 100 % coverage |
-| Make+model without year | 22,716; ≥50 vehicles: 1,571, 98.7 % complete |
+| Metric                                         | Value                                        |
+| ---------------------------------------------- | -------------------------------------------- |
+| Combinations total (model known)               | 50,592 (2,687,890 vehicles)                  |
+| …with ≥1 car having all 4 plausible dimensions | 67.0 % (**98.97 % of vehicles**)             |
+| Combinations with ≥10 vehicles                 | 10,750 (cover 97.3 % of vehicles)            |
+| …of which all 4 dimensions available           | **97.96 %**                                  |
+| Top-100 combinations (model+year)              | 100 % coverage                               |
+| Make+model without year                        | 22,716; ≥50 vehicles: 1,571, 98.7 % complete |
 
 The long tail is large: 79 % of combinations have <10 vehicles. The relevant core for a web shop is ≈10,000 combinations (≥10 vehicles).
 
 **Top-30 makes** (passenger cars, 97.0 % of all; "4 dims" plausibility-filtered):
 
-| Make | Vehicles | 4 dims | Note |
-|---|---|---|---|
-| Toyota | 392,833 | 94.1 % | |
-| Volkswagen (two spellings merged) | 288,863 | 93.9 % | `Volkswagen, VW` + `Volkswagen` |
-| Volvo | 261,645 | 92.7 % | |
-| Mercedes-Benz | 205,846 | 88.2 % | 3,124 "models" (variants) |
-| Skoda | 175,744 | 97.7 % | |
-| Ford | 162,561 | 94.5 % | |
-| BMW | 142,142 | 95.2 % | 1,490 "models" (variants) |
-| Nissan | 128,493 | 96.8 % | |
-| Audi | 125,465 | 94.5 % | |
-| Kia | 120,736 | 99.8 % | |
-| Opel | 96,304 | 96.5 % | |
-| Peugeot | 67,624 | 96.8 % | |
-| Hyundai | 60,659 | 99.7 % | |
-| Honda | 60,415 | 95.8 % | |
-| Renault | 48,562 | 97.9 % | |
-| Citroen | 47,007 | 96.4 % | |
-| Mazda | 41,504 | 96.9 % | |
-| Tesla | 36,475 | 99.96 % | |
-| Mitsubishi | 35,112 | 97.2 % | |
-| Seat | 28,716 | 99.2 % | |
-| Fiat | 22,375 | 89.7 % | |
-| Suzuki | 20,912 | 95.1 % | |
-| Subaru | 18,411 | 94.4 % | |
-| Saab | 15,900 | 84.1 % | old, no new cars |
-| Dacia | 14,094 | 99.95 % | |
-| Polestar | 13,055 | 99.96 % | |
-| Chevrolet | 11,132 | 75.4 % | |
-| Lexus | 10,038 | 97.5 % | |
-| Mini | 8,029 | 95.5 % | |
-| Porsche | 7,951 | 89.8 % | |
+| Make                              | Vehicles | 4 dims  | Note                            |
+| --------------------------------- | -------- | ------- | ------------------------------- |
+| Toyota                            | 392,833  | 94.1 %  |                                 |
+| Volkswagen (two spellings merged) | 288,863  | 93.9 %  | `Volkswagen, VW` + `Volkswagen` |
+| Volvo                             | 261,645  | 92.7 %  |                                 |
+| Mercedes-Benz                     | 205,846  | 88.2 %  | 3,124 "models" (variants)       |
+| Skoda                             | 175,744  | 97.7 %  |                                 |
+| Ford                              | 162,561  | 94.5 %  |                                 |
+| BMW                               | 142,142  | 95.2 %  | 1,490 "models" (variants)       |
+| Nissan                            | 128,493  | 96.8 %  |                                 |
+| Audi                              | 125,465  | 94.5 %  |                                 |
+| Kia                               | 120,736  | 99.8 %  |                                 |
+| Opel                              | 96,304   | 96.5 %  |                                 |
+| Peugeot                           | 67,624   | 96.8 %  |                                 |
+| Hyundai                           | 60,659   | 99.7 %  |                                 |
+| Honda                             | 60,415   | 95.8 %  |                                 |
+| Renault                           | 48,562   | 97.9 %  |                                 |
+| Citroen                           | 47,007   | 96.4 %  |                                 |
+| Mazda                             | 41,504   | 96.9 %  |                                 |
+| Tesla                             | 36,475   | 99.96 % |                                 |
+| Mitsubishi                        | 35,112   | 97.2 %  |                                 |
+| Seat                              | 28,716   | 99.2 %  |                                 |
+| Fiat                              | 22,375   | 89.7 %  |                                 |
+| Suzuki                            | 20,912   | 95.1 %  |                                 |
+| Subaru                            | 18,411   | 94.4 %  |                                 |
+| Saab                              | 15,900   | 84.1 %  | old, no new cars                |
+| Dacia                             | 14,094   | 99.95 % |                                 |
+| Polestar                          | 13,055   | 99.96 % |                                 |
+| Chevrolet                         | 11,132   | 75.4 %  |                                 |
+| Lexus                             | 10,038   | 97.5 %  |                                 |
+| Mini                              | 8,029    | 95.5 %  |                                 |
+| Porsche                           | 7,951    | 89.8 %  |                                 |
 
 **Top-100 models** (make + normalized model, all years): 1,658,463 vehicles (60 % of passenger cars), **97.2 %** with all 4 dimensions; 2,115 model+year combinations, **96.5 %** with ≥1 complete car. Weakest: Mercedes Sprinter 24 % (van/motorhome base in M1), Bora 81 %, Mercedes C 180 82 %, **Toyota Corolla 86.6 %** (largest single model, 99,572 vehicles; gaps in old cars), Honda Accord 90 %, Audi A4 91 %, Honda Civic 91 %. All others in the top 100 ≥ 91 %, most >98 %. Largest: Corolla 99,572, Golf 85,687, Octavia 81,528, Avensis 66,202, Yaris 57,761, Focus 55,478, Qashqai 53,022, Passat 49,077, V70 42,812, Auris 36,663.
 
@@ -150,15 +151,15 @@ Raw counts are large: Mercedes 3,677 distinct values, BMW 2,187, Volvo 1,166, Fo
 
 Tried 2026-12-15.
 
-| | File (zip/CSV) | OData `AjoneuvorekisteriVer2` |
-|---|---|---|
-| Size | 206 MB zip → 956 MB, download a few minutes | 5,260,993 rows, no bulk download |
-| Page size | – | **`$top` max 100** (`$top=1000` → HTTP 400) |
-| Speed | – | 0.1 s without skip; **skip adds latency**: `$skip=100,000` 0.23 s, 1 M ≈ 1.5 s, 2 M ≈ 3 s, 3 M ≈ 6 s |
-| Full import | a few minutes + parsing | 52,610 calls × ~3 s ≈ **~44 h** single-threaded (no rate-limit errors in a 30-call test, no API key) |
-| Filtering | none | `$filter`/`$select`/`$orderby` work: `$filter=ajoneuvoluokka eq 'M1' and merkkiSelvakielinen eq 'Volvo'` 0.12 s |
-| Schema | same column names (`NEDC_Co2` vs OData `NEDC_CO2`) | same + `ID` |
-| Freshness | snapshot 2026-09-30, zip updated 2026-10-14 | live |
+|             | File (zip/CSV)                                     | OData `AjoneuvorekisteriVer2`                                                                                   |
+| ----------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Size        | 206 MB zip → 956 MB, download a few minutes        | 5,260,993 rows, no bulk download                                                                                |
+| Page size   | –                                                  | **`$top` max 100** (`$top=1000` → HTTP 400)                                                                     |
+| Speed       | –                                                  | 0.1 s without skip; **skip adds latency**: `$skip=100,000` 0.23 s, 1 M ≈ 1.5 s, 2 M ≈ 3 s, 3 M ≈ 6 s            |
+| Full import | a few minutes + parsing                            | 52,610 calls × ~3 s ≈ **~44 h** single-threaded (no rate-limit errors in a 30-call test, no API key)            |
+| Filtering   | none                                               | `$filter`/`$select`/`$orderby` work: `$filter=ajoneuvoluokka eq 'M1' and merkkiSelvakielinen eq 'Volvo'` 0.12 s |
+| Schema      | same column names (`NEDC_Co2` vs OData `NEDC_CO2`) | same + `ID`                                                                                                     |
+| Freshness   | snapshot 2026-09-30, zip updated 2026-10-14        | live                                                                                                            |
 
 **Recommendation: import from the file download** (zip → CSV, ISO-8859-1 → UTF-8, quote-aware parser, periodic build). OData is only useful for spot checks. Do not hard-code the file name: Traficom may rename the CSV inside the zip.
 

@@ -15,12 +15,12 @@ Spec 018 prepares the npm package and its first manual release. Subsequent relea
 - Require Conventional Commit PR titles and squash merges. Configure GitHub to use the PR title as the squash commit subject.
 - Compute the bump from full commit messages after the last reconciled release tag on `main`. Apply the highest bump in the range.
 
-  | Commit type | Bump |
-  |---|---|
-  | `feat` | minor |
-  | `fix`, `perf`, `data` | patch |
-  | any type with `!` (e.g. `feat!:`) or a `BREAKING CHANGE:` footer | major |
-  | `docs`, `chore`, `ci`, `test`, `refactor`, `build`, `style` | no release |
+  | Commit type                                                      | Bump       |
+  | ---------------------------------------------------------------- | ---------- |
+  | `feat`                                                           | minor      |
+  | `fix`, `perf`, `data`                                            | patch      |
+  | any type with `!` (e.g. `feat!:`) or a `BREAKING CHANGE:` footer | major      |
+  | `docs`, `chore`, `ci`, `test`, `refactor`, `build`, `style`      | no release |
 
 - **Data-only release.** If the commit range has no bump but the 018 data hash differs from the baseline manifest, release a patch. An identical archive and catalog rebuilt at a different time have the same hash.
 - While the version is `0.x`, breaking changes bump minor instead of major; other rules are unchanged. Switching to `1.0.0` is a manual decision of the owner.

@@ -2,7 +2,7 @@
 
 ## Status
 
-todo
+done
 
 ## Problem / motivation
 
@@ -39,4 +39,4 @@ git diff --stat main -- data   # empty
 
 ## Depends on
 
-001.
+1.
