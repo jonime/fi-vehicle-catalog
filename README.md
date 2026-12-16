@@ -14,13 +14,14 @@ npm run download   # Traficom zip (~206 MB) -> .cache/ (skipped when unchanged)
 npm run build      # ~1 min -> dist/catalog.json + dist/unmapped.csv
 npm run check
 npm run report     # curation progress from dist/
+npm run sanity     # check catalog size and completeness
 ```
 
 `npm run report` summarizes the catalog and unmapped worklist. Run `npm run download && npm run build` first, and rebuild if the worklist has an older schema. Use `npm run report -- --top=10` to change the ranking limit (default 20), or `npm run --silent report -- --json` for one JSON object. JSON shares are fractions, or `null` for an empty catalog. `perMake` includes each make's `catalogVehicles`, `unmappedCatalogVehicles`, and pre-filter `worklistVehicles`; `topMakes` ranks those makes by worklist vehicles. `topModels` ranks worklist rows by `vehicles` and includes `make`, `model`, `key`, `allCaps`, and `catalogVehicles`. The worklist records one row per unmapped canonical key; its first four columns remain `make,model,vehicles,allCaps`, followed by `key,catalogVehicles`.
 
 Environment variables for `build`: `MIN_VEHICLES` (default 10, drop make+model+year combinations with fewer vehicles) and `MIN_YEAR` (default 1950).
 
-GitHub Actions: `.github/workflows/build-catalog.yml` runs typecheck, tests, download and build, and uploads `dist/` as an artifact (manual, weekly and on pull requests).
+GitHub Actions: `.github/workflows/build-catalog.yml` runs checks on pull requests and additionally downloads, builds, sanity-checks and uploads `dist/` on manual and weekly runs. The demo deployment also runs the sanity check before publishing.
 
 ## Output
 

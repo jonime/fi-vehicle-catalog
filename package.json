@@ -15,6 +15,7 @@
     "site": "npm run split && rm -rf site && mkdir -p site && cp demo/index.html site/ && cp -r dist/data site/data && esbuild demo/main.ts --bundle --format=esm --target=es2022 --minify --outfile=site/main.js",
     "demo": "npm run site && npx --yes serve site",
     "report": "node scripts/report.ts",
+    "sanity": "node scripts/sanity.ts",
     "check": "npm run typecheck && npm test",
     "test": "node --test \"test/**/*.test.ts\"",
     "typecheck": "tsc --noEmit"
