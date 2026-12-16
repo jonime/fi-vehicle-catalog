@@ -127,11 +127,11 @@ Snapshot 2026-09-30, `MIN_YEAR=1950`, `MIN_VEHICLES=10`. Counts include all publ
 
 | First-use year | Published groups | Groups missing height | Published vehicles | Vehicles in groups missing height |
 | -------------- | ---------------- | --------------------- | ------------------ | --------------------------------- |
-| Before 1990    | 463              | 18                    | 14,096             | 281                               |
-| 1990–1999      | 839              | 77                    | 73,750             | 2,454                             |
-| 2000–2004      | 1,089            | 5                     | 231,248            | 166                               |
-| 2005 and later | 7,507            | 2                     | 2,294,005          | 48                                |
-| All years      | 9,898            | 102                   | 2,613,099          | 2,949                             |
+| Before 1990    | 464              | 18                    | 14,118             | 281                               |
+| 1990–1999      | 844              | 78                    | 73,920             | 2,504                             |
+| 2000–2004      | 1,089            | 5                     | 231,386            | 166                               |
+| 2005 and later | 7,507            | 2                     | 2,294,115          | 48                                |
+| All years      | 9,904            | 103                   | 2,613,539          | 2,999                             |
 
 The catalog leaves height absent for these groups and keeps `complete` false. The gaps affect 0.11% of published vehicles. Measured height and measured completeness remain the public fields.
 
@@ -160,6 +160,33 @@ Raw counts are large: Mercedes 3,677 distinct values, BMW 2,187, Volvo 1,166, Fo
 8. Rough `upper + strip_accents + prefix removal` reduced model counts: Toyota 1,016→779, VW 1,115→894, BMW 2,187→1,290, Mercedes 3,677→2,488. Still >99 % of volume sits in ~10,000 combinations (≥10 vehicles), so **a curated top-N allowlist + automatic cleanup** is the most cost-effective approach.
 
 **Normalization need:** (a) automatic: uppercase/accent/punctuation, VW alias, make prefix and `\d[A-Z] ` prefix removal → covers top-100 models almost fully; (b) semi-automatic: BMW/Mercedes/Volvo family maps (5–10 makes, hundreds of names); (c) long tail (<10 vehicles/combination, motorhomes, museum cars) dropped by threshold.
+
+### Mercedes-Benz commercial-name recovery (spec 016)
+
+The 2026-09-30 snapshot contains 201,516 Mercedes-Benz records after the catalog's M1/M1G, body-type and first-use-year filters (`MIN_YEAR=1950`). Of those, 10,814 have a blank `kaupallinenNimi` and 190,702 have a known name. We inventoried exact `mallimerkinta`, `variantti` and `versio` values. Variant and version codes are frequently blank or differ within a single designation. For example, 131 of 137 rows with the C 220 D designation below have both codes blank. `Farmari (AC) 5ov 2143cm3 A` gives only body and engine displacement and cannot identify the model.
+
+The review used a seeded 50/50 split of rows with known names and compared catalog-normalized keys. An exact designation qualified when it had at least ten blank-name rows, at least ten known rows in each partition, and a single identical variant key across both partitions. The split used seed 423139 over the sorted `(kaupallinenNimi, mallimerkinta, variantti, versio)` inventory. All rows matching these 14 designations in the held-out partition agreed with the proposed variant, including CDI and drivetrain where applicable.
+
+| Exact designation                            | Catalog variant key | Discovery matches | Held-out matches | Blank names recovered |
+| -------------------------------------------- | ------------------- | ----------------- | ---------------- | --------------------- |
+| `4D SEDAN C 220D-202121/269`                 | C 220 D             | 38                | 37               | 62                    |
+| `4D SEDAN E 200-210035/283`                  | E 200               | 13                | 20               | 45                    |
+| `4D SEDAN E 220 DIESEL-210004/283`           | E 220 D             | 22                | 24               | 34                    |
+| `4D C 180 SEDAN-203035/272`                  | C 180               | 84                | 78               | 19                    |
+| `4D C 200 CDI SEDAN-203007/272`              | C 200 CDI           | 89                | 91               | 18                    |
+| `4D E 220 CDI SEDAN-211006/285`              | E 220 CDI           | 25                | 29               | 18                    |
+| `5D 270CDI KOMBI AUTOMATIC-5-163113-4X4/282` | ML 270 CDI          | 28                | 25               | 18                    |
+| `4D C 200 CDI SEDAN AUTOMATIC-203007/272`    | C 200 CDI           | 282               | 277              | 16                    |
+| `4D SEDAN 190-201023/2670`                   | 190                 | 46                | 61               | 16                    |
+| `4D SEDAN C 200 CDI-202134/269`              | C 200 CDI           | 24                | 19               | 14                    |
+| `4D C 180 SEDAN AUTOMATIC-203035/272`        | C 180               | 45                | 42               | 13                    |
+| `4D E 240 SEDAN AUTOMATIC-211061/285`        | E 240               | 48                | 54               | 13                    |
+| `4D E 320 SEDAN AUTOMATIC-211065/285`        | E 320               | 22                | 33               | 10                    |
+| `CLK 320 COUPE AUTOMATIC-209365/272`         | CLK 320             | 15                | 14               | 10                    |
+
+Ambiguous designations remain unresolved. `4D SEDAN 190D-201122/2670` was recorded as both `190D` and `190`, and `ROADSTER SLK 230 KOMPRESSOR-170447/240` was recorded as `SLK 200`, `SLK 230` and `SLK 230 Kompressor`. The common `4D SEDAN C 180-202018/269` designation also had multiple canonical keys in both partitions.
+
+With `MIN_VEHICLES=10`, published Mercedes-Benz vehicles increased from 180,510 to 180,842. Of the 306 recovered rows, 233 joined existing published groups, 61 joined six newly published groups, and 12 remained below threshold. The six new groups contain 99 vehicles in total, including 38 previously filtered records with known names. Existing make/model/year names and vehicle counts were preserved or augmented. Other makes had identical entries.
 
 ## 4. OData vs. file download
 

@@ -11,6 +11,7 @@ export async function fingerprint(root: string, minYear: number, minVehicles: nu
     'scripts/build.ts',
     'scripts/build-info.ts',
     'src/catalog.ts',
+    'src/mercedes.ts',
     'src/normalize.ts',
     'src/plausible.ts',
     'src/types.ts',
