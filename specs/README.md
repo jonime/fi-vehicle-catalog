@@ -6,7 +6,7 @@ Lightweight spec-driven development: every planned change is one markdown file i
 
 | # | Spec | Status | Depends on |
 |---|---|---|---|
-| 001 | [`npm run check` script](001-check-script.md) | todo | – |
+| 001 | [`npm run check` script](001-check-script.md) | done | – |
 | 002 | [Pin Node version with `.nvmrc`](002-node-version-file.md) | todo | – |
 | 003 | [Validator for `data/*.csv` in `npm test`](003-data-validator.md) | todo | 001 |
 | 004 | [`report` script for curation progress](004-unmapped-report.md) | todo | – |

@@ -21,8 +21,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
+      - run: npm run check
       - name: Cache Traficom download
         if: github.event_name != 'pull_request'
         uses: actions/cache@v4
