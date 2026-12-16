@@ -40,7 +40,7 @@ GitHub Actions: `.github/workflows/build-catalog.yml` runs typecheck, tests, dow
 | `scripts/download.ts` | Downloads the Traficom zip into `.cache/` |
 | `scripts/build.ts` | Streams the CSV, runs `buildCatalog`, writes `dist/` |
 | `src/catalog.ts` | Filtering, grouping, aggregation |
-| `src/normalize.ts` | Normalization helpers, BMW/Mercedes family rules |
+| `src/normalize.ts` | Normalization helpers: key rewrite rules (`data/model-rules.csv`), display casing fixes |
 | `src/plausible.ts` | Plausibility limits for dimensions |
 | `data/*.csv` | Hand-curated mapping tables (see `AGENTS.md`) |
 | `test/` | `node --test` tests |

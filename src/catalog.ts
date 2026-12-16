@@ -5,7 +5,7 @@ import type { MakeEntry, YearEntry } from './types.ts';
 
 export type { DimStats, YearEntry, ModelEntry, MakeEntry } from './types.ts';
 import {
-  cleanDisplay, isAllCaps, loadMappings, makeKey, median, modelKey, prettify, stripModelNoise, type Mappings,
+  canonicalModel, cleanDisplay, fixDisplay, isAllCaps, loadMappings, makeKey, median, modelKey, prettify, stripModelNoise, type Mappings,
 } from './normalize.ts';
 
 const CORE_DIMS: Dim[] = ['length', 'width', 'height', 'mass'];
@@ -94,38 +94,47 @@ function resolveMake(mk: string, raw: Map<string, number>, maps: Mappings): stri
 function finalize(
   groups: Map<string, Group>, makeName: (mk: string) => string, maps: Mappings, opts: BuildOptions, stats: Record<string, number>,
 ): Result {
-  // Resolve display model per (make, modelKey) and merge keys that map to the same model
-  const display = new Map<string, string>();
-  const rawByKey = new Map<string, Map<string, number>>();
+  // Resolve canonical (make, model key) per group, then pick a display name per canonical key
+  const resolved = new Map<string, { make: string; key: string }>();
+  const rawByKey = new Map<string, { make: string; key: string; raws: Map<string, number> }>();
   for (const g of groups.values()) {
-    const k = `${g.make}|${g.modelKey}`;
-    const m = rawByKey.get(k) ?? new Map<string, number>();
-    for (const [raw, n] of g.rawModels) m.set(raw, (m.get(raw) ?? 0) + n);
-    rawByKey.set(k, m);
+    const rid = `${g.make}\t${g.modelKey}`;
+    let r = resolved.get(rid);
+    if (!r) {
+      const make = makeName(g.make);
+      r = maps.excludedMakes.has(make) ? { make: '', key: '' } : canonicalModel(maps, make, g.modelKey);
+      if (maps.excludedMakes.has(r.make)) r = { make: '', key: '' };
+      resolved.set(rid, r);
+    }
+    if (!r.make || !r.key) continue;
+    const k = `${r.make}\t${r.key}`;
+    const entry = rawByKey.get(k) ?? { make: r.make, key: r.key, raws: new Map<string, number>() };
+    for (const [raw, n] of g.rawModels) entry.raws.set(raw, (entry.raws.get(raw) ?? 0) + n);
+    rawByKey.set(k, entry);
   }
   const unmapped: Result['unmapped'] = [];
-  for (const [k, raws] of rawByKey) {
-    const [mk, key] = k.split('|');
-    const make = makeName(mk);
-    if (maps.excludedMakes.has(make)) continue;
-    const override = maps.modelOverrides.get(`${make}|${key}`);
-    let name = override;
+  const display = new Map<string, string>();
+  for (const [k, { make, key, raws }] of rawByKey) {
+    let name = maps.modelOverrides.get(`${make}|${key}`);
     if (!name) {
-      const best = [...raws.entries()].filter(([s]) => !isAllCaps(s)).sort((a, b) => b[1] - a[1])[0];
       const total = [...raws.values()].reduce((a, b) => a + b, 0);
+      const best = [...raws.entries()]
+        .filter(([s]) => !isAllCaps(s) && modelKey(cleanDisplay(s, make)) === key)
+        .sort((a, b) => b[1] - a[1])[0];
       // A mixed-case spelling is only trusted when it is common; rare ones are usually typos
       const trusted = best && best[1] / total >= 0.25 ? cleanDisplay(best[0], make) : undefined;
-      name = trusted && modelKey(trusted) === key ? trusted : prettify(key);
-      if (total >= opts.minVehicles) unmapped.push({ make, model: name, vehicles: total, allCaps: !trusted });
+      name = trusted ?? prettify(key);
+      if (total >= opts.minVehicles) unmapped.push({ make, model: fixDisplay(name), vehicles: total, allCaps: !trusted });
     }
-    display.set(k, name);
+    display.set(k, fixDisplay(name));
   }
 
   const merged = new Map<string, { make: string; model: string; year: number; n: number; vals: Record<Dim, number[]> }>();
   for (const g of groups.values()) {
-    const make = makeName(g.make);
-    if (maps.excludedMakes.has(make)) continue;
-    const model = display.get(`${g.make}|${g.modelKey}`)!;
+    const r = resolved.get(`${g.make}\t${g.modelKey}`)!;
+    if (!r.make || !r.key) continue;
+    const make = r.make;
+    const model = display.get(`${make}\t${r.key}`)!;
     const id = `${make}|${model}|${g.year}`;
     const m = merged.get(id) ?? { make, model, year: g.year, n: 0, vals: emptyVals() };
     m.n += g.n;
