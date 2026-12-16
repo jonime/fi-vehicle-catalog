@@ -11,7 +11,7 @@ Lightweight spec-driven development: every planned change is one markdown file i
 | 003 | [Validator for `data/*.csv` in `npm test`](003-data-validator.md) | done | – | – |
 | 004 | [`report` script for curation progress](004-unmapped-report.md) | done | – | – |
 | 005 | [CI sanity check on build output](005-ci-sanity-check.md) | done | 004 | – |
-| 006 | [Pin GitHub Actions and add Dependabot](006-pin-actions-dependabot.md) | todo | – | – |
+| 006 | [Pin GitHub Actions and add Dependabot](006-pin-actions-dependabot.md) | done | – | – |
 | 007 | [Formatter and `.editorconfig`](007-formatter-editorconfig.md) | todo | 001 | – |
 | 008 | [Optional pre-commit hook](008-pre-commit-hook.md) | todo | 001 | 007 |
 | 009 | [Copy catalog build outputs into new worktrees](009-worktree-share-dist.md) | todo | – | – |
