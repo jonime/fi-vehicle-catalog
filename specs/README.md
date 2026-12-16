@@ -9,7 +9,7 @@ Lightweight spec-driven development: every planned change is one markdown file i
 | 001 | [`npm run check` script](001-check-script.md) | done | – | – |
 | 002 | [Set the Node major with `.nvmrc`](002-node-version-file.md) | done | – | – |
 | 003 | [Validator for `data/*.csv` in `npm test`](003-data-validator.md) | done | – | – |
-| 004 | [`report` script for curation progress](004-unmapped-report.md) | in-progress | – | – |
+| 004 | [`report` script for curation progress](004-unmapped-report.md) | done | – | – |
 | 005 | [CI sanity check on build output](005-ci-sanity-check.md) | todo | 004 | – |
 | 006 | [Pin GitHub Actions and add Dependabot](006-pin-actions-dependabot.md) | todo | – | – |
 | 007 | [Formatter and `.editorconfig`](007-formatter-editorconfig.md) | todo | 001 | – |
@@ -41,7 +41,7 @@ The owner approves the first publication in 018 and enables live publication in 
 
 - Pick a spec with status `todo` whose required dependencies are `done`. Recommended specs can land later.
 - Implement it in its **own worktree and PR**. Do only what the spec's scope says; anything else goes into a new spec.
-- The same PR sets the spec's Status to `done` (or `in-progress` while open and unmerged work remains), updates the index table above, and updates `AGENTS.md` Status and the docs the spec names.
+- The same PR sets the spec's Status to `done` when implementation and verification are complete, updates the index table above to match, and updates `AGENTS.md` Status and the docs the spec names. Use `in-progress` only while work remains; check both status fields before marking the PR ready for review so `in-progress` is not merged accidentally.
 - Run the commands in the spec's "How to verify" before finishing (at least `npm run typecheck && npm test`, or `npm run check` once spec 001 is done).
 - Decisions in `AGENTS.md` still apply. If a spec conflicts with them, stop and ask the owner.
 - To add a spec: copy the template below to the next free number (`NNN-slug.md`, zero-padded, never reuse numbers), and add a row to the index.
