@@ -10,7 +10,9 @@ export interface DimStats {
 export interface YearEntry {
   year: number;
   vehicles: number;
+  /** True when length, width, height, and kerb mass all have plausible measurements. */
   complete: boolean;
+  /** A dimension is absent when the group has no plausible measurement for it. */
   dimensions: Partial<Record<Dim, DimStats>>;
 }
 export interface ModelEntry {

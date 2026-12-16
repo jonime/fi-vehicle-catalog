@@ -45,6 +45,8 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 ## Status
 
+- Spec 017 documents measured height gaps. The September 2026 snapshot has 102 published groups without height, covering 2,949 vehicles.
+
 - Spec 012 builds the catalog on source and data pull requests when the Traficom cache is available. The job summary reports curation metrics or a cache-miss notice, and same-repository pull requests get an updated comment.
 
 - Spec 011 shares catalog build steps between the catalog and Pages workflows.

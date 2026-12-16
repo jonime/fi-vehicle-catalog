@@ -121,6 +121,20 @@ The long tail is large: 79 % of combinations have <10 vehicles. The relevant cor
 
 **Variance within one model year (important!):** among combinations with ≥10 cars, dimensions vary by variant: length median range 23 mm (p90: 270 mm), height 30 mm (p90: 110 mm), mass 137 kg (p90: 372 kg), width 0 mm (p90: 54 mm). Cause: different bodies/trims under one name (Golf / Golf Variant, wheels, roof rails, engines). Recommendation: publish **median + min–max** and document the inaccuracy. For a web shop, ±1–10 cm in length/height may be acceptable; decide per use case.
 
+### Published groups without measured height (spec 017)
+
+Snapshot 2026-09-30, `MIN_YEAR=1950`, `MIN_VEHICLES=10`. Counts include all published vehicles in a group when no vehicle in that group contributed a plausible height.
+
+| First-use year | Published groups | Groups missing height | Published vehicles | Vehicles in groups missing height |
+| -------------- | ---------------- | --------------------- | ------------------ | --------------------------------- |
+| Before 1990    | 463              | 18                    | 14,096             | 281                               |
+| 1990–1999      | 839              | 77                    | 73,750             | 2,454                             |
+| 2000–2004      | 1,089            | 5                     | 231,248            | 166                               |
+| 2005 and later | 7,507            | 2                     | 2,294,005          | 48                                |
+| All years      | 9,898            | 102                   | 2,613,099          | 2,949                             |
+
+The catalog leaves height absent for these groups and keeps `complete` false. The gaps affect 0.11% of published vehicles. Measured height and measured completeness remain the public fields.
+
 ## 3. Messiness of make and model names
 
 ### Makes (passenger cars): 1,107 raw values → ~843 normalized

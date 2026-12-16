@@ -67,7 +67,7 @@ To bypass the hook for one commit, run `SKIP_HOOKS=1 git commit` with your usual
 }
 ```
 
-`year` is the year of `kayttoonottopvm` (first use), not a true model year. Values are the median over all vehicles in the group, with min/max, because variants differ within a model year. `complete` is true when all four dimensions exist.
+`year` is the year of `kayttoonottopvm` (first use), not a true model year. Values are the median over all vehicles in the group, with min/max, because variants differ within a model year. `complete` is true when all four dimensions exist. If the register supplies no plausible height for a make/model/year group, `dimensions.height` is absent and `complete` is false. The demo displays a dash for the missing measurement.
 
 ## Layout
 
