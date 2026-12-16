@@ -12,6 +12,7 @@ on:
       - 'scripts/download.ts'
       - 'scripts/build.ts'
       - 'scripts/split.ts'
+      - 'scripts/sanity.ts'
       - 'data/**'
       - 'test/**'
       - '.nvmrc'
@@ -52,6 +53,7 @@ jobs:
           restore-keys: traficom-
       - run: npm run download
       - run: npm run build
+      - run: npm run sanity
       - run: npm run site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

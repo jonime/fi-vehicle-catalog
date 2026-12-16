@@ -2,7 +2,7 @@
 
 ## Status
 
-todo
+done
 
 ## Problem / motivation
 
@@ -22,11 +22,15 @@ A bad mapping change or a changed Traficom file format can make the build output
 - Run it in `.github/workflows/build-catalog.yml` after `npm run build` (non-PR runs) and in `pages.yml` after `npm run build`.
 - Update the `Status` section of `AGENTS.md` if the baseline numbers change.
 
+## Verified baseline
+
+Full build of the 2026-09-30 Traficom register snapshot (zip last modified 2026-10-14): 64 makes, 1,526 models, 9,898 combinations, 2,613,099 catalog vehicles, and 99.89% of vehicles in complete groups.
+
 ## Acceptance criteria
 
-- [ ] `npm run sanity` passes against a fresh local build and prints the values it checked.
-- [ ] Tests cover the limit boundaries, below-limit metrics, and invalid or empty catalogs. Failures explain which check failed.
-- [ ] Both workflows run it after the build.
+- [x] `npm run sanity` passes against a fresh local build and prints the values it checked.
+- [x] Tests cover the limit boundaries, below-limit metrics, and invalid or empty catalogs. Failures explain which check failed.
+- [x] Both workflows run it after the build.
 
 ## Out of scope
 

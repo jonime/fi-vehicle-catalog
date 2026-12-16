@@ -32,6 +32,8 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 ## Status
 
+- Spec 005 checks full catalog builds against fixed minimums; the 2026-09-30 register snapshot produced 64 makes, 1,526 models, 9,898 combinations, 2,613,099 catalog vehicles and 99.89% completeness.
+
 - Spec 004 adds a curation report and per-key published vehicle counts.
 
 - Spec 003 validates mapping CSV files during tests and loading.
@@ -41,7 +43,7 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 - Spec 001 adds `npm run check` for typechecking and tests locally and in CI.
 - The 20 drafts were reviewed against the current pipeline. Implementation status and prerequisites are tracked in the specs index.
 - Pipeline works end to end locally (~1 min for 5.26 M rows) and has a CI workflow (not yet run on GitHub).
-- Last build: ~2.73 M passenger cars, ~9,900 combinations, 64 makes, ~1,500 models. 99.8 % of kept vehicles belong to combinations with all four dimensions.
+- Last build: ~2.73 M passenger cars before model/year filtering; published catalog totals are recorded above.
 - Per-make output: `npm run split` writes `dist/data/index.json` + `makes/<slug>.json`; `src/index.ts` is the browser-safe client (`createCatalogClient`). Demo in `demo/` (plain HTML/TS, bundled by esbuild via `npm run site` into `site/`), deployed by `.github/workflows/pages.yml` on relevant pushes, weekly, or manually (not yet run; needs Pages source set to "GitHub Actions").
 - Normalization covers the ~40 largest makes (reviewed model by model with the rules in `data/model-rules.csv`); BMW/Mercedes are listed per variant (no family grouping). This partly covers specs 013–015 for the large makes; makes beyond the top ~40 are still open. Judgement calls to re-check: Opel `CC` hatchbacks merged into the base model, `Astra Station Wagon`/`Caravan` merged into `Astra Sports Tourer`, Volvo `242`/`244`→`240`, Yaris/Jazz/Mondeo `Hybrid` collapsed, Mercedes `electric drive`→`B Electric Drive`, Smart `1`/`3`→`#1`/`#3`, Kia `KM`/`BL`/`JB`→Sportage/Sorento/Rio.
 
