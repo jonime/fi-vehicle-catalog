@@ -39,6 +39,8 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 ## Status
 
+- Pages deployments and catalog builds use concurrency groups; active runs are allowed to finish.
+
 - Spec 006 pins external Actions to commit SHAs and configures Dependabot updates.
 
 - Spec 005 checks full catalog builds against fixed minimums; the 2026-09-30 register snapshot produced 64 makes, 1,526 models, 9,898 combinations, 2,613,099 catalog vehicles and 99.89% completeness.

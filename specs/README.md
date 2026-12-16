@@ -4,6 +4,8 @@ Lightweight spec-driven development: every planned change is one markdown file i
 
 ## Index
 
+Pages deployments and catalog builds are serialized by their workflow concurrency groups.
+
 | # | Spec | Status | Required | Recommended |
 |---|---|---|---|---|
 | 001 | [`npm run check` script](001-check-script.md) | done | – | – |
