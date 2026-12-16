@@ -18,7 +18,7 @@ Pages deployments and catalog builds are serialized by their workflow concurrenc
 | 008 | [Optional pre-commit hook](008-pre-commit-hook.md)                             | done   | 001                | 007         |
 | 009 | [Copy catalog build outputs into new worktrees](009-worktree-share-dist.md)    | done   | –                  | –           |
 | 010 | [Avoid reinstalling `node_modules` per worktree](010-worktree-node-modules.md) | done   | –                  | –           |
-| 011 | [Share catalog build steps between workflows](011-share-build-workflows.md)    | todo   | 001, 002, 005, 006 | –           |
+| 011 | [Share catalog build steps between workflows](011-share-build-workflows.md)    | done   | 001, 002, 005, 006 | –           |
 | 012 | [PR build with unmapped count comment](012-pr-build-unmapped-comment.md)       | todo   | 004, 005, 011      | –           |
 | 013 | [Curate `make-aliases.csv`](013-curate-make-aliases.md)                        | todo   | 003, 004           | –           |
 | 014 | [Curate model display names](014-curate-model-overrides.md)                    | todo   | 004, 013           | –           |

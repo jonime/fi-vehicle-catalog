@@ -45,6 +45,8 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 ## Status
 
+- Spec 011 shares catalog build steps between the catalog and Pages workflows. Pull requests run checks only.
+
 - Spec 010 reuses compatible dependency installs when setting up worktrees.
 
 - Spec 009 lets new worktrees reuse complete catalog builds with matching inputs.
