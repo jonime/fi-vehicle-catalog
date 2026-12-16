@@ -1,9 +1,18 @@
 import { readFileSync } from 'node:fs';
 
+export interface ModelRule {
+  re: RegExp;
+  replacement: string;
+  /** Moves matching vehicles to another canonical make. */
+  targetMake?: string;
+}
+
 export interface Mappings {
   excludedMakes: Set<string>;
   makeAliases: Map<string, string>;
   modelOverrides: Map<string, string>;
+  /** Canonical make -> ordered rules that rewrite the model key. */
+  modelRules: Map<string, ModelRule[]>;
 }
 
 const stripAccents = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '');
@@ -32,8 +41,48 @@ export function loadMappings(dir: string): Mappings {
     modelOverrides.set(`${make}|${modelKey(key)}`, model);
   }
   const excludedMakes = new Set(readCsv(`${dir}/excluded-makes.csv`).map(([make]) => make));
-  return { makeAliases, modelOverrides, excludedMakes };
+  const modelRules = new Map<string, ModelRule[]>();
+  for (const [make, pattern, replacement = '', targetMake] of readCsv(`${dir}/model-rules.csv`)) {
+    const rules = modelRules.get(make) ?? [];
+    rules.push({ re: new RegExp(pattern, 'g'), replacement, targetMake: targetMake || undefined });
+    modelRules.set(make, rules);
+  }
+  return { makeAliases, modelOverrides, excludedMakes, modelRules };
 }
+
+/**
+ * Rewrites a model key into its canonical form: strips the canonical make prefix, then applies the
+ * make's rules in file order (each rule rewrites the result of the previous one).
+ */
+export function canonicalModel(maps: Mappings, make: string, key: string): { make: string; key: string } {
+  const prefix = modelKey(make) + ' ';
+  if (key.startsWith(prefix)) key = key.slice(prefix.length);
+  let target = make;
+  for (const rule of maps.modelRules.get(make) ?? []) {
+    rule.re.lastIndex = 0;
+    if (!rule.re.test(key)) continue;
+    if (rule.targetMake) target = rule.targetMake;
+    rule.re.lastIndex = 0;
+    key = modelKey(key.replace(rule.re, rule.replacement));
+  }
+  return { make: target, key };
+}
+
+const DISPLAY_FIXES: [RegExp, string | ((...m: string[]) => string)][] = [
+  [/xdrive/gi, 'xDrive'],
+  [/sdrive/gi, 'sDrive'],
+  [/edrive/gi, 'eDrive'],
+  [/iperformance/gi, 'iPerformance'],
+  [/\b4matic\b/gi, '4MATIC'],
+  [/\be-tron\b/gi, 'e-tron'],
+  [/all-terrain/gi, 'All-Terrain'],
+  [/(Drive\d+|\d\.\d)([A-Z]+)\b/g, (_m, a, b) => a + b.toLowerCase()],
+  [/^I(\d{1,2})(?= |$)/, 'i$1'],
+  [/^IX(\d{2})\b/, 'ix$1'],
+];
+
+/** Fixes brand-specific casing that generic title-casing cannot know. */
+export const fixDisplay = (name: string) => DISPLAY_FIXES.reduce((n, [re, to]) => n.replace(re, to as string), name);
 
 /** Removes the make prefix ("TOYOTA COROLLA") and legacy "4D " style prefixes. */
 export function stripModelNoise(model: string, make: string): string {

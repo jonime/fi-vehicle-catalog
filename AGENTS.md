@@ -10,7 +10,8 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 - Source: Traficom `Ajoneuvorekisteri.zip` file download, not OData (see `FINDINGS.md` §4). WVTA is not used.
 - Year = year of `kayttoonottopvm` (many cars are imported), not registration year.
-- BMW and Mercedes-Benz are NOT grouped into series/classes: variants differ in weight, so each `kaupallinenNimi` stays its own model (the former `familyOf` was removed).
+- BMW and Mercedes-Benz are NOT grouped into series/classes: variants differ in weight, so each `kaupallinenNimi` stays its own model (the former `familyOf` was removed). Only spelling is unified (`4 MATIC`→`4MATIC`, `B180`→`B 180`, `xDRIVE`→`xDrive`) and junk is stripped (Sprinter/Vito/Viano engine codes).
+- Model naming policy (decided with the owner): power/battery/trim suffixes collapse into the base model (`ID.4 PRO 150 KW`→`ID.4`, `Enyaq 85X`→`Enyaq`, `XC60 T8 Twin Engine`→`XC60`); body styles stay separate models with unified spelling (`A4 Avant`, `Astra Sports Tourer`, `Leon ST`, `Civic Tourer`); Opel generation letters are dropped (`Astra-G-Caravan`→`Astra Sports Tourer`, `Corsa-E`→`Corsa`); Porsche, MINI and Lexus are grouped into families (Cayenne, Countryman, NX, …); display names use accents and official styling (`Citroën`, `Mégane`, `Mazda3`, Ford `C-MAX`).
 - Dimensions are published as median + min + max + n per make/model/year. Implausible values (`src/plausible.ts`) are treated as missing.
 - Excluded: non-M1/M1G classes; body types SA (motor caravan), SC (ambulance), SD (hearse) in `src/catalog.ts`; makes in `data/excluded-makes.csv`; groups with fewer than `MIN_VEHICLES` (10) vehicles.
 - Node + TypeScript (native type stripping, Node ≥ 24, `erasableSyntaxOnly`: no enums or parameter properties), streaming parse with `csv-parse`. No build step for scripts.
@@ -22,7 +23,8 @@ Precomputed catalog of make → model → year with dimensions for passenger car
   - `make-aliases.csv`: `key,make` – raw make key → canonical display make.
   - `model-overrides.csv`: `make,key,model` – force a display name for a canonical make + model key.
   - `excluded-makes.csv`: `make,reason` – canonical make names to drop.
-- Add a test in `test/` for every new rule in `src/normalize.ts`. Run `npm run typecheck && npm test` before finishing.
+  - `model-rules.csv`: `make,pattern,replacement,targetMake` – ordered regex rewrites of the model key for a canonical make (JS regex, no commas: use `\x2c` and `\d\d\d?` instead of `{2,3}`). Every matching rule is applied in file order to the result of the previous one; `$1` etc. work in the replacement; the optional `targetMake` moves the vehicles to another make. The canonical make prefix is stripped before the rules run. Rules rewrite the key only: the display name still comes from the most common matching raw spelling, else `prettify`, else an override. Overrides are keyed by the rewritten key.
+- Add a test in `test/` for every new rule in `src/normalize.ts` and for new patterns in `data/model-rules.csv`; brand casing that title-casing cannot know goes in `DISPLAY_FIXES` (`src/normalize.ts`) or `model-overrides.csv`. Run `npm run typecheck && npm test` before finishing.
 - Data language: Traficom field names are Finnish (`kayttoonottopvm`, `korityyppi`, …); code, comments and docs are English.
 - Use `dist/unmapped.csv` (columns: make, model, vehicles, allCaps) as the curation worklist: rows are sorted by vehicle count; `allCaps=true` means the display name was auto-prettified and may be wrong (e.g. `Rav4`, `T-roc`).
 - Use Python/`edit`-style replacements, not BSD `sed -i`, on macOS.
@@ -30,9 +32,9 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 ## Status
 
 - Pipeline works end to end locally (~1 min for 5.26 M rows) and has a CI workflow (not yet run on GitHub).
-- Last build: ~2.73 M passenger cars, ~8,400 combinations, 70 makes, ~1,300 models. 99.8 % of kept vehicles belong to combinations with all four dimensions.
+- Last build: ~2.73 M passenger cars, ~9,900 combinations, 64 makes, ~1,500 models. 99.8 % of kept vehicles belong to combinations with all four dimensions.
 - Per-make output: `npm run split` writes `dist/data/index.json` + `makes/<slug>.json`; `src/index.ts` is the browser-safe client (`createCatalogClient`). Demo in `demo/` (plain HTML/TS, bundled by esbuild via `npm run site` into `site/`), deployed by `.github/workflows/pages.yml` (not yet run; needs Pages source set to "GitHub Actions").
-- Normalization covers the top makes reasonably; BMW/Mercedes are listed per variant (no family grouping).
+- Normalization covers the ~40 largest makes (reviewed model by model with the rules in `data/model-rules.csv`); BMW/Mercedes are listed per variant (no family grouping). This partly covers specs 013–015 for the large makes; makes beyond the top ~40 are still open. Judgement calls to re-check: Opel `CC` hatchbacks merged into the base model, `Astra Station Wagon`/`Caravan` merged into `Astra Sports Tourer`, Volvo `242`/`244`→`240`, Yaris/Jazz/Mondeo `Hybrid` collapsed, Mercedes `electric drive`→`B Electric Drive`, Smart `1`/`3`→`#1`/`#3`, Kia `KM`/`BL`/`JB`→Sportage/Sorento/Rio.
 
 ## Specs (backlog)
 
