@@ -2,6 +2,7 @@
   "name": "fi-vehicle-catalog",
   "version": "0.0.0",
   "private": true,
+  "license": "MIT",
   "description": "Finnish vehicle catalog (make, model, year, dimensions) built from Traficom open data",
   "type": "module",
   "engines": {
