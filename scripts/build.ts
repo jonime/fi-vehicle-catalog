@@ -1,14 +1,29 @@
 import { spawn } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, rmSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Readable } from 'node:stream';
 import { buildCatalog } from '../src/catalog.ts';
+import { archive, metadata, marker, fingerprint, upToDate } from './build-info.ts';
 
-const ZIP = '.cache/Ajoneuvorekisteri.zip';
 const minVehicles = Number(process.env.MIN_VEHICLES ?? 10);
 const minYear = Number(process.env.MIN_YEAR ?? 1950);
 
+if (!existsSync(archive) || !existsSync(metadata)) {
+  console.error('Missing cached Traficom input. Run npm run download first.');
+  process.exit(1);
+}
+const digest = await fingerprint('.', minYear, minVehicles);
+if (process.argv.includes('--if-stale') && upToDate('.', digest)) {
+  console.log('Catalog is up to date.');
+  process.exit(0);
+}
+rmSync(marker, { force: true });
+
 // Stream the CSV out of the zip and decode ISO-8859-1 on the fly; no 1 GB temp file
-const unzip = spawn('unzip', ['-p', ZIP, '*.csv'], { stdio: ['ignore', 'pipe', 'inherit'] });
+const unzip = spawn('unzip', ['-p', archive, '*.csv'], { stdio: ['ignore', 'pipe', 'inherit'] });
+const completed = new Promise<number | null>((resolve) => {
+  unzip.on('error', () => resolve(null));
+  unzip.on('close', resolve);
+});
 const decoded = Readable.from(
   (async function* () {
     const dec = new TextDecoder('iso-8859-1');
@@ -18,7 +33,8 @@ const decoded = Readable.from(
 
 const t0 = Date.now();
 const result = await buildCatalog(decoded, { mappingsDir: 'data', minVehicles, minYear });
-const source = JSON.parse(readFileSync('.cache/source.json', 'utf8'));
+if ((await completed) !== 0) throw new Error('Failed to extract Traficom archive');
+const source = JSON.parse(readFileSync(metadata, 'utf8'));
 
 mkdirSync('dist', { recursive: true });
 writeFileSync('dist/catalog.json', JSON.stringify({ generatedAt: new Date().toISOString(), source, makes: result.makes }));
@@ -29,5 +45,6 @@ writeFileSync(
     result.unmapped.map((u) => [u.make, u.model, u.vehicles, u.allCaps, u.key, u.catalogVehicles].map(csvEsc).join(',')).join('\n') +
     '\n',
 );
+writeFileSync(marker, JSON.stringify({ fingerprint: digest }) + '\n');
 const models = result.makes.reduce((s, m) => s + m.models.length, 0);
 console.log(JSON.stringify({ ...result.stats, makes: result.makes.length, models, seconds: (Date.now() - t0) / 1000 }, null, 2));

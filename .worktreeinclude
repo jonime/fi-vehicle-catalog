@@ -1,2 +1,5 @@
 .cache/Ajoneuvorekisteri.zip
 .cache/source.json
+dist/catalog.json
+dist/unmapped.csv
+dist/build-info.json

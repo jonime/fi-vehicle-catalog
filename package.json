@@ -11,6 +11,7 @@
   "scripts": {
     "download": "node scripts/download.ts",
     "build": "node scripts/build.ts",
+    "build:if-stale": "node scripts/build.ts --if-stale",
     "split": "node scripts/split.ts",
     "site": "npm run split && rm -rf site && mkdir -p site && cp demo/index.html site/ && cp -r dist/data site/data && esbuild demo/main.ts --bundle --format=esm --target=es2022 --minify --outfile=site/main.js",
     "demo": "npm run site && npx --yes serve site",

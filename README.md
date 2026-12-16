@@ -17,6 +17,8 @@ npm run report     # curation progress from dist/
 npm run sanity     # check catalog size and completeness
 ```
 
+Use `npm run build:if-stale` in place of `npm run build` to reuse a matching local build. Run `npm run download` first to check for a new snapshot.
+
 `npm run report` summarizes the catalog and unmapped worklist. Run `npm run download && npm run build` first, and rebuild if the worklist has an older schema. Use `npm run report -- --top=10` to change the ranking limit (default 20), or `npm run --silent report -- --json` for one JSON object. JSON shares are fractions, or `null` for an empty catalog. `perMake` includes each make's `catalogVehicles`, `unmappedCatalogVehicles`, and pre-filter `worklistVehicles`; `topMakes` ranks those makes by worklist vehicles. `topModels` ranks worklist rows by `vehicles` and includes `make`, `model`, `key`, `allCaps`, and `catalogVehicles`. The worklist records one row per unmapped canonical key; its first four columns remain `make,model,vehicles,allCaps`, followed by `key,catalogVehicles`.
 
 Environment variables for `build`: `MIN_VEHICLES` (default 10, drop make+model+year combinations with fewer vehicles) and `MIN_YEAR` (default 1950).
@@ -69,19 +71,19 @@ To bypass the hook for one commit, run `SKIP_HOOKS=1 git commit` with your usual
 
 ## Layout
 
-| Path                          | Purpose                                                                                                                 |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `scripts/download.ts`         | Downloads the Traficom zip into `.cache/`                                                                               |
-| `scripts/build.ts`            | Streams the CSV, runs `buildCatalog`, writes `dist/`                                                                    |
-| `src/catalog.ts`              | Filtering, grouping, aggregation                                                                                        |
-| `src/normalize.ts`            | Normalization helpers: key rewrite rules (`data/model-rules.csv`), display casing fixes                                 |
-| `src/plausible.ts`            | Plausibility limits for dimensions                                                                                      |
-| `data/*.csv`                  | Hand-curated mapping tables (see `AGENTS.md`)                                                                           |
-| `test/`                       | `node --test` tests                                                                                                     |
-| `specs/`                      | One markdown spec per planned task, with index and workflow (see `specs/README.md`)                                     |
-| `scripts/exploration-python/` | One-off DuckDB analyses behind `FINDINGS.md`                                                                            |
-| `.cache/`                     | Git-ignored downloads (zip, `exploration/` raw data)                                                                    |
-| `.worktreeinclude`            | Git-ignored files copied into new worktrees (the Traficom zip and `source.json`; the `exploration/` data is not copied) |
+| Path                          | Purpose                                                                                                       |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `scripts/download.ts`         | Downloads the Traficom zip into `.cache/`                                                                     |
+| `scripts/build.ts`            | Streams the CSV, runs `buildCatalog`, writes `dist/`                                                          |
+| `src/catalog.ts`              | Filtering, grouping, aggregation                                                                              |
+| `src/normalize.ts`            | Normalization helpers: key rewrite rules (`data/model-rules.csv`), display casing fixes                       |
+| `src/plausible.ts`            | Plausibility limits for dimensions                                                                            |
+| `data/*.csv`                  | Hand-curated mapping tables (see `AGENTS.md`)                                                                 |
+| `test/`                       | `node --test` tests                                                                                           |
+| `specs/`                      | One markdown spec per planned task, with index and workflow (see `specs/README.md`)                           |
+| `scripts/exploration-python/` | One-off DuckDB analyses behind `FINDINGS.md`                                                                  |
+| `.cache/`                     | Git-ignored downloads (zip, `exploration/` raw data)                                                          |
+| `.worktreeinclude`            | Git-ignored files copied into new worktrees (Traficom zip, `source.json`, catalog, worklist and build marker) |
 
 ## License
 
