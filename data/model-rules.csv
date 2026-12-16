@@ -111,6 +111,7 @@ MINI,^.*CABRIO.*$,CABRIO,
 MINI,^(COOPER.*|ONE|MINI|JOHN COOPER WORKS)$,COOPER,
 Land Rover,^RANGE-ROVER,RANGE ROVER,
 Jaguar Land Rover Limited,^JAGUAR (.*)$,$1,Jaguar
+Jaguar Land Rover Limited,^I-PACE$,I-PACE,Jaguar
 Jaguar Land Rover Limited,^(RANGE ROVER|DISCOVERY|FREELANDER|DEFENDER).*$,$&,Land Rover
 Alfa Romeo,^ALFA ,,
 Smart,^([13])$,#$1,

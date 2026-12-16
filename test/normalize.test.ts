@@ -11,6 +11,31 @@ test('make spellings share a key', () => {
   assert.equal(makeKey('Pössl'), 'POSSL');
 });
 
+test('make aliases cover confirmed forms and leave mixed-manufacturer labels alone', () => {
+  const examples = [
+    ['Datsun-Nissan', 'Nissan'],
+    ['Lada-Vaz', 'Lada'],
+    ['Ford-CNG-Technik', 'Ford'],
+    ['GM Daewoo', 'Daewoo'],
+    ['Adam Opel', 'Opel'],
+    ['BWW', 'BMW'],
+    ['Daimler-Benz', 'Mercedes-Benz'],
+    ['DS Automobiles', 'DS'],
+    ['Hundai', 'Hyundai'],
+    ['LUCID', 'Lucid'],
+    ['Lucid Motors', 'Lucid'],
+    ['Lynk and Co', 'Lynk&Co'],
+    ['Skida', 'Škoda'],
+    ['Vaz', 'Lada'],
+  ];
+  for (const [raw, make] of examples) assert.equal(maps.makeAliases.get(makeKey(raw)), make);
+  for (const raw of ['Daimler', 'DaimlerChrysler', 'Datsun', 'Niva', 'Polster']) {
+    assert.equal(maps.makeAliases.get(makeKey(raw)), undefined);
+  }
+  assert.deepEqual(canon(maps.makeAliases.get('BWW')!, '520d xDrive'), canon('BMW', '520d xDrive'));
+  assert.deepEqual(canon(maps.makeAliases.get('LYNKANDCO')!, 'Lynk and Co 01'), { make: 'Lynk&Co', key: '01' });
+});
+
 test('strips make prefix and legacy body prefix', () => {
   assert.equal(stripModelNoise('TOYOTA COROLLA', 'Toyota'), 'COROLLA');
   assert.equal(stripModelNoise('4D OCTAVIA', 'Skoda'), 'OCTAVIA');
@@ -51,6 +76,7 @@ test('model rules unify spellings without merging different models', () => {
 
 test('model rules can move vehicles to another make and strip the make prefix', () => {
   assert.deepEqual(canon('Jaguar Land Rover Limited', 'Jaguar XE'), { make: 'Jaguar', key: 'XE' });
+  assert.deepEqual(canon('Jaguar Land Rover Limited', 'I-PACE'), { make: 'Jaguar', key: 'I-PACE' });
   assert.deepEqual(canon('Jaguar Land Rover Limited', 'Range Rover Evoque'), { make: 'Land Rover', key: 'RANGE ROVER EVOQUE' });
   assert.deepEqual(canon('Seat', 'Cupra Leon'), { make: 'Cupra', key: 'LEON' });
   assert.deepEqual(canon('Audi', 'AUDI RS5'), { make: 'Audi', key: 'RS5' });
