@@ -5,7 +5,15 @@ on:
   schedule:
     - cron: '0 6 * * 1'
   pull_request:
-    paths: ['src/**', 'scripts/**', 'data/**', 'test/**', 'package*.json', '.nvmrc']
+    paths:
+      - 'src/**'
+      - 'scripts/**'
+      - 'data/**'
+      - 'test/**'
+      - 'package*.json'
+      - '.nvmrc'
+      - '.github/actions/build-catalog/**'
+      - '.github/workflows/build-catalog.yml'
 
 permissions:
   contents: read
@@ -18,11 +26,32 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      report: ${{ steps.catalog.outputs.report }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/build-catalog
         with:
-          mode: ${{ github.event_name == 'pull_request' && 'checks-only' || 'full' }}
+          fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '1' }}
+          persist-credentials: false
+      - name: Select catalog build mode
+        id: mode
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          mode=full
+          if [[ "$GITHUB_EVENT_NAME" == 'pull_request' ]]; then
+            mode=checks-only
+            changes=$(git diff --name-only "$BASE_SHA...$HEAD_SHA" -- src/ data/)
+            if [[ -n "$changes" ]]; then
+              mode=cached-pr
+            fi
+          fi
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+      - id: catalog
+        uses: ./.github/actions/build-catalog
+        with:
+          mode: ${{ steps.mode.outputs.mode }}
       - if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -31,3 +60,35 @@ jobs:
             dist/catalog.json
             dist/unmapped.csv
           retention-days: 30
+
+  comment:
+    needs: build
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && needs.build.outputs.report != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Update catalog report comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          REPORT: ${{ needs.build.outputs.report }}
+        run: |
+          current_head=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq .head.sha)
+          if [[ "$current_head" != "$HEAD_SHA" ]]; then
+            exit 0
+          fi
+
+          comments="repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments"
+          comment_ids=$(gh api --paginate "$comments?per_page=100" --jq '
+            .[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- unmapped-report -->"))) | .id
+          ')
+          comment_id=${comment_ids%%$'\n'*}
+          body=$(printf '<!-- unmapped-report -->\n\n%s\n' "$REPORT")
+          if [[ -n "$comment_id" ]]; then
+            gh api --silent --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$comment_id" -f body="$body"
+          else
+            gh api --silent --method POST "$comments" -f body="$body"
+          fi

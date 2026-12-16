@@ -2,7 +2,7 @@
 
 ## Status
 
-todo
+done
 
 ## Problem / motivation
 
@@ -17,11 +17,11 @@ Pull requests currently run only typecheck and tests (`build-catalog.yml` skips 
 
 ## Acceptance criteria
 
-- [ ] A same-repository PR changing `data/**` or `src/**` updates one comment and shows the results or cache-miss notice in the summary.
-- [ ] A script-only, test-only, or package-only PR still runs checks. A docs-only PR skips the data build.
-- [ ] Exact and prefix cache hits build successfully when the data passes sanity. Missing cache skips only the build. A sanity failure fails the job.
-- [ ] A fork PR produces a report or skip notice in the summary with read-only permissions.
-- [ ] The workflow stays within the 30-minute timeout.
+- [x] A same-repository PR changing `data/**` or `src/**` updates one comment and shows the results or cache-miss notice in the summary.
+- [x] A script-only, test-only, or package-only PR still runs checks. A docs-only PR skips the data build.
+- [x] Exact and prefix cache hits build successfully when the data passes sanity. Missing cache skips only the build. A sanity failure fails the job.
+- [x] A fork PR produces a report or skip notice in the summary with read-only permissions.
+- [x] The workflow stays within the 30-minute timeout.
 
 ## Out of scope
 

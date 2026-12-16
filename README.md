@@ -23,7 +23,7 @@ Use `npm run build:if-stale` in place of `npm run build` to reuse a matching loc
 
 Environment variables for `build`: `MIN_VEHICLES` (default 10, drop make+model+year combinations with fewer vehicles) and `MIN_YEAR` (default 1950).
 
-GitHub Actions: `.github/workflows/build-catalog.yml` runs checks on pull requests and additionally downloads, builds, sanity-checks and uploads `dist/` on manual and weekly runs. The demo deployment also runs the sanity check before publishing.
+GitHub Actions runs checks on pull requests that touch project code, data, or tooling. Pull requests touching `src/` or `data/` also build and sanity-check the catalog when a Traficom cache is available. The job summary shows the curation report or a cache-miss notice. Same-repository pull requests also get one comment that updates on subsequent runs. Manual and weekly runs download, build, sanity-check and upload `dist/`. The demo deployment runs the sanity check before publishing.
 
 ### Optional pre-commit hook
 
