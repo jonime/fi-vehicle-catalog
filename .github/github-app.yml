@@ -3,3 +3,7 @@ scripts:
     command: npm ci
     triggers:
       - session.create
+  - name: Copy Traficom cache
+    command: mkdir -p .cache && for f in Ajoneuvorekisteri.zip source.json; do [ -e ".cache/$f" ] || { [ -e "$COPILOT_ROOT_PATH/.cache/$f" ] && cp -c "$COPILOT_ROOT_PATH/.cache/$f" ".cache/$f" 2>/dev/null || cp "$COPILOT_ROOT_PATH/.cache/$f" ".cache/$f"; }; done; true
+    triggers:
+      - session.create
