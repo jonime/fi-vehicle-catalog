@@ -6,7 +6,18 @@ on:
     - cron: '0 6 * * 1'
   push:
     branches: [main]
-    paths: ['demo/**', 'src/**', 'scripts/**', 'data/**', '.github/workflows/pages.yml']
+    paths:
+      - 'demo/**'
+      - 'src/**'
+      - 'scripts/download.ts'
+      - 'scripts/build.ts'
+      - 'scripts/split.ts'
+      - 'data/**'
+      - 'test/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tsconfig.json'
+      - '.github/workflows/pages.yml'
 
 permissions:
   contents: read
