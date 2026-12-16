@@ -12,6 +12,7 @@ on:
       - 'test/**'
       - 'package*.json'
       - '.nvmrc'
+      - 'tsconfig.package.json'
       - '.github/actions/build-catalog/**'
       - '.github/workflows/build-catalog.yml'
 
@@ -43,7 +44,10 @@ jobs:
           if [[ "$GITHUB_EVENT_NAME" == 'pull_request' ]]; then
             mode=checks-only
             changes=$(git diff --name-only "$BASE_SHA...$HEAD_SHA" -- src/ data/)
-            if [[ -n "$changes" ]]; then
+            package_changes=$(git diff --name-only "$BASE_SHA...$HEAD_SHA" -- 'scripts/package*.ts' tsconfig.package.json package.json package-lock.json src/index.ts .github/workflows/build-catalog.yml)
+            if [[ -n "$package_changes" ]]; then
+              mode=full
+            elif [[ -n "$changes" ]]; then
               mode=cached-pr
             fi
           fi
@@ -52,6 +56,11 @@ jobs:
         uses: ./.github/actions/build-catalog
         with:
           mode: ${{ steps.mode.outputs.mode }}
+      - if: steps.mode.outputs.mode == 'full'
+        run: |
+          npm run package:stage
+          npm pack --dry-run ./dist-pkg
+          npm run package:smoke
       - if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

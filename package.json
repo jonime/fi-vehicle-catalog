@@ -22,13 +22,13 @@
     "test": "node --test \"test/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write --ignore-unknown .",
-    "format:check": "prettier --check --ignore-unknown ."
-  },
-  "dependencies": {
-    "csv-parse": "^7.0.3"
+    "format:check": "prettier --check --ignore-unknown .",
+    "package:stage": "npm run split && node -e \"require('node:fs').rmSync('dist-pkg', {recursive:true,force:true})\" && tsc -p tsconfig.package.json && node scripts/package.ts",
+    "package:smoke": "node scripts/package-smoke.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "csv-parse": "^7.0.3",
     "esbuild": "0.28.2",
     "prettier": "^3.10.3",
     "typescript": "^7.0.2"

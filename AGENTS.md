@@ -74,6 +74,8 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 - Spec 001 adds `npm run check` for typechecking and tests locally and in CI.
 - The 20 drafts were reviewed against the current pipeline. Implementation status and prerequisites are tracked in the specs index.
 - Pipeline works end to end locally (~1 min for 5.26 M rows) and in GitHub Actions.
+- Spec 018 stages a private npm package with the client, declarations, split data, and a release manifest. CI packs and tests it in an isolated consumer. The owner approves the public name and bootstrap publication.
+
 - Last build: ~2.73 M passenger cars before model/year filtering; published catalog totals are recorded above.
 - Spec 016 recovers 306 Mercedes-Benz rows from exact validated register designations, adding 332 published vehicles on the fixed snapshot.
 
