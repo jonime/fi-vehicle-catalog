@@ -9,7 +9,10 @@ import { createReport, parseWorklist } from '../src/report.ts';
 
 test('parses quoted worklist and calculates published vehicle shares', () => {
   const rows = parseWorklist('make,model,vehicles,allCaps,key,catalogVehicles\n"A, B","Model ""X""",19,true,"X, Y",10\n');
-  const report = createReport([{ name: 'A, B', models: [{ name: 'Model "X"', years: [{ year: 2020, vehicles: 10, complete: true, dimensions: {} }] }] }], rows);
+  const report = createReport(
+    [{ name: 'A, B', models: [{ name: 'Model "X"', years: [{ year: 2020, vehicles: 10, complete: true, dimensions: {} }] }] }],
+    rows,
+  );
   assert.equal(rows[0].model, 'Model "X"');
   assert.equal(rows[0].key, 'X, Y');
   assert.equal(report.unmapped.worklistVehicles, 19);
@@ -37,6 +40,11 @@ test('keeps individual unmapped keys when display names merge into a published g
     const csv = header + row(2020, 'FOO').repeat(4) + row(2020, 'OTHER').repeat(6) + row(2021, 'FOO').repeat(9);
     const result = await buildCatalog(Readable.from([csv]), { mappingsDir: dir, minVehicles: 10, minYear: 1950 });
     assert.equal(result.makes[0].models[0].years[0].vehicles, 10);
-    assert.deepEqual(result.unmapped.map(({ key, vehicles, catalogVehicles }) => ({ key, vehicles, catalogVehicles })), [{ key: 'FOO', vehicles: 13, catalogVehicles: 4 }]);
-  } finally { rmSync(dir, { recursive: true, force: true }); }
+    assert.deepEqual(
+      result.unmapped.map(({ key, vehicles, catalogVehicles }) => ({ key, vehicles, catalogVehicles })),
+      [{ key: 'FOO', vehicles: 13, catalogVehicles: 4 }],
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

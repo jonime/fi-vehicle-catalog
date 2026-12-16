@@ -14,10 +14,16 @@ const fill = (sel: HTMLSelectElement, items: string[], placeholder: string) => {
 };
 
 // Median, with the min–max range when the registered vehicles differ
-const fmt = (d: DimStats | undefined) =>
-  !d ? '–' : d.min === d.max ? String(d.median) : `${d.median} <small>(${d.min}–${d.max})</small>`;
+const fmt = (d: DimStats | undefined) => (!d ? '–' : d.min === d.max ? String(d.median) : `${d.median} <small>(${d.min}–${d.max})</small>`);
 
-const DIMS = [['length', 'Length', 'mm'], ['width', 'Width', 'mm'], ['height', 'Height', 'mm'], ['mass', 'Kerb mass', 'kg'], ['technicalMaxMass', 'Max mass (technical)', 'kg'], ['legalMaxMass', 'Max mass (road traffic)', 'kg']] as const;
+const DIMS = [
+  ['length', 'Length', 'mm'],
+  ['width', 'Width', 'mm'],
+  ['height', 'Height', 'mm'],
+  ['mass', 'Kerb mass', 'kg'],
+  ['technicalMaxMass', 'Max mass (technical)', 'kg'],
+  ['legalMaxMass', 'Max mass (road traffic)', 'kg'],
+] as const;
 
 async function showVehicle() {
   result.replaceChildren();
@@ -41,7 +47,11 @@ modelSel.addEventListener('change', async () => {
 yearSel.addEventListener('change', showVehicle);
 
 const index = await catalog.index();
-fill(makeSel, index.makes.map((m) => m.name), 'Select make');
+fill(
+  makeSel,
+  index.makes.map((m) => m.name),
+  'Select make',
+);
 fill(modelSel, [], 'Select model');
 fill(yearSel, [], 'Select year');
 meta.textContent = `Data: Traficom vehicle register (CC BY 4.0), snapshot ${index.source.lastModified}.`;

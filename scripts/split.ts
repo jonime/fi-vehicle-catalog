@@ -9,7 +9,12 @@ mkdirSync(`${OUT}/makes`, { recursive: true });
 
 const used = new Set<string>();
 const slug = (name: string) => {
-  const base = name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'make';
+  const base =
+    name
+      .toLowerCase()
+      .normalize('NFKD')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'make';
   let s = base;
   for (let i = 2; used.has(s); i++) s = `${base}-${i}`;
   used.add(s);

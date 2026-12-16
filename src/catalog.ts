@@ -5,13 +5,28 @@ import type { MakeEntry, YearEntry } from './types.ts';
 
 export type { DimStats, YearEntry, ModelEntry, MakeEntry } from './types.ts';
 import {
-  canonicalModel, cleanDisplay, fixDisplay, isAllCaps, loadMappings, makeKey, median, modelKey, prettify, stripModelNoise, type Mappings,
+  canonicalModel,
+  cleanDisplay,
+  fixDisplay,
+  isAllCaps,
+  loadMappings,
+  makeKey,
+  median,
+  modelKey,
+  prettify,
+  stripModelNoise,
+  type Mappings,
 } from './normalize.ts';
 
 const CORE_DIMS: Dim[] = ['length', 'width', 'height', 'mass'];
 const DIMS: Dim[] = [...CORE_DIMS, 'technicalMaxMass', 'legalMaxMass'];
-const COLS: Record<Dim, string> = { length: 'ajonKokPituus', width: 'ajonLeveys', height: 'ajonKorkeus', mass: 'omamassa',
-  technicalMaxMass: 'teknSuurSallKokmassa', legalMaxMass: 'tieliikSuurSallKokmassa',
+const COLS: Record<Dim, string> = {
+  length: 'ajonKokPituus',
+  width: 'ajonLeveys',
+  height: 'ajonKorkeus',
+  mass: 'omamassa',
+  technicalMaxMass: 'teknSuurSallKokmassa',
+  legalMaxMass: 'tieliikSuurSallKokmassa',
 };
 const CLASSES = new Set(['M1', 'M1G']);
 // ISO 3833 body types: SA motor caravan, SC ambulance, SD hearse
@@ -32,7 +47,11 @@ export interface BuildOptions {
   minYear: number;
 }
 
-export interface Result { makes: MakeEntry[]; unmapped: { make: string; model: string; vehicles: number; allCaps: boolean; key: string; catalogVehicles: number }[]; stats: Record<string, number> }
+export interface Result {
+  makes: MakeEntry[];
+  unmapped: { make: string; model: string; vehicles: number; allCaps: boolean; key: string; catalogVehicles: number }[];
+  stats: Record<string, number>;
+}
 
 export async function buildCatalog(csv: Readable, opts: BuildOptions): Promise<Result> {
   const maps = loadMappings(opts.mappingsDir);
@@ -47,11 +66,20 @@ export async function buildCatalog(csv: Readable, opts: BuildOptions): Promise<R
     if (EXCLUDED_BODY_TYPES.has(r.korityyppi)) continue;
     stats.passenger++;
     const rawMake = r.merkkiSelvakielinen?.trim();
-    if (!rawMake) { stats.noMake++; continue; }
+    if (!rawMake) {
+      stats.noMake++;
+      continue;
+    }
     const year = Number.parseInt((r.kayttoonottopvm ?? '').slice(0, 4), 10);
-    if (!(year >= opts.minYear)) { stats.noYear++; continue; }
+    if (!(year >= opts.minYear)) {
+      stats.noYear++;
+      continue;
+    }
     const rawModel = r.kaupallinenNimi?.trim();
-    if (!rawModel) { stats.noModel++; continue; }
+    if (!rawModel) {
+      stats.noModel++;
+      continue;
+    }
 
     const mk = makeKey(rawMake);
     const counts = makeRaw.get(mk) ?? new Map<string, number>();
@@ -60,7 +88,10 @@ export async function buildCatalog(csv: Readable, opts: BuildOptions): Promise<R
 
     // Group by make key; canonical make name is resolved after the pass
     const mdl = stripModelNoise(rawModel, rawMake);
-    if (!mdl) { stats.noModel++; continue; }
+    if (!mdl) {
+      stats.noModel++;
+      continue;
+    }
     const id = `${mk}|${mdl}|${year}`;
     let g = groups.get(id);
     if (!g) {
@@ -92,7 +123,11 @@ function resolveMake(mk: string, raw: Map<string, number>, maps: Mappings): stri
 }
 
 function finalize(
-  groups: Map<string, Group>, makeName: (mk: string) => string, maps: Mappings, opts: BuildOptions, stats: Record<string, number>,
+  groups: Map<string, Group>,
+  makeName: (mk: string) => string,
+  maps: Mappings,
+  opts: BuildOptions,
+  stats: Record<string, number>,
 ): Result {
   // Resolve canonical (make, model key) per group, then pick a display name per canonical key
   const resolved = new Map<string, { make: string; key: string }>();
@@ -118,9 +153,7 @@ function finalize(
     let name = maps.modelOverrides.get(`${make}|${key}`);
     if (!name) {
       const total = [...raws.values()].reduce((a, b) => a + b, 0);
-      const best = [...raws.entries()]
-        .filter(([s]) => !isAllCaps(s) && modelKey(cleanDisplay(s, make)) === key)
-        .sort((a, b) => b[1] - a[1])[0];
+      const best = [...raws.entries()].filter(([s]) => !isAllCaps(s) && modelKey(cleanDisplay(s, make)) === key).sort((a, b) => b[1] - a[1])[0];
       // A mixed-case spelling is only trusted when it is common; rare ones are usually typos
       const trusted = best && best[1] / total >= 0.25 ? cleanDisplay(best[0], make) : undefined;
       name = trusted ?? prettify(key);

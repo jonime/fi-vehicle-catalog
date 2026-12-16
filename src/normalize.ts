@@ -18,7 +18,10 @@ export interface Mappings {
 const stripAccents = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '');
 
 /** Key for grouping make spellings: no accents, upper case, only A-Z0-9. */
-export const makeKey = (s: string) => stripAccents(s).toUpperCase().replace(/[^A-Z0-9]/g, '');
+export const makeKey = (s: string) =>
+  stripAccents(s)
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '');
 
 /** Key for grouping model spellings: no accents, upper case, single spaces. */
 export const modelKey = (s: string) => stripAccents(s).toUpperCase().replace(/\s+/g, ' ').trim();
@@ -31,7 +34,9 @@ type CsvRow = { line: number; fields: string[] };
 /** Parse mapping files without losing their header, line numbers or significant rule whitespace. */
 function parseCsv(file: CsvFile, header: string[]): CsvRow[] {
   const lines = file.text.split(/\r?\n/);
-  const fail = (line: number, message: string): never => { throw new Error(`${file.name}:${line}: ${message}`); };
+  const fail = (line: number, message: string): never => {
+    throw new Error(`${file.name}:${line}: ${message}`);
+  };
   if (lines[0] !== header.join(',')) fail(1, `expected header ${header.join(',')}`);
   const rows: CsvRow[] = [];
   for (let i = 1; i < lines.length; i++) {
@@ -42,8 +47,7 @@ function parseCsv(file: CsvFile, header: string[]): CsvRow[] {
     fields.forEach((value, j) => {
       const ruleText = file.name.endsWith('model-rules.csv') && (j === 1 || j === 2);
       if (!ruleText && value !== value.trim()) fail(i + 1, `field ${header[j]} must be trimmed`);
-      if (!value && !(file.name.endsWith('model-rules.csv') && (j === 2 || j === 3)))
-        fail(i + 1, `field ${header[j]} must not be empty`);
+      if (!value && !(file.name.endsWith('model-rules.csv') && (j === 2 || j === 3))) fail(i + 1, `field ${header[j]} must not be empty`);
     });
     rows.push({ line: i + 1, fields });
   }
@@ -57,7 +61,9 @@ export function parseMappings(files: Record<string, string>): Mappings {
   const overrides = rows('model-overrides.csv', ['make', 'key', 'model']);
   const excluded = rows('excluded-makes.csv', ['make', 'reason']);
   const rules = rows('model-rules.csv', ['make', 'pattern', 'replacement', 'targetMake']);
-  const fail = (file: string, row: CsvRow, message: string): never => { throw new Error(`${file}:${row.line}: ${message}`); };
+  const fail = (file: string, row: CsvRow, message: string): never => {
+    throw new Error(`${file}:${row.line}: ${message}`);
+  };
   const excludedMakes = new Set<string>();
   for (const row of excluded) {
     const [make] = row.fields;
@@ -93,7 +99,11 @@ export function parseMappings(files: Record<string, string>): Mappings {
     checkMake('model-rules.csv', row, make);
     if (targetMake) checkMake('model-rules.csv', row, targetMake);
     let re: RegExp;
-    try { re = new RegExp(pattern, 'g'); } catch { fail('model-rules.csv', row, 'invalid regular expression'); }
+    try {
+      re = new RegExp(pattern, 'g');
+    } catch {
+      fail('model-rules.csv', row, 'invalid regular expression');
+    }
     const list = modelRules.get(make) ?? [];
     list.push({ re: re!, replacement, targetMake: targetMake || undefined });
     modelRules.set(make, list);
@@ -151,7 +161,10 @@ export function stripModelNoise(model: string, make: string): string {
 
 /** Like stripModelNoise but keeps the original letter case, for display. */
 export function cleanDisplay(model: string, make: string): string {
-  let m = model.trim().replace(/\s+/g, ' ').replace(/^\d[A-Za-z] /, '');
+  let m = model
+    .trim()
+    .replace(/\s+/g, ' ')
+    .replace(/^\d[A-Za-z] /, '');
   const re = new RegExp(`^(${make.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}|VW) `, 'i');
   return m.replace(re, '');
 }

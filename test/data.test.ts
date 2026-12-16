@@ -9,7 +9,9 @@ const valid = () => ({
   'model-rules.csv': 'make,pattern,replacement,targetMake\nToyota, OLD,,\nToyota,^NEW,FINAL,\n',
 });
 
-test('current mapping files are valid', () => { loadMappings('data'); });
+test('current mapping files are valid', () => {
+  loadMappings('data');
+});
 
 test('mapping validation reports file and line', () => {
   const cases: [string, string, RegExp][] = [
@@ -29,10 +31,13 @@ test('mapping validation reports file and line', () => {
     ['model-rules.csv', 'make,pattern,replacement,targetMake\nTOYOTA,ABC,,\n', /:2:.*conflicts/],
   ];
   for (const [file, contents, error] of cases) {
-    assert.throws(() => parseMappings({ ...valid(), [file]: contents }), (e: Error) => {
-      assert.match(e.message, new RegExp(file.replace('.', '\\.') + error.source));
-      return true;
-    });
+    assert.throws(
+      () => parseMappings({ ...valid(), [file]: contents }),
+      (e: Error) => {
+        assert.match(e.message, new RegExp(file.replace('.', '\\.') + error.source));
+        return true;
+      },
+    );
   }
 });
 

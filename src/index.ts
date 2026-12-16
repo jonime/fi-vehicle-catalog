@@ -45,8 +45,7 @@ export function createCatalogClient(opts: CatalogClientOptions): CatalogClient {
     }
     return p;
   };
-  const model = async (mk: string, name: string): Promise<ModelEntry | undefined> =>
-    (await make(mk))?.models.find((m) => m.name === name);
+  const model = async (mk: string, name: string): Promise<ModelEntry | undefined> => (await make(mk))?.models.find((m) => m.name === name);
 
   return {
     index,

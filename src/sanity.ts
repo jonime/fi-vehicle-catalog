@@ -19,14 +19,28 @@ export function catalogTotals(value: unknown): Totals {
         throw new Error(`Invalid catalog: model ${j + 1} of ${make.name} must have a name and at least one year.`);
       }
       for (const year of model.years) {
-        if (!year || !Number.isInteger(year.year) || !Number.isSafeInteger(year.vehicles) || year.vehicles <= 0 || typeof year.complete !== 'boolean') {
+        if (
+          !year ||
+          !Number.isInteger(year.year) ||
+          !Number.isSafeInteger(year.vehicles) ||
+          year.vehicles <= 0 ||
+          typeof year.complete !== 'boolean'
+        ) {
           throw new Error(`Invalid catalog: ${make.name} ${model.name} has an invalid year, vehicle count, or completeness flag.`);
         }
         if (!year.dimensions || typeof year.dimensions !== 'object' || Array.isArray(year.dimensions)) {
           throw new Error(`Invalid catalog: ${make.name} ${model.name} has invalid dimensions.`);
         }
         for (const stats of Object.values(year.dimensions)) {
-          if (!stats || typeof stats !== 'object' || !['median', 'min', 'max'].every((key) => typeof (stats as Record<string, unknown>)[key] === 'number' && Number.isFinite((stats as Record<string, number>)[key])) || !Number.isSafeInteger((stats as Record<string, number>).n) || (stats as Record<string, number>).n <= 0) {
+          if (
+            !stats ||
+            typeof stats !== 'object' ||
+            !['median', 'min', 'max'].every(
+              (key) => typeof (stats as Record<string, unknown>)[key] === 'number' && Number.isFinite((stats as Record<string, number>)[key]),
+            ) ||
+            !Number.isSafeInteger((stats as Record<string, number>).n) ||
+            (stats as Record<string, number>).n <= 0
+          ) {
             throw new Error(`Invalid catalog: ${make.name} ${model.name} has invalid dimension statistics.`);
           }
         }
