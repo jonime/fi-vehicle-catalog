@@ -41,7 +41,11 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 - Use `dist/unmapped.csv` (columns: make, model, vehicles, allCaps) as the curation worklist. Rows are sorted by vehicle count before the per-year minimum, one per unmapped canonical key. The appended `key,catalogVehicles` columns identify the key and its published vehicle count. Run `npm run report` for curation metrics; rebuild older worklists. `allCaps=true` means the display name was auto-prettified and may need a styling correction. The report measures coverage against the published catalog population.
 - Use Python/`edit`-style replacements, not BSD `sed -i`, on macOS.
 
+- Run `npm run build:if-stale` to reuse a copied catalog and worklist. Both files and a matching `dist/build-info.json` are required. The fingerprint covers the local archive and source metadata, build code, mapping CSVs, lockfile, and effective `MIN_YEAR` and `MIN_VEHICLES`. Run `npm run download` first to check for a newer snapshot. Generate `dist/data/` separately with `npm run split` or `npm run site`.
+
 ## Status
+
+- Spec 009 lets new worktrees reuse complete catalog builds with matching inputs.
 
 - The Pages deployment waits for GitHub to list the artifact uploaded by the build job. Traficom requests retry transient connection failures and server errors (spec 021).
 

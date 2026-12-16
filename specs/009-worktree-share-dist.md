@@ -2,7 +2,7 @@
 
 ## Status
 
-todo
+done
 
 ## Problem / motivation
 
@@ -17,10 +17,10 @@ Each new agent worktree starts without `dist/` (git-ignored), so curation, repor
 
 ## Acceptance criteria
 
-- [ ] A fresh worktree can reuse a complete catalog build from the main checkout. Setup succeeds when the main checkout has no complete build.
-- [ ] `npm run build:if-stale` reports a cache hit on matching inputs and rebuilds when inputs differ or an output is missing.
-- [ ] Hash logic is unit-tested with a small fixture directory.
-- [ ] `AGENTS.md` documents the staleness rule.
+- [x] A fresh worktree can reuse a complete catalog build from the main checkout. Setup succeeds when the main checkout has no complete build.
+- [x] `npm run build:if-stale` reports a cache hit on matching inputs and rebuilds when inputs differ or an output is missing.
+- [x] Hash logic is unit-tested with a small fixture directory.
+- [x] `AGENTS.md` documents the staleness rule.
 
 ## Out of scope
 
