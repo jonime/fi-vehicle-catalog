@@ -1,0 +1,35 @@
+name: Build catalog
+description: Run project checks and optionally build and validate the Traficom catalog.
+
+inputs:
+  mode:
+    description: Use checks-only for project checks or full to build the catalog as well.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: .nvmrc
+        cache: npm
+    - run: npm ci
+      shell: bash
+    - run: npm run check
+      shell: bash
+    - name: Cache Traficom download
+      if: inputs.mode == 'full'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: .cache
+        key: traficom-${{ github.run_id }}
+        restore-keys: traficom-
+    - if: inputs.mode == 'full'
+      run: npm run download
+      shell: bash
+    - if: inputs.mode == 'full'
+      run: npm run build
+      shell: bash
+    - if: inputs.mode == 'full'
+      run: npm run sanity
+      shell: bash

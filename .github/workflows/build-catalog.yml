@@ -20,25 +20,9 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - uses: ./.github/actions/build-catalog
         with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run check
-      - name: Cache Traficom download
-        if: github.event_name != 'pull_request'
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .cache
-          key: traficom-${{ github.run_id }}
-          restore-keys: traficom-
-      - if: github.event_name != 'pull_request'
-        run: npm run download
-      - if: github.event_name != 'pull_request'
-        run: npm run build
-      - if: github.event_name != 'pull_request'
-        run: npm run sanity
+          mode: ${{ github.event_name == 'pull_request' && 'checks-only' || 'full' }}
       - if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
