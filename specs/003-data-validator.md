@@ -2,7 +2,7 @@
 
 ## Status
 
-todo
+done
 
 ## Problem / motivation
 
@@ -25,9 +25,9 @@ Add `test/data.test.ts` and share the CSV parsing logic with `loadMappings` in `
 
 ## Acceptance criteria
 
-- [ ] `npm test` runs the data validation and passes on the current data.
-- [ ] In-memory fixtures cover invalid headers, row shapes, keys, duplicates, references, and regexes. Valid fixtures cover empty rule fields, significant rule whitespace, and ordered rewrites.
-- [ ] `AGENTS.md` Conventions mentions that `npm test` validates `data/`.
+- [x] `npm test` runs the data validation and passes on the current data.
+- [x] In-memory fixtures cover invalid headers, row shapes, keys, duplicates, references, and regexes. Valid fixtures cover empty rule fields, significant rule whitespace, and ordered rewrites.
+- [x] `AGENTS.md` Conventions mentions that `npm test` validates `data/`.
 
 ## Out of scope
 
