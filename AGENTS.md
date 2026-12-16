@@ -42,6 +42,12 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 Planned work is tracked as one markdown file per task in [`specs/`](specs/README.md) (index, suggested order, template and workflow are in `specs/README.md`). Implement a spec in its own worktree/PR; the PR sets the spec's Status to `done` and updates the index. Specs must respect the Decisions above; add a new spec instead of widening an existing one.
 
+## Creating pull requests in Codex Cloud
+
+- If Git push or `gh` cannot access GitHub, check whether the GitHub connector is available and has access to this repository. A failed CLI login does not necessarily mean the connector is unavailable.
+- Use the connector to create a branch from the current `main`, commit the reviewed changes to it, and open the PR. For multiple files, its Git tree and commit tools can create one commit; preserve unrelated changes on `main` and verify the resulting diff. If `main` advances, reconcile the branch before finishing.
+- Attach the PR to the chat using the Codex Tasks attachment tool when available. Do not copy tokens or credentials into files or tool output.
+
 ## Useful facts
 
 - Register snapshot is updated roughly monthly; `scripts/download.ts` compares the remote size to the cached file.
