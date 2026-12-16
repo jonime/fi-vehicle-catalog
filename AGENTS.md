@@ -31,7 +31,7 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 ## Status
 
-- Spec 002 uses `.nvmrc` to select Node 24 locally and in CI.
+- Spec 002 uses `.nvmrc` to select Node 26 locally and in CI; the minimum supported version remains Node 24.
 
 - Spec 001 adds `npm run check` for typechecking and tests locally and in CI.
 - The 20 drafts were reviewed against the current pipeline. Implementation status and prerequisites are tracked in the specs index.
