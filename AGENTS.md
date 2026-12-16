@@ -45,6 +45,8 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 ## Status
 
+- Spec 010 reuses compatible dependency installs when setting up worktrees.
+
 - Spec 009 lets new worktrees reuse complete catalog builds with matching inputs.
 
 - The Pages deployment waits for GitHub to list the artifact uploaded by the build job. Traficom requests retry transient connection failures and server errors (spec 021).
@@ -83,6 +85,8 @@ Planned work is tracked as one markdown file per task in [`specs/`](specs/README
 - Attach the PR to the chat using the Codex Tasks attachment tool when available. Do not copy tokens or credentials into files or tool output.
 
 ## Useful facts
+
+- New worktree sessions run `bash scripts/worktree-setup.sh`. Run it in the main checkout first to record a completed install. The script reuses a matching local install, copies a matching main-checkout install, or runs `npm ci`. Each worktree has its own `node_modules`. The completion stamp tracks the manifests, Node and npm versions, platform, architecture, and npm install options. A standalone `npm ci` clears the stamp.
 
 - GitHub Actions are SHA-pinned; Dependabot proposes updates weekly.
 

@@ -1,6 +1,6 @@
 scripts:
   - name: Install dependencies
-    command: npm ci
+    command: bash scripts/worktree-setup.sh
     triggers:
       - session.create
   - name: Copy Traficom cache and catalog
