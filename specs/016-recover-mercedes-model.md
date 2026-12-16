@@ -6,21 +6,20 @@ todo
 
 ## Problem / motivation
 
-About 10,900 Mercedes-Benz passenger cars (5.3 % of the make) have no `kaupallinenNimi` and are dropped from the catalog. The class might be recoverable from `mallimerkinta`, which is always filled (e.g. `XC60 Farmari (AC) 5ov 1969cm3 A` for Volvo; see `FINDINGS.md` §1). (Former AGENTS.md backlog item 4.)
+In the snapshot studied in `FINDINGS.md`, about 10,900 Mercedes-Benz passenger cars (5.3% of the make) lack `kaupallinenNimi`. The catalog skips those rows. Investigate whether `mallimerkinta` reliably identifies the exact variant.
 
 ## Scope and approach
 
-- Take a sample of Mercedes rows with empty `kaupallinenNimi` from `.cache/Ajoneuvorekisteri.zip` (DuckDB scripts in `scripts/exploration-python/` show how to query it) and look at the `mallimerkinta`, `variantti` and `versio` values.
-- If a reliable pattern exists (e.g. `C 200`, `E 220 CDI`, `A 180`), add a fallback in `src/catalog.ts`/`src/normalize.ts`: when `kaupallinenNimi` is empty and make is Mercedes-Benz, derive the model from `mallimerkinta`. Keep each model a separate entry (no class grouping; see `AGENTS.md` Decisions) and use the same naming as the rows that do have a name.
-- If no reliable pattern exists, document the findings in `FINDINGS.md` (a short subsection with counts and examples) and change nothing else; close the spec as done with that outcome.
-- Add tests with real examples for any new rule.
+- Use a fixed snapshot. Sample eligible Mercedes-Benz rows with missing and present commercial names. Inspect `mallimerkinta`, `variantti`, and `versio`, and report source snapshot, sample sizes, matches, and ambiguous examples. Apply the catalog's class, body, and year filters when measuring eligible rows.
+- Validate each candidate pattern on independently sampled rows with known `kaupallinenNimi`. Compare the recovered name with the canonical variant, including engine or drivetrain where present. Only ship patterns with corroborating examples and no observed mismatches in that validation sample.
+- Apply a validated fallback only for eligible Mercedes-Benz rows with blank `kaupallinenNimi`. Keep ambiguous rows unresolved and retain the established display names of existing variants. Test known variants, similar ambiguous designations, and rows that already have commercial names.
+- If no pattern qualifies, record the investigation in `FINDINGS.md` and complete the spec with that outcome.
 
 ## Acceptance criteria
 
-- [ ] Either: a share of the ~10,900 vehicles (state how many) is recovered under correct model names, with tests; or `FINDINGS.md` explains why it is not possible.
-- [ ] No existing Mercedes entries change name or count except for the added vehicles.
-- [ ] `AGENTS.md` Status and `FINDINGS.md` numbers are updated.
-- [ ] `npm run check` passes.
+- [ ] `FINDINGS.md` records the validation results, counts of eligible and recovered rows, and net added catalog vehicles after thresholds, or documents why the fallback was skipped.
+- [ ] When recovery is implemented, existing entries keep their names and previously included vehicles. Count any new year groups that now meet `MIN_VEHICLES` separately.
+- [ ] `AGENTS.md` Status reflects the outcome, and `npm run typecheck && npm test` passes.
 
 ## Out of scope
 
@@ -29,11 +28,10 @@ About 10,900 Mercedes-Benz passenger cars (5.3 % of the make) have no `kaupallin
 ## How to verify
 
 ```sh
-npm run check
-npm run download && npm run build
-# compare the Mercedes-Benz vehicle total in dist/catalog.json before/after
+npm run typecheck && npm test
+npm run build   # compare Mercedes-Benz entries before/after on the same downloaded archive
 ```
 
 ## Depends on
 
-004 (preferred, for before/after numbers).
+Required: none. Recommended: 004 for before/after totals.

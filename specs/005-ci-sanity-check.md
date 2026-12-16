@@ -11,21 +11,21 @@ A bad mapping change or a changed Traficom file format can make the build output
 ## Scope and approach
 
 - Add `scripts/sanity.ts` and `"sanity": "node scripts/sanity.ts"` that reads `dist/catalog.json` and fails (exit 1, readable message) when any of these is outside bounds:
-  - makes: ≥ 50 (last build: 70);
-  - models: ≥ 1,000 (last build: ~1,300);
-  - make+model+year combinations: ≥ 6,000 (last build: ~8,400);
+  - makes: ≥ 50 (recorded baseline: 64);
+  - models: ≥ 1,000 (recorded baseline: ~1,500);
+  - make+model+year combinations: ≥ 6,000 (recorded baseline: ~9,900);
   - total vehicles: ≥ 2,200,000 (last build: ~2.73 M);
   - share of vehicles in complete groups: ≥ 99.0 % (last build: 99.8 %);
   - JSON is well-formed and every make has ≥ 1 model.
-- Keep thresholds as named constants in one place with a comment explaining they are deliberately loose (≈ 20 % below the last known good values) and should be reviewed when the data grows; print actual values next to the limits so a failure is easy to read.
-- Put the check logic in a pure function (testable) and cover pass/fail cases in `test/`.
+- Keep thresholds as named constants. Verify the limits against a full register build and record the snapshot and actual values. Print actual values alongside the limits.
+- Reuse the catalog totals and measured completeness calculation from 004. Apply the limits in a pure function. Handle malformed JSON, invalid output structures, and zero-vehicle catalogs with clear failures.
 - Run it in `.github/workflows/build-catalog.yml` after `npm run build` (non-PR runs) and in `pages.yml` after `npm run build`.
 - Update the `Status` section of `AGENTS.md` if the baseline numbers change.
 
 ## Acceptance criteria
 
 - [ ] `npm run sanity` passes against a fresh local build and prints the values it checked.
-- [ ] It exits non-zero with a clear message when a value is below its limit (unit-tested with fixtures).
+- [ ] Tests cover the limit boundaries, below-limit metrics, and invalid or empty catalogs. Failures explain which check failed.
 - [ ] Both workflows run it after the build.
 
 ## Out of scope
@@ -42,4 +42,4 @@ npm run download && npm run build && npm run sanity
 
 ## Depends on
 
-001 (preferred).
+004.
