@@ -32,6 +32,8 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 ## Status
 
+- Spec 006 pins external Actions to commit SHAs and configures Dependabot updates.
+
 - Spec 005 checks full catalog builds against fixed minimums; the 2026-09-30 register snapshot produced 64 makes, 1,526 models, 9,898 combinations, 2,613,099 catalog vehicles and 99.89% completeness.
 
 - Spec 004 adds a curation report and per-key published vehicle counts.
@@ -58,6 +60,8 @@ Planned work is tracked as one markdown file per task in [`specs/`](specs/README
 - Attach the PR to the chat using the Codex Tasks attachment tool when available. Do not copy tokens or credentials into files or tool output.
 
 ## Useful facts
+
+- GitHub Actions are SHA-pinned; Dependabot proposes updates weekly.
 
 - Register snapshot is updated roughly monthly; `scripts/download.ts` compares the remote size to the cached file.
 - Exploration data (`.cache/exploration/`: `ajo.utf8.csv`, `v.db` DuckDB, `wvta.zip`) is optional and can be deleted to save ~7 GB.

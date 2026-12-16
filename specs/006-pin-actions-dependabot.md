@@ -2,7 +2,7 @@
 
 ## Status
 
-todo
+done
 
 ## Problem / motivation
 
@@ -18,9 +18,9 @@ Workflows use mutable tags (`actions/checkout@v4`, `actions/cache@v4`, …). A m
 
 ## Acceptance criteria
 
-- [ ] Each external action or reusable workflow reference has a 40-character commit SHA and version comment. Local checkout-relative references work.
-- [ ] `.github/dependabot.yml` is valid and covers `npm` and `github-actions`.
-- [ ] Workflows still use the same major versions as before.
+- [x] Each external action or reusable workflow reference has a 40-character commit SHA and version comment. Local checkout-relative references work.
+- [x] `.github/dependabot.yml` is valid and covers `npm` and `github-actions`.
+- [x] Workflows still use the same major versions as before.
 
 ## Out of scope
 
