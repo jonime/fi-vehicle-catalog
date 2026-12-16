@@ -2,7 +2,7 @@
 
 ## Status
 
-todo
+done
 
 ## Problem / motivation
 
@@ -18,9 +18,9 @@ The `session.create` script in `.github/github-app.yml` runs `npm ci` in every n
 
 ## Acceptance criteria
 
-- [ ] A new worktree with compatible inputs copies the main checkout's completed install and passes typecheck and tests.
-- [ ] A changed lockfile refreshes an existing worktree install. A missing stamp, incompatible source, or failed copy uses `npm ci`.
-- [ ] Re-running setup with matching inputs reuses the completed install.
+- [x] A new worktree with compatible inputs copies the main checkout's completed install and passes typecheck and tests.
+- [x] A changed lockfile refreshes an existing worktree install. A missing stamp, incompatible source, or failed copy uses `npm ci`.
+- [x] Re-running setup with matching inputs reuses the completed install.
 
 ## Out of scope
 
