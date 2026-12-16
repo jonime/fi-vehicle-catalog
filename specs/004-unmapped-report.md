@@ -2,7 +2,7 @@
 
 ## Status
 
-todo
+in-progress
 
 ## Problem / motivation
 
@@ -21,10 +21,10 @@ Curation (specs 013–015) uses `dist/unmapped.csv`, sorted by vehicle count. Th
 
 ## Acceptance criteria
 
-- [ ] `npm run report` prints the numbers above after a local build.
-- [ ] `npm run --silent report -- --json` prints a single JSON object with the same numbers.
-- [ ] Tests cover quoted CSV values, zero denominators, and a model with 19 worklist vehicles but only 10 catalog vehicles. If it is the entire catalog, its unmapped catalog share is 100%.
-- [ ] Missing `dist/` files produce a helpful error and non-zero exit code.
+- [x] `npm run report` prints the numbers above after a local build.
+- [x] `npm run --silent report -- --json` prints a single JSON object with the same numbers.
+- [x] Tests cover quoted CSV values, zero denominators, and a model with 19 worklist vehicles but only 10 catalog vehicles. If it is the entire catalog, its unmapped catalog share is 100%.
+- [x] Missing `dist/` files produce a helpful error and non-zero exit code.
 
 ## Out of scope
 

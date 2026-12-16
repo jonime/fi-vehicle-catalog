@@ -32,7 +32,7 @@ export interface BuildOptions {
   minYear: number;
 }
 
-export interface Result { makes: MakeEntry[]; unmapped: { make: string; model: string; vehicles: number; allCaps: boolean }[]; stats: Record<string, number> }
+export interface Result { makes: MakeEntry[]; unmapped: { make: string; model: string; vehicles: number; allCaps: boolean; key: string; catalogVehicles: number }[]; stats: Record<string, number> }
 
 export async function buildCatalog(csv: Readable, opts: BuildOptions): Promise<Result> {
   const maps = loadMappings(opts.mappingsDir);
@@ -124,28 +124,32 @@ function finalize(
       // A mixed-case spelling is only trusted when it is common; rare ones are usually typos
       const trusted = best && best[1] / total >= 0.25 ? cleanDisplay(best[0], make) : undefined;
       name = trusted ?? prettify(key);
-      if (total >= opts.minVehicles) unmapped.push({ make, model: fixDisplay(name), vehicles: total, allCaps: !trusted });
+      unmapped.push({ make, model: fixDisplay(name), vehicles: total, allCaps: !trusted, key, catalogVehicles: 0 });
     }
     display.set(k, fixDisplay(name));
   }
 
-  const merged = new Map<string, { make: string; model: string; year: number; n: number; vals: Record<Dim, number[]> }>();
+  const merged = new Map<string, { make: string; model: string; year: number; n: number; vals: Record<Dim, number[]>; keys: Map<string, number> }>();
   for (const g of groups.values()) {
     const r = resolved.get(`${g.make}\t${g.modelKey}`)!;
     if (!r.make || !r.key) continue;
     const make = r.make;
     const model = display.get(`${make}\t${r.key}`)!;
     const id = `${make}|${model}|${g.year}`;
-    const m = merged.get(id) ?? { make, model, year: g.year, n: 0, vals: emptyVals() };
+    const m = merged.get(id) ?? { make, model, year: g.year, n: 0, vals: emptyVals(), keys: new Map<string, number>() };
     m.n += g.n;
+    const keyId = `${make}\t${r.key}`;
+    m.keys.set(keyId, (m.keys.get(keyId) ?? 0) + g.n);
     for (const d of DIMS) for (const v of g.vals[d]) m.vals[d].push(v);
     merged.set(id, m);
   }
 
   const byMake = new Map<string, Map<string, YearEntry[]>>();
   let kept = 0;
+  const publishedByKey = new Map<string, number>();
   for (const m of merged.values()) {
     if (m.n < opts.minVehicles) continue;
+    for (const [key, count] of m.keys) publishedByKey.set(key, (publishedByKey.get(key) ?? 0) + count);
     const dimensions: YearEntry['dimensions'] = {};
     for (const d of DIMS) {
       const v = m.vals[d].sort((a, b) => a - b);
@@ -166,13 +170,7 @@ function finalize(
         .sort((a, b) => a[0].localeCompare(b[0], 'fi', { numeric: true }))
         .map(([mn, years]) => ({ name: mn, years: years.sort((a, b) => a.year - b.year) })),
     }));
-  const uniq = new Map<string, Result['unmapped'][number]>();
-  for (const u of unmapped) {
-    const k = `${u.make}|${u.model}`;
-    const prev = uniq.get(k);
-    uniq.set(k, prev ? { ...prev, vehicles: prev.vehicles + u.vehicles, allCaps: prev.allCaps && u.allCaps } : u);
-  }
-  unmapped.length = 0;
-  unmapped.push(...[...uniq.values()].sort((a, b) => b.vehicles - a.vehicles));
-  return { makes, unmapped, stats: { ...stats, combinationsKept: kept } };
+  for (const u of unmapped) u.catalogVehicles = publishedByKey.get(`${u.make}\t${u.key}`) ?? 0;
+  const keptUnmapped = unmapped.sort((a, b) => b.vehicles - a.vehicles);
+  return { makes, unmapped: keptUnmapped, stats: { ...stats, combinationsKept: kept } };
 }

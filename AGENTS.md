@@ -27,10 +27,12 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 - Add a test in `test/` for every new rule in `src/normalize.ts` and for new patterns in `data/model-rules.csv`; brand casing that title-casing cannot know goes in `DISPLAY_FIXES` (`src/normalize.ts`) or `model-overrides.csv`. Run `npm run check` before finishing.
 - `npm test` validates the mapping tables in `data/`.
 - Data language: Traficom field names are Finnish (`kayttoonottopvm`, `korityyppi`, …); code, comments and docs are English.
-- Use `dist/unmapped.csv` (columns: make, model, vehicles, allCaps) as the curation worklist. Rows are sorted by vehicle count before the per-year minimum. `allCaps=true` means the display name was auto-prettified and may need a styling correction. Spec 004 defines coverage metrics for the published catalog population.
+- Use `dist/unmapped.csv` (columns: make, model, vehicles, allCaps) as the curation worklist. Rows are sorted by vehicle count before the per-year minimum, one per unmapped canonical key. The appended `key,catalogVehicles` columns identify the key and its published vehicle count. Run `npm run report` for curation metrics; rebuild older worklists. `allCaps=true` means the display name was auto-prettified and may need a styling correction. The report measures coverage against the published catalog population.
 - Use Python/`edit`-style replacements, not BSD `sed -i`, on macOS.
 
 ## Status
+
+- Spec 004 adds a curation report and per-key published vehicle counts.
 
 - Spec 003 validates mapping CSV files during tests and loading.
 
