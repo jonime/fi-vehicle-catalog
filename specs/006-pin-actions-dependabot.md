@@ -10,7 +10,7 @@ Workflows use mutable tags (`actions/checkout@v4`, `actions/cache@v4`, …). A m
 
 ## Scope and approach
 
-- Pin every `uses:` in `.github/workflows/*.yml` to a full commit SHA with the version in a trailing comment, e.g. `actions/checkout@<sha> # v4.x.y`. Look up the SHAs with `gh api repos/<owner>/<repo>/git/ref/tags/<tag>` (resolve annotated tags to the commit).
+- Pin external actions and reusable workflows to a full commit SHA with the version in a trailing comment, e.g. `actions/checkout@<sha> # v4.x.y`. Apply this to workflows and composite actions. Local references such as `./.github/actions/build-catalog` use the checked-out revision. Look up external SHAs with `gh api repos/<owner>/<repo>/git/ref/tags/<tag>` (resolve annotated tags to the commit).
 - Add `.github/dependabot.yml` with two ecosystems, both weekly:
   - `npm` at `/` (group minor and patch updates into one PR);
   - `github-actions` at `/` (group updates into one PR).
@@ -18,7 +18,7 @@ Workflows use mutable tags (`actions/checkout@v4`, `actions/cache@v4`, …). A m
 
 ## Acceptance criteria
 
-- [ ] No `uses:` line in `.github/workflows/` refers to a tag or branch only; each has a 40-char SHA and a version comment.
+- [ ] Each external action or reusable workflow reference has a 40-character commit SHA and version comment. Local checkout-relative references work.
 - [ ] `.github/dependabot.yml` is valid and covers `npm` and `github-actions`.
 - [ ] Workflows still use the same major versions as before.
 
@@ -30,7 +30,7 @@ Workflows use mutable tags (`actions/checkout@v4`, `actions/cache@v4`, …). A m
 ## How to verify
 
 ```sh
-grep -n "uses:" .github/workflows/*.yml   # every line has @<40 hex> # vX.Y.Z
+rg -n 'uses:' .github
 npm run typecheck && npm test
 ```
 

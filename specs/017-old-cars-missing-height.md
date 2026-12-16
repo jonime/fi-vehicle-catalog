@@ -6,26 +6,24 @@ todo
 
 ## Problem / motivation
 
-94.5 % of passenger cars have all four dimensions, but cars registered before 2005 often lack height (`FINDINGS.md` §1 and TL;DR; 97.4–100 % complete for 2005 and newer). The catalog marks such year entries `complete: false`. A web shop customer with an old car may see no height. (Former AGENTS.md backlog item 5.)
+Many vehicles first used before 2005 lack a measured height in the register (see `FINDINGS.md` §2). The catalog can still give a measured height if at least one vehicle in the make/model/year group has a plausible value. Measure the gaps a shop customer actually encounters in the published catalog.
 
 ## Scope and approach
 
-This is a decision spec; start with analysis, then implement the chosen option.
+Start with analysis. Default to leaving height missing when the group has no measured value.
 
-1. Measure with the current `dist/catalog.json`: how many make/model/year entries and vehicles lack height, by year bucket (<1990, 1990–1999, 2000–2004).
-2. Evaluate the options and write the recommendation in the PR description:
-   - **A. Leave partial** (current behavior; document that clients must handle missing `height`).
-   - **B. Fill from the same model in neighbouring years** (e.g. the median height of the same make+model within ±2 years) and mark the value as estimated (e.g. `estimated: true` on the dimension) so clients can show it differently.
-   - **C. Patch from an external source** (needs a license check and owner approval before any data is added; attribution rules apply).
-3. Implement the recommended option only if it is A or B. For C, stop and ask the owner before adding external data.
-4. For B: put the logic in `src/` with unit tests; do not change the shape of existing fields (add optional ones only); update `src/types.ts`, `README.md` Output section and `FINDINGS.md`.
+1. Use a recorded snapshot and build settings. Count published make/model/year groups without measured height and the vehicles in those groups. Use first-use-year buckets (<1990, 1990–1999, 2000–2004, and 2005+ as reference).
+2. Document the default behavior in the README and public types. Missing measured height is an absent `dimensions.height`, and `complete` remains false. If the demo needs an explicit missing-height label, verify it with an incomplete entry.
+3. If the measured gaps justify estimates, evaluate nearby years for the same make/model and body style. Test the estimate against held-out measured groups and record error, coverage, and acceptable error for the shop's use. Confirm that use with the owner before adding estimates to public output.
+4. If approved, expose the estimate in a separate optional `estimatedHeight` field with the value and source years. Keep the measured `dimensions.height` and measured `complete` semantics used by 004 and 005. Document how the client or demo labels the estimate, and test that estimates do not count as measured coverage.
+5. If external data is the preferred option, record the source and license and seek owner approval before importing it.
 
 ## Acceptance criteria
 
-- [ ] Analysis numbers and a recommendation are in the PR description.
-- [ ] Chosen option A or B is implemented and tested, or the PR states that the owner decision for C is pending.
-- [ ] `README.md` and `src/types.ts` describe how missing/estimated heights appear.
-- [ ] `npm run check` passes.
+- [ ] The PR records the snapshot, measured gaps, and chosen behavior.
+- [ ] The README and public types describe missing height. Any approved estimate is clearly labeled, includes source years, and has test coverage.
+- [ ] The published measured completeness calculation stays consistent with 004 and 005.
+- [ ] `npm run typecheck && npm test` passes.
 
 ## Out of scope
 
@@ -34,11 +32,11 @@ This is a decision spec; start with analysis, then implement the chosen option.
 ## How to verify
 
 ```sh
-npm run check
+npm run typecheck && npm test
 npm run download && npm run build
-npm run report   # if spec 004 is done: share of complete groups before/after
+# If 004 is complete, run npm run report to verify measured coverage.
 ```
 
 ## Depends on
 
-None (spec 004 helps with the numbers).
+Required: none. Recommended: 004 for the measured completeness baseline.

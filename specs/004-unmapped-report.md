@@ -6,29 +6,29 @@ todo
 
 ## Problem / motivation
 
-Curation (specs 013–015) is worked from `dist/unmapped.csv` (columns: `make,model,vehicles,allCaps`, sorted by vehicle count). There is no quick way to see how much is left or to compare before/after a curation pass.
+Curation (specs 013–015) uses `dist/unmapped.csv`, sorted by vehicle count. The worklist counts vehicles before the minimum-per-year filter. A coverage percentage needs counts from the published catalog population.
 
 ## Scope and approach
 
 - Add `scripts/report.ts` and `"report": "node scripts/report.ts"` to `package.json`.
-- Read `dist/unmapped.csv` and `dist/catalog.json` (after `npm run build`; fail with a clear message if missing) and print:
-  - total vehicles in the catalog and vehicles in unmapped rows, and the **share still unmapped** (%);
-  - number of unmapped model rows and how many have `allCaps=true`;
-  - top N unmapped makes by vehicle count and top N unmapped models (N = 20 default, `--top=N`);
-  - catalog totals: makes, models, make+model+year combinations, share of vehicles in complete (all four dimensions) groups.
-- Keep the parsing and aggregation in a pure function in `src/` or `scripts/` that takes parsed data, so it can be unit-tested with a small fixture. Output plain text; add `--json` for machine-readable output (used by spec 012).
+- Keep the worklist's first four columns (`make,model,vehicles,allCaps`) and append `key,catalogVehicles`. Emit one row per unmapped canonical make and rewritten model key. `vehicles` is the pre-filter worklist count. `catalogVehicles` counts only that key's vehicles in published year groups, even if the group combines several keys by display name. Include any unmapped key that contributes to a published group. Keep sorting by worklist volume.
+- Read `dist/unmapped.csv` with a quote-aware parser and read `dist/catalog.json`. Explain how to regenerate missing outputs or an older worklist schema.
+- Print catalog totals for makes, models, combinations, and vehicles. Report the share of catalog vehicles whose year group has all four measured core dimensions using the sum of vehicles in `complete` groups divided by all catalog vehicles. Share the catalog aggregation with 005.
+- Report the number of unmapped rows, auto-prettified rows, worklist vehicles, and unmapped catalog vehicles. The unmapped catalog share is unmapped catalog vehicles divided by all catalog vehicles. Report an unavailable share when the denominator is zero.
+- List the top N unmapped makes and models by worklist vehicles (`--top=N`, default 20). Include per-make catalog and unmapped catalog vehicle counts for curation comparisons.
+- Put aggregation in a pure function that takes parsed data. Provide plain-text output and a single JSON object via `--json`. Use `catalog` for `makes`, `models`, `combinations`, `vehicles`, and `completeVehicleShare`, and `unmapped` for `rows`, `autoPrettifiedRows`, `worklistVehicles`, `catalogVehicles`, and `catalogVehicleShare`. Document per-make and ranking fields. Express JSON shares as fractions from 0 to 1, with `null` for an empty catalog. The human report displays percentages.
 - Document the command in `README.md` and in `AGENTS.md` Conventions (curation worklist section).
 
 ## Acceptance criteria
 
 - [ ] `npm run report` prints the numbers above after a local build.
-- [ ] `--json` prints a single JSON object with the same numbers.
-- [ ] The aggregation function has a test with a tiny fixture in `test/`.
+- [ ] `npm run --silent report -- --json` prints a single JSON object with the same numbers.
+- [ ] Tests cover quoted CSV values, zero denominators, and a model with 19 worklist vehicles but only 10 catalog vehicles. If it is the entire catalog, its unmapped catalog share is 100%.
 - [ ] Missing `dist/` files produce a helpful error and non-zero exit code.
 
 ## Out of scope
 
-- Changing what counts as "unmapped" in `src/catalog.ts`.
+- Changing the unmapped criterion in `src/catalog.ts` (a canonical key with no override), normalization rules, or public catalog JSON.
 - Posting the report anywhere (spec 012).
 
 ## How to verify
@@ -37,6 +37,7 @@ Curation (specs 013–015) is worked from `dist/unmapped.csv` (columns: `make,mo
 npm run typecheck && npm test
 npm run download && npm run build   # needs the Traficom zip (~206 MB) in .cache/
 npm run report
+npm run --silent report -- --json
 ```
 
 ## Depends on
