@@ -28,6 +28,8 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 - Prettier formats hand-edited source and documentation. Run `npm run format` to fix formatting and `npm run format:check` to verify it; `npm run check` includes the check. CSV and generated files are excluded.
 
+- Run `npm run hooks:install` to opt in to the pre-commit hook. It runs `npm run check` against the working tree, including unstaged changes. The repository's local Git config is shared by its linked worktrees. Use `SKIP_HOOKS=1 git commit` to bypass the hook for one commit.
+
 - Mapping tables in `data/` are plain CSV with a header, comma-separated, no quoting (so no commas in values). Both key helpers strip accents and uppercase the result. `makeKey` keeps only A–Z and digits. `modelKey` collapses whitespace and keeps punctuation.
   - `make-aliases.csv`: `key,make` – raw make key → canonical display make.
   - `model-overrides.csv`: `make,key,model` – force a display name for a canonical make + model key.
@@ -40,6 +42,8 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 - Use Python/`edit`-style replacements, not BSD `sed -i`, on macOS.
 
 ## Status
+
+- Spec 008 adds an opt-in pre-commit hook that runs `npm run check`.
 
 - Spec 007 adds Prettier and editor settings, with formatting enforced by `npm run check`.
 

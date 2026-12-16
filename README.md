@@ -23,6 +23,12 @@ Environment variables for `build`: `MIN_VEHICLES` (default 10, drop make+model+y
 
 GitHub Actions: `.github/workflows/build-catalog.yml` runs checks on pull requests and additionally downloads, builds, sanity-checks and uploads `dist/` on manual and weekly runs. The demo deployment also runs the sanity check before publishing.
 
+### Optional pre-commit hook
+
+Run `npm run hooks:install` once to enable the hook. It runs `npm run check` against the working tree, including unstaged changes, and blocks the commit if a check fails. The setting is stored in the repository's local Git config, which is shared by its linked worktrees. Each worktree uses the hook script from its own checkout.
+
+To bypass the hook for one commit, run `SKIP_HOOKS=1 git commit` with your usual arguments.
+
 ## Output
 
 `dist/catalog.json`:
