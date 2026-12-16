@@ -1,4 +1,4 @@
-# 002 – Pin Node version with `.nvmrc`
+# 002 – Set the Node major with `.nvmrc`
 
 ## Status
 
@@ -10,7 +10,7 @@ The project needs Node ≥ 24 (native TypeScript type stripping, `engines` in `p
 
 ## Scope and approach
 
-- Add `.nvmrc` containing `24` (the file is also read by fnm, mise and `actions/setup-node`).
+- Add `.nvmrc` containing `24`. Local version managers and CI can select the latest available Node 24.x release.
 - Change both workflows to `node-version-file: .nvmrc` in `actions/setup-node` instead of the hard-coded `node-version: 24`.
 - Mention `.nvmrc` in the `README.md` Usage section (one line).
 

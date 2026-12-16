@@ -4,34 +4,34 @@ Lightweight spec-driven development: every planned change is one markdown file i
 
 ## Index
 
-| # | Spec | Status | Depends on |
-|---|---|---|---|
-| 001 | [`npm run check` script](001-check-script.md) | done | – |
-| 002 | [Pin Node version with `.nvmrc`](002-node-version-file.md) | todo | – |
-| 003 | [Validator for `data/*.csv` in `npm test`](003-data-validator.md) | todo | 001 |
-| 004 | [`report` script for curation progress](004-unmapped-report.md) | todo | – |
-| 005 | [CI sanity check on build output](005-ci-sanity-check.md) | todo | 001 |
-| 006 | [Pin GitHub Actions and add Dependabot](006-pin-actions-dependabot.md) | todo | – |
-| 007 | [Formatter and `.editorconfig`](007-formatter-editorconfig.md) | todo | 001 |
-| 008 | [Optional pre-commit hook](008-pre-commit-hook.md) | todo | 001, 007 |
-| 009 | [Share `dist/` into new worktrees](009-worktree-share-dist.md) | todo | – |
-| 010 | [Avoid reinstalling `node_modules` per worktree](010-worktree-node-modules.md) | todo | – |
-| 011 | [Share download and build between workflows](011-share-build-workflows.md) | todo | 001, 006 |
-| 012 | [PR build with unmapped count comment](012-pr-build-unmapped-comment.md) | todo | 004, 005, 011 |
-| 013 | [Curate `make-aliases.csv`](013-curate-make-aliases.md) | todo | 003, 004 |
-| 014 | [Curate model display names](014-curate-model-overrides.md) | todo | 003, 004, 013 |
-| 015 | [Strip variant junk from model names](015-strip-variant-junk.md) | todo | 004, 014 |
-| 016 | [Recover Mercedes with missing model name](016-recover-mercedes-model.md) | todo | 004 |
-| 017 | [Old cars missing height](017-old-cars-missing-height.md) | todo | – |
-| 018 | [Finish npm package and release process](018-npm-package-release.md) | todo | 001 (owner approval for publishing) |
-| 019 | [`npm audit` in CI](019-npm-audit-ci.md) | todo | 018, 006 |
-| 020 | [Automatic npm release](020-automatic-release.md) | todo | 018, 005, 006 (owner approval for publishing) |
+| # | Spec | Status | Required | Recommended |
+|---|---|---|---|---|
+| 001 | [`npm run check` script](001-check-script.md) | done | – | – |
+| 002 | [Set the Node major with `.nvmrc`](002-node-version-file.md) | todo | – | – |
+| 003 | [Validator for `data/*.csv` in `npm test`](003-data-validator.md) | todo | – | – |
+| 004 | [`report` script for curation progress](004-unmapped-report.md) | todo | – | – |
+| 005 | [CI sanity check on build output](005-ci-sanity-check.md) | todo | 004 | – |
+| 006 | [Pin GitHub Actions and add Dependabot](006-pin-actions-dependabot.md) | todo | – | – |
+| 007 | [Formatter and `.editorconfig`](007-formatter-editorconfig.md) | todo | 001 | – |
+| 008 | [Optional pre-commit hook](008-pre-commit-hook.md) | todo | 001 | 007 |
+| 009 | [Copy catalog build outputs into new worktrees](009-worktree-share-dist.md) | todo | – | – |
+| 010 | [Avoid reinstalling `node_modules` per worktree](010-worktree-node-modules.md) | todo | – | – |
+| 011 | [Share catalog build steps between workflows](011-share-build-workflows.md) | todo | 001, 002, 005, 006 | – |
+| 012 | [PR build with unmapped count comment](012-pr-build-unmapped-comment.md) | todo | 004, 005, 011 | – |
+| 013 | [Curate `make-aliases.csv`](013-curate-make-aliases.md) | todo | 003, 004 | – |
+| 014 | [Curate model display names](014-curate-model-overrides.md) | todo | 004, 013 | – |
+| 015 | [Strip variant junk from model names](015-strip-variant-junk.md) | todo | 004, 014 | – |
+| 016 | [Recover Mercedes with missing model name](016-recover-mercedes-model.md) | todo | – | 004 |
+| 017 | [Old cars missing height](017-old-cars-missing-height.md) | todo | – | 004 |
+| 018 | [Finish npm package and release process](018-npm-package-release.md) | todo | 001 | – |
+| 019 | [`npm audit` in CI](019-npm-audit-ci.md) | todo | 018 | 006 |
+| 020 | [Automatic npm release](020-automatic-release.md) | todo | 002, 005, 006, 018 | – |
 
-20 specs. "Depends on" lists specs that should be done first; items marked "preferred" inside a spec are not hard blockers.
+The owner approves the first publication in 018 and enables live publication in 020. Both specs can be implemented and verified in dry-run mode before publication.
 
 ## Suggested order
 
-1. Foundations: 001, 002, 004, 003, 005, 006
+1. Foundations: 001, 002, 003, 004, 005, 006
 2. Tooling and CI: 007, 008, 009, 010, 011, 012
 3. Data curation (needs 003 and 004 so progress can be measured): 013 → 014 → 015, 016
 4. Data quality decision: 017
@@ -39,7 +39,7 @@ Lightweight spec-driven development: every planned change is one markdown file i
 
 ## Workflow
 
-- Pick a spec with status `todo` whose dependencies are `done`.
+- Pick a spec with status `todo` whose required dependencies are `done`. Recommended specs can land later.
 - Implement it in its **own worktree and PR**. Do only what the spec's scope says; anything else goes into a new spec.
 - The same PR sets the spec's Status to `done` (or `in-progress` while open and unmerged work remains), updates the index table above, and updates `AGENTS.md` Status and the docs the spec names.
 - Run the commands in the spec's "How to verify" before finishing (at least `npm run typecheck && npm test`, or `npm run check` once spec 001 is done).
@@ -79,5 +79,5 @@ npm run typecheck && npm test
 
 ## Depends on
 
-Spec numbers, or "None".
+Required spec numbers, or "None". List recommended dependencies separately when relevant.
 ````

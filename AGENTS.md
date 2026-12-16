@@ -19,20 +19,20 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 ## Conventions
 
-- Mapping tables in `data/` are plain CSV with a header, comma-separated, no quoting (so no commas in values). Keys are produced by `makeKey` / `modelKey` (accents stripped, upper-case, punctuation removed).
+- Mapping tables in `data/` are plain CSV with a header, comma-separated, no quoting (so no commas in values). Both key helpers strip accents and uppercase the result. `makeKey` keeps only A–Z and digits. `modelKey` collapses whitespace and keeps punctuation.
   - `make-aliases.csv`: `key,make` – raw make key → canonical display make.
   - `model-overrides.csv`: `make,key,model` – force a display name for a canonical make + model key.
   - `excluded-makes.csv`: `make,reason` – canonical make names to drop.
   - `model-rules.csv`: `make,pattern,replacement,targetMake` – ordered regex rewrites of the model key for a canonical make (JS regex, no commas: use `\x2c` and `\d\d\d?` instead of `{2,3}`). Every matching rule is applied in file order to the result of the previous one; `$1` etc. work in the replacement; the optional `targetMake` moves the vehicles to another make. The canonical make prefix is stripped before the rules run. Rules rewrite the key only: the display name still comes from the most common matching raw spelling, else `prettify`, else an override. Overrides are keyed by the rewritten key.
 - Add a test in `test/` for every new rule in `src/normalize.ts` and for new patterns in `data/model-rules.csv`; brand casing that title-casing cannot know goes in `DISPLAY_FIXES` (`src/normalize.ts`) or `model-overrides.csv`. Run `npm run check` before finishing.
 - Data language: Traficom field names are Finnish (`kayttoonottopvm`, `korityyppi`, …); code, comments and docs are English.
-- Use `dist/unmapped.csv` (columns: make, model, vehicles, allCaps) as the curation worklist: rows are sorted by vehicle count; `allCaps=true` means the display name was auto-prettified and may be wrong (e.g. `Rav4`, `T-roc`).
+- Use `dist/unmapped.csv` (columns: make, model, vehicles, allCaps) as the curation worklist. Rows are sorted by vehicle count before the per-year minimum. `allCaps=true` means the display name was auto-prettified and may need a styling correction. Spec 004 defines coverage metrics for the published catalog population.
 - Use Python/`edit`-style replacements, not BSD `sed -i`, on macOS.
 
 ## Status
 
 - Spec 001 adds `npm run check` for typechecking and tests locally and in CI.
-
+- The 20 drafts were reviewed against the current pipeline. Implementation status and prerequisites are tracked in the specs index.
 - Pipeline works end to end locally (~1 min for 5.26 M rows) and has a CI workflow (not yet run on GitHub).
 - Last build: ~2.73 M passenger cars, ~9,900 combinations, 64 makes, ~1,500 models. 99.8 % of kept vehicles belong to combinations with all four dimensions.
 - Per-make output: `npm run split` writes `dist/data/index.json` + `makes/<slug>.json`; `src/index.ts` is the browser-safe client (`createCatalogClient`). Demo in `demo/` (plain HTML/TS, bundled by esbuild via `npm run site` into `site/`), deployed by `.github/workflows/pages.yml` (not yet run; needs Pages source set to "GitHub Actions").

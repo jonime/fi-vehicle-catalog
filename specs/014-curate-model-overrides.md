@@ -6,22 +6,21 @@ todo
 
 ## Problem / motivation
 
-Models that are not in `data/model-overrides.csv` get an auto-prettified name, which is wrong for acronyms and special spellings (`Rav4`, `T-roc`, `Gti`, `Cx-5`, `Id.3`). `dist/unmapped.csv` (columns: `make,model,vehicles,allCaps`) lists these sorted by vehicle count. (Former AGENTS.md backlog item 2.)
+The catalog uses a trusted raw spelling or auto-prettifies the model key when no override exists. Both can miss official styling. Existing overrides already cover examples such as `RAV4` and `T-Roc`. Use the current `dist/unmapped.csv` to find display names that still need correction.
 
 ## Scope and approach
 
-- Build the catalog, then work through `dist/unmapped.csv` for the top 30 makes by vehicle count, highest `vehicles` first, and add `make,key,model` rows to `data/model-overrides.csv` (key via `modelKey`; correct casing for acronyms such as `GTI`, `CX-5`, `ID.3`, `RAV4`, `T-Roc`). Rows with `allCaps=true` are the most likely wrong.
+- Build the catalog on a fixed snapshot. Select the top 30 makes by baseline catalog vehicles and keep that list fixed for the comparison. Review candidate rows in descending `catalogVehicles` order, prioritizing `allCaps=true` among similarly sized candidates. Use the rewritten `key` from the 004 worklist when adding `make,key,model` overrides.
 - Work in batches (e.g. per 5 makes) and commit each batch separately.
-- Stop when the remaining unmapped rows for the top 30 makes each cover fewer than 100 vehicles, or when 90 % of vehicles of those makes are in mapped models, whichever comes first. Record the before/after numbers in the PR description.
-- Do not group models into families (see `AGENTS.md` Decisions); only fix display names.
+- Review every candidate covering at least 100 catalog vehicles, or stop when at least 90% of catalog vehicles in those makes have an override. Calculate coverage using 004's per-make catalog counts. Document reviewed spellings already correct without an override. Add overrides for styling corrections.
+- Limit changes to display names. For each changed name, check for collisions with existing model names within the make. Compare affected year groups and their vehicle counts and dimensions before and after to verify that each prior model is still represented separately.
 - Variant junk in names (`Hiace 2.5 D-4D…`) is spec 015, not this one.
 
 ## Acceptance criteria
 
-- [ ] `data/model-overrides.csv` covers the stop condition above.
-- [ ] No vehicles are lost or merged across different models (compare total vehicles before and after).
-- [ ] `npm run check` passes (including data validation if spec 003 is done).
-- [ ] Before/after unmapped share is in the PR description.
+- [ ] The PR records which review target was met, before/after unmapped catalog share, and any high-volume spellings kept as-is.
+- [ ] Affected make/model/year groups retain their vehicle counts and dimensions after accounting for display-name changes. Distinct models remain distinct.
+- [ ] `npm run typecheck && npm test` passes with data validation.
 
 ## Out of scope
 
@@ -30,11 +29,10 @@ Models that are not in `data/model-overrides.csv` get an auto-prettified name, w
 ## How to verify
 
 ```sh
-npm run check
-npm run download && npm run build
-npm run report        # if spec 004 is done; otherwise compare wc -l dist/unmapped.csv before/after
+npm run typecheck && npm test
+npm run build && npm run report   # repeat before and after against the same downloaded archive
 ```
 
 ## Depends on
 
-003, 004 (both preferred); 013 so make names are final before model names are curated.
+004, 013.

@@ -6,14 +6,14 @@ todo
 
 ## Problem / motivation
 
-Spec 018 prepares the npm package but only a manual publish. The owner does not want to cut releases by hand: every merged change and every new Traficom data snapshot should reach npm automatically with a correct semver version.
+Spec 018 prepares the npm package and its first manual release. Subsequent releases should publish automatically when main contains releasable commits or the packaged data changes.
 
-**Publishing to npm needs the owner's approval.** Prepare everything, but do not add an npm token to the repo. The first `npm publish` (version `0.1.0`) is done by the owner by hand; this spec only automates later releases. Do not enable the publish step until the owner says so (keep it behind a repository variable, see below).
+**Publishing to npm needs the owner's approval.** The owner publishes `0.1.0` and creates its baseline tag using 018. Keep automation in dry-run mode until the owner enables it. Later releases use Trusted Publishing without an npm token.
 
 ## Versioning rules
 
-- Conventional Commits, enforced on the **PR title** only. PRs are squash-merged so the PR title is the commit on `main`.
-- Bump is computed from the commit subjects since the last `v*` tag:
+- Require Conventional Commit PR titles and squash merges. Configure GitHub to use the PR title as the squash commit subject.
+- Compute the bump from full commit messages after the last reconciled release tag on `main`. Apply the highest bump in the range.
 
   | Commit type | Bump |
   |---|---|
@@ -22,41 +22,35 @@ Spec 018 prepares the npm package but only a manual publish. The owner does not 
   | any type with `!` (e.g. `feat!:`) or a `BREAKING CHANGE:` footer | major |
   | `docs`, `chore`, `ci`, `test`, `refactor`, `build`, `style` | no release |
 
-  The highest bump wins.
-- **Data-only release:** if no commit is releasable but the hash of the generated `dist/data` (all files, in sorted order) differs from the hash recorded in the last release, release a **patch**. If the hash is equal, do nothing.
+- **Data-only release.** If the commit range has no bump but the 018 data hash differs from the baseline manifest, release a patch. An identical archive and catalog rebuilt at a different time have the same hash.
 - While the version is `0.x`, breaking changes bump minor instead of major; other rules are unchanged. Switching to `1.0.0` is a manual decision of the owner.
-- Make and model slugs are public API. A change that removes or renames an existing make or model slug must be written as a breaking commit (`!`), not as `data:`/`fix:`.
+- The existing client looks up makes and models by name, and the index exposes per-make file paths. Mark code or curation changes that deliberately rename or remove published lookup names or make paths as breaking using `!` in the PR title. Document that entries can also disappear naturally when the Traficom snapshot changes or year groups fall below the inclusion threshold. Those snapshot-only changes follow the data patch rule.
 
 ## Scope and approach
 
-- `scripts/release.ts` (native TypeScript, no new dependencies) with the decision logic in a pure, unit-tested function `decideRelease({ lastVersion, commitSubjects, dataHash, lastDataHash }) → { bump: 'major' | 'minor' | 'patch' | null, nextVersion, reason }` in `src/` or `scripts/lib/`. Cover each row of the table, the `0.x` shift, data-only patch, no-op, and slug-breaking notes in `test/`.
-- Record the data hash in the package as `dist-pkg/data-manifest.json` (hash + Traficom snapshot date + counts); the script reads the hash of the last release from the latest GitHub Release asset or from the previously published package (`npm view <name> dist.tarball`), whichever 018's layout makes simpler. Document the choice.
-- `.github/workflows/release.yml`:
-  - triggers: `push` to `main`, weekly `schedule` (after the Monday data build), `workflow_dispatch`;
-  - `concurrency` group so two releases never run at once;
-  - steps: checkout with full history and tags → `npm ci` → `npm run check` → `download` → `build` → `split` → `sanity` (spec 005) → build package (spec 018) → `node scripts/release.ts` decides → if releasable: `npm version <next> --no-git-tag-version`, `npm publish --provenance --access public`, create tag `v<next>` and a GitHub Release with generated notes;
-  - permissions: `contents: write`, `id-token: write` only on this job;
-  - authentication: npm **Trusted Publishing** (OIDC), no `NPM_TOKEN`. The owner configures the trusted publisher on npmjs.com for this repo and `release.yml` after the first manual publish;
-  - the publish and tag steps run only when repository variable `NPM_RELEASE_ENABLED` is `true`; otherwise the workflow does a dry run (`npm publish --dry-run`) and prints the decision. This is the owner's on/off switch.
-- Version in `package.json` stays `0.0.0`-style in git; the workflow sets the version only in the published artifact and the git tag is the source of truth. (If 018 chose otherwise, follow 018 and do not commit from the workflow.)
-- PR title check: add `.github/workflows/pr-title.yml` using a pinned `amannn/action-semantic-pull-request` (pin per spec 006) with the types from the table plus `data`.
-- Update `AGENTS.md` (Conventions): PR titles and squash commits use Conventional Commits; list the types; state the slug-breaking rule. Update `RELEASING.md` (from 018) to describe the automatic flow and the on/off switch.
+- Add `scripts/release.ts` as native TypeScript. Put the decision in a pure function `decideRelease({ lastVersion, commitMessages, dataHash, lastDataHash })` returning the bump, next version, and reason. Parse Conventional Commit subjects and breaking-change footers from full messages. Cover the table, highest-bump precedence, pre-1.0 behavior, data-only changes, and unchanged data with unit tests.
+- Read the baseline from the npm `latest` tarball's data manifest (018), and reconcile its recorded version and source commit with the corresponding Git tag and release. A missing bootstrap produces an explicit outcome in dry-run mode and blocks live publication.
+- Use `.github/workflows/release.yml` on pushes to `main`, a weekly schedule, and manual dispatch, with a single release concurrency group. Check out full history and tags, set up Node from `.nvmrc` with an npm CLI supported by Trusted Publishing, run `npm ci` and `npm run check`, then download, build, sanity-check, split, and stage the package. Obtain a fresh archive or verify a cached archive against the upstream source with a reliable validator. File size alone cannot detect a same-size snapshot change.
+- A read-only dry run prints the baseline and decision and verifies the staged tarball with `npm pack --dry-run`. Use a fixture baseline to exercise the bump before the first publish. Keep the staging and smoke checks usable before the owner confirms the final npm name.
+- Live publication requires `NPM_RELEASE_ENABLED=true`, the current `main` ref, a verified bootstrap, and a passing build and pack check. Give only the gated publishing job `contents: write` and `id-token: write`. Use npm Trusted Publishing with provenance on a supported GitHub-hosted runner. Confirm repository and package eligibility for provenance before enabling the gate.
+- In the gated job, set the decided version in the staged package and its data manifest and remove the private flag from the staged package manifest. Pack and smoke-test the final versioned tarball before publishing that same file. Tag the exact source commit as `v<version>` and create the matching GitHub Release. Keep version changes in the artifact only.
+- Make reruns recover partial releases. Before choosing a new version, reconcile a published version whose tag or release is missing using its immutable package manifest and recorded commit. If publication returns an uncertain result, check the registry before attempting it again. A conflicting version or tag stops the run with a clear error. Test a retry after publication succeeds and tag or release creation fails.
+- Add a pinned `amannn/action-semantic-pull-request` check with the commit types from the table. Update `AGENTS.md` and `RELEASING.md` with the title convention, catalog compatibility policy, bootstrap, and enable/disable procedure.
 
 ## Owner steps (not done by the implementer)
 
-1. Settings → General → Pull Requests: enable squash merging, set default commit message to "Pull request title" (`squash_merge_commit_title: PR_TITLE`); optionally disable merge commits and rebase merging.
-2. Publish `0.1.0` manually once (needs spec 018).
-3. On npmjs.com → package → Settings → Trusted Publisher: GitHub Actions, repo `jonime/fi-vehicle-catalog`, workflow `release.yml`.
-4. Repository variable `NPM_RELEASE_ENABLED=true` when ready.
+1. Enable squash merges, make the PR title the squash commit subject, and require the PR title check on `main`. Use the PR description as the squash commit body to preserve any `BREAKING CHANGE:` footer. Disable merge methods that bypass the squash convention.
+2. Follow 018's manual bootstrap for `0.1.0`, including its data manifest, Git tag, and GitHub Release.
+3. Configure npm Trusted Publishing for the repository and `release.yml`, and verify that the repository and package support the requested provenance.
+4. Set `NPM_RELEASE_ENABLED=true` after approving automated publication.
 
 ## Acceptance criteria
 
-- [ ] `decideRelease` is unit-tested for every bump rule, the `0.x` shift, data-only patch and the no-op case.
-- [ ] `release.yml` runs end to end in dry-run mode (variable unset) and prints the decision.
-- [ ] No npm token is used or stored; publishing uses OIDC trusted publishing and `--provenance`.
-- [ ] A failing `sanity` check stops the release.
-- [ ] PR title check rejects a non-conventional title.
-- [ ] `AGENTS.md` and `RELEASING.md` document the commit types and the flow.
+- [ ] Tests cover every bump rule, breaking footers, highest-bump precedence, `0.x` behavior, data-only patches, and identical rebuilds.
+- [ ] The workflow runs end to end in dry-run mode without publish or tag permissions. A missing bootstrap is reported clearly, and a fixture exercises the release decision.
+- [ ] Live mode is gated to an approved `main` build and configured for OIDC and provenance. A failed sanity or pack check blocks publishing.
+- [ ] Simulated partial releases recover missing GitHub metadata without republishing. Conflicts and an unverified bootstrap fail closed.
+- [ ] The PR title check rejects unsupported titles. `AGENTS.md` and `RELEASING.md` document the flow and compatibility policy.
 - [ ] `npm run check` passes.
 
 ## Out of scope
@@ -72,6 +66,8 @@ npm run check
 node scripts/release.ts --dry-run
 ```
 
+Exercise dry-run CI with the gate unset and use test fixtures for a missing bootstrap and a partial release.
+
 ## Depends on
 
-018 (package), 005 (sanity gate), 006 (pinned actions). Needs the owner's approval before any publish step is enabled.
+002, 005, 006, 018. Owner approval is required to enable live publication.

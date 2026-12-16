@@ -6,24 +6,20 @@ todo
 
 ## Problem / motivation
 
-The register contains make spellings and variants that should be one make or be dropped (e.g. `Datsun-Nissan`, `Lada-Vaz`, `Ford-CNG-Technik`, `Jaguar Land Rover Limited`, `GM Daewoo`). They show up as separate makes in the catalog and split the vehicle counts. (Former AGENTS.md backlog item 1.)
+Make variants can split vehicle counts across catalog names. The current tables already map `Datsun-Nissan`, `Lada-Vaz`, `Ford-CNG-Technik`, and `GM Daewoo`. Model rules already route `Jaguar Land Rover Limited` to Jaguar or Land Rover by model. The remaining work is to find unresolved spellings and verify existing coverage.
 
 ## Scope and approach
 
-- Build the catalog (`npm run download && npm run build`) and list all makes in `dist/catalog.json` plus the raw make names behind small makes.
-- Add `key,make` rows to `data/make-aliases.csv`:
-  - `Datsun-Nissan` → Nissan (or Datsun – decide from the vehicle counts and say why in the PR);
-  - `Lada-Vaz` → Lada; `Ford-CNG-Technik` → Ford; `Jaguar Land Rover Limited` → the right brand (Jaguar or Land Rover – check the models); `GM Daewoo` → Daewoo;
-  - any further obvious duplicates found in the full list (case, hyphen/space variants, legal-entity suffixes).
-- Add to `data/excluded-makes.csv` anything that is not a passenger-car make (with a `reason`).
-- Keys come from `makeKey` (upper-case, no accents or punctuation); no commas in values.
-- Record before/after numbers (makes count, share of vehicles in the top makes) in the PR description.
+- Build and report against a fixed snapshot and fixed build thresholds. Review all makes and their raw names, including small makes and unmatched models under `Jaguar Land Rover Limited`.
+- Add aliases for confirmed unresolved duplicates. Preserve model-based Jaguar/Land Rover routing and verify it on both brands. When an alias changes the canonical make for existing rules or overrides, carry those mappings across and test the resulting model identity.
+- Add exclusions with a reason only when the evidence supports excluding the entire canonical make. Use `makeKey` for alias keys.
+- Record before/after make counts, volume, and affected entries in the PR. Account separately for explicit exclusions and changes in which make/model/year groups meet `MIN_VEHICLES`.
 
 ## Acceptance criteria
 
-- [ ] Every example above is resolved (merged, or documented in the PR as intentionally left).
-- [ ] Number of makes in the catalog is lower and no vehicles are lost except through explicit exclusions.
-- [ ] `data/` validation passes (spec 003, if done) and `npm run check` passes.
+- [ ] Existing examples are verified. The PR records unresolved cases that were corrected or kept distinct, including the evidence for ambiguous names.
+- [ ] The snapshot comparison accounts for changes in vehicle count. A catalog make-count decrease is optional because the existing mappings may already cover the candidates.
+- [ ] `npm run typecheck && npm test` passes with data validation.
 - [ ] `AGENTS.md` Status numbers are updated if they changed (makes count).
 
 ## Out of scope
@@ -33,11 +29,10 @@ The register contains make spellings and variants that should be one make or be 
 ## How to verify
 
 ```sh
-npm run check
-npm run download && npm run build
-npm run report        # if spec 004 is done; compare make count and unmapped share
+npm run typecheck && npm test
+npm run build && npm run report   # repeat before and after against the same downloaded archive
 ```
 
 ## Depends on
 
-003 and 004 (both preferred, not hard blockers).
+003, 004.

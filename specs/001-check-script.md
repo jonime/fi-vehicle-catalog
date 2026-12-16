@@ -18,7 +18,7 @@ Contributors, agents and CI all run `npm run typecheck && npm test` by hand. The
 
 - [ ] `npm run check` runs typecheck, then tests, and fails if either fails.
 - [ ] `AGENTS.md`, `README.md` and both workflows use `npm run check` instead of the two separate commands.
-- [ ] No other behavior changes.
+- [ ] The check works with dependencies installed and without a downloaded Traficom archive. Existing tests, workflow triggers, and build steps keep their behavior.
 
 ## Out of scope
 
@@ -28,6 +28,7 @@ Contributors, agents and CI all run `npm run typecheck && npm test` by hand. The
 
 ```sh
 npm run check
+rg -n 'npm run check' AGENTS.md README.md .github/workflows
 ```
 
 ## Depends on

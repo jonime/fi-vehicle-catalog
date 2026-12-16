@@ -10,20 +10,23 @@ The mapping tables in `data/` are hand-edited. Mistakes (wrong header, duplicate
 
 ## Scope and approach
 
-Add `test/data.test.ts` (`node --test`) that reads `data/*.csv` using the same loading code as `src/` (reuse the loader from `src/normalize.ts` / `src/catalog.ts` where possible; do not duplicate parsing rules) and checks:
+Add `test/data.test.ts` and share the CSV parsing logic with `loadMappings` in `src/normalize.ts`. Preserve the header and original row numbers for validation before converting rows to maps.
 
-- Header rows are exactly: `make-aliases.csv` → `key,make`; `model-overrides.csv` → `make,key,model`; `excluded-makes.csv` → `make,reason`.
-- Every row has exactly the header's number of fields (no commas or quotes inside values), no empty fields, no leading/trailing whitespace.
-- No duplicate keys: alias `key`; override `(make,key)`; excluded `make`.
-- Alias and override keys equal `makeKey(...)` / `modelKey(...)` of themselves (already normalized: upper-case, no accents or punctuation) – use the existing helpers.
-- No canonical make in `make-aliases.csv` (the `make` column) or in `model-overrides.csv` appears in `excluded-makes.csv`.
-- Every `make` in `model-overrides.csv` is a canonical make that appears in `make-aliases.csv`'s `make` column, or equals its own display form (state the rule you choose in the test).
-- Failure messages name the file and line number.
+- Validate the exact headers of all four files.
+  - `make-aliases.csv` uses `key,make`.
+  - `model-overrides.csv` uses `make,key,model`.
+  - `excluded-makes.csv` uses `make,reason`.
+  - `model-rules.csv` uses `make,pattern,replacement,targetMake`.
+- Require the expected number of fields and no quote characters. Preserve leading and trailing spaces in model rule patterns and replacements because they can affect the rewrite. Require trimmed values in the other fields. Allow empty `replacement` and `targetMake` fields. An empty replacement deletes the matched text and an empty target keeps the current make.
+- Reject duplicate alias keys, override `(make,key)` pairs, and excluded make names. Compile each rule pattern with the same flags as the runtime and preserve rule order. Multiple rules for a make are valid.
+- Validate keys with the existing helpers. `makeKey` keeps letters and digits, while `modelKey` preserves punctuation such as the `+` in `QASHQAI+2`.
+- Reject excluded makes as alias targets, override makes, or rule targets. A make may be absent from the alias table. Check for a conflicting alias when a make name normalizes to a key listed there.
+- Name the file and line in every validation failure.
 
 ## Acceptance criteria
 
 - [ ] `npm test` runs the data validation and passes on the current data.
-- [ ] Each rule above has a negative test (feed an invalid in-memory CSV string to the validation function; export the pure function from `src/` for this) so the rules themselves are tested.
+- [ ] In-memory fixtures cover invalid headers, row shapes, keys, duplicates, references, and regexes. Valid fixtures cover empty rule fields, significant rule whitespace, and ordered rewrites.
 - [ ] `AGENTS.md` Conventions mentions that `npm test` validates `data/`.
 
 ## Out of scope
@@ -40,4 +43,4 @@ npm run typecheck && npm test
 
 ## Depends on
 
-001 (uses `npm run check` in the instructions; not a hard blocker).
+None.

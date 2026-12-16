@@ -6,20 +6,19 @@ todo
 
 ## Problem / motivation
 
-Once the npm package exists (spec 018), consumers will install it, so known vulnerabilities in its runtime dependency (`csv-parse` today; the client may add none) and in the dev tooling should be caught in CI. Today the repo is private and nothing consumes it, so this is not urgent before 018.
+The packaged client and the repository's build tooling have different dependency sets. Catch high-severity findings in dependencies installed by consumers, and report findings in catalog build tools and other dev dependencies.
 
 ## Scope and approach
 
-- Add a CI step (in `build-catalog.yml`, or a small separate `audit.yml` on pull requests, pushes to `main` and a weekly schedule) running `npm audit --omit=dev --audit-level=high` as a **blocking** check and `npm audit --audit-level=high` as a **non-blocking** report (`continue-on-error: true`, visible in the job summary).
-- Alternatively use `actions/dependency-review-action` on pull requests; choose one and say why in the PR.
-- Document in `AGENTS.md` Useful facts how to handle a finding (update the dependency; if no fix exists, add a dated note and an exception with a reason).
-- Works together with Dependabot (spec 006).
+- Add a small `audit.yml` workflow on pull requests, pushes to `main`, and a weekly schedule. It runs from the committed lockfile with read-only permissions. Use the consumer dependency boundary from 018 so `npm audit --omit=dev --audit-level=high` blocks for high and critical runtime findings.
+- Also run `npm audit --audit-level=high` and show its output in the job summary. Keep that report non-blocking and run it even if the production check finds a vulnerability. Surface registry or command failures separately from vulnerability findings.
+- Document triage in `AGENTS.md` Useful facts. Prefer updating the affected dependency. If a fix is unavailable, record the advisory, reason, and review date. Any temporary policy exception requires an explicit change to the audit gate.
 
 ## Acceptance criteria
 
 - [ ] CI fails on a high or critical vulnerability in production dependencies.
 - [ ] Dev-dependency findings are reported but do not block.
-- [ ] The step needs no secrets and runs on fork PRs.
+- [ ] The audit runs with read-only permissions and without secrets on fork PRs, and scheduled runs audit the full locked dependency tree.
 - [ ] `AGENTS.md` describes how to handle findings.
 
 ## Out of scope
@@ -30,7 +29,8 @@ Once the npm package exists (spec 018), consumers will install it, so known vuln
 ## How to verify
 
 ```sh
-npm audit --omit=dev --audit-level=high; echo "exit=$?"
+npm audit --omit=dev --audit-level=high
+npm audit --audit-level=high
 npm run check
 ```
 
@@ -38,4 +38,4 @@ Open a PR and confirm the audit step runs.
 
 ## Depends on
 
-018 (the package must exist); 006 (preferred).
+Required: 018. Recommended: 006 for Dependabot and pinned actions.
