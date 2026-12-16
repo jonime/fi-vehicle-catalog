@@ -69,6 +69,34 @@ To bypass the hook for one commit, run `SKIP_HOOKS=1 git commit` with your usual
 
 `year` is the year of `kayttoonottopvm` (first use), not a true model year. Values are the median over all vehicles in the group, with min/max, because variants differ within a model year. `complete` is true when all four dimensions exist.
 
+## Package
+
+The package includes an ESM client and static JSON data. See [the release procedure](RELEASING.md) to create and test a local tarball. The installation examples use `fi-vehicle-catalog`, the staging name.
+
+Copy the installed package's `data/` directory to your site's static assets. Point the client at the URL containing `index.json` and `makes/`.
+
+```ts
+import { createCatalogClient } from 'fi-vehicle-catalog';
+
+const catalog = createCatalogClient({ baseUrl: '/vehicle-data' });
+const makes = await catalog.makes();
+```
+
+Once a version is published, a CDN URL can serve the same directory, for example `https://cdn.jsdelivr.net/npm/fi-vehicle-catalog@0.1.0/data` if that is the published name and version.
+
+Node consumers can resolve the bundled index and read the data files locally.
+
+```ts
+import { readFile } from 'node:fs/promises';
+import { createCatalogClient } from 'fi-vehicle-catalog';
+
+const data = new URL('.', import.meta.resolve('fi-vehicle-catalog/data/index.json'));
+const catalog = createCatalogClient({
+  baseUrl: data.href,
+  fetchJson: async (url) => JSON.parse(await readFile(new URL(url), 'utf8')),
+});
+```
+
 ## Layout
 
 | Path                          | Purpose                                                                                                       |

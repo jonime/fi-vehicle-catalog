@@ -25,7 +25,7 @@ Pages deployments and catalog builds are serialized by their workflow concurrenc
 | 015 | [Strip variant junk from model names](015-strip-variant-junk.md)               | todo   | 004, 014           | –           |
 | 016 | [Recover Mercedes with missing model name](016-recover-mercedes-model.md)      | todo   | –                  | 004         |
 | 017 | [Old cars missing height](017-old-cars-missing-height.md)                      | todo   | –                  | 004         |
-| 018 | [Finish npm package and release process](018-npm-package-release.md)           | todo   | 001                | –           |
+| 018 | [Finish npm package and release process](018-npm-package-release.md)           | done   | 001                | –           |
 | 019 | [`npm audit` in CI](019-npm-audit-ci.md)                                       | todo   | 018                | 006         |
 | 020 | [Automatic npm release](020-automatic-release.md)                              | todo   | 002, 005, 006, 018 | –           |
 | 021 | [Handle transient GitHub Actions failures](021-actions-reliability.md)         | done   | 005, 006           | –           |

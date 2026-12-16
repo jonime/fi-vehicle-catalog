@@ -74,6 +74,8 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 - Spec 001 adds `npm run check` for typechecking and tests locally and in CI.
 - The 20 drafts were reviewed against the current pipeline. Implementation status and prerequisites are tracked in the specs index.
 - Pipeline works end to end locally (~1 min for 5.26 M rows) and in GitHub Actions.
+- Spec 018 stages a private npm package with the client, declarations, split data, and a release manifest. CI packs and tests it in an isolated consumer. The owner approves the public name and bootstrap publication.
+
 - Last build: ~2.73 M passenger cars before model/year filtering; published catalog totals are recorded above.
 - Per-make output: `npm run split` writes `dist/data/index.json` + `makes/<slug>.json`; `src/index.ts` is the browser-safe client (`createCatalogClient`). Demo in `demo/` (plain HTML/TS, bundled by esbuild via `npm run site` into `site/`), deployed by `.github/workflows/pages.yml` on relevant pushes, weekly, or manually.
 - Normalization covers the ~40 largest makes (reviewed model by model with the rules in `data/model-rules.csv`); BMW/Mercedes are listed per variant (no family grouping). This partly covers specs 013–015 for the large makes; makes beyond the top ~40 are still open. Judgement calls to re-check: Opel `CC` hatchbacks merged into the base model, `Astra Station Wagon`/`Caravan` merged into `Astra Sports Tourer`, Volvo `242`/`244`→`240`, Yaris/Jazz/Mondeo `Hybrid` collapsed, Mercedes `electric drive`→`B Electric Drive`, Smart `1`/`3`→`#1`/`#3`, Kia `KM`/`BL`/`JB`→Sportage/Sorento/Rio.
