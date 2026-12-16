@@ -12,8 +12,7 @@ Requires Node.js ≥ 24 (runs `.ts` natively) and `unzip` on the PATH.
 npm ci
 npm run download   # Traficom zip (~206 MB) -> .cache/ (skipped when unchanged)
 npm run build      # ~1 min -> dist/catalog.json + dist/unmapped.csv
-npm test
-npm run typecheck
+npm run check
 ```
 
 Environment variables for `build`: `MIN_VEHICLES` (default 10, drop make+model+year combinations with fewer vehicles) and `MIN_YEAR` (default 1950).
