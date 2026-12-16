@@ -10,7 +10,7 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 - Source: Traficom `Ajoneuvorekisteri.zip` file download, not OData (see `FINDINGS.md` §4). WVTA is not used.
 - Year = year of `kayttoonottopvm` (many cars are imported), not registration year.
-- BMW and Mercedes-Benz are shown as series/classes (BMW `1-sarja`…`8-sarja`, `X1`, `iX`, `M3`; Mercedes `A`, `C`, `GLC`, …). Rules live in `familyOf` in `src/normalize.ts`.
+- BMW and Mercedes-Benz are NOT grouped into series/classes: variants differ in weight, so each `kaupallinenNimi` stays its own model (the former `familyOf` was removed).
 - Dimensions are published as median + min + max + n per make/model/year. Implausible values (`src/plausible.ts`) are treated as missing.
 - Excluded: non-M1/M1G classes; body types SA (motor caravan), SC (ambulance), SD (hearse) in `src/catalog.ts`; makes in `data/excluded-makes.csv`; groups with fewer than `MIN_VEHICLES` (10) vehicles.
 - Node + TypeScript (native type stripping, Node ≥ 24, `erasableSyntaxOnly`: no enums or parameter properties), streaming parse with `csv-parse`. No build step for scripts.
@@ -32,7 +32,7 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 - Pipeline works end to end locally (~1 min for 5.26 M rows) and has a CI workflow (not yet run on GitHub).
 - Last build: ~2.73 M passenger cars, ~8,400 combinations, 70 makes, ~1,300 models. 99.8 % of kept vehicles belong to combinations with all four dimensions.
 - Per-make output: `npm run split` writes `dist/data/index.json` + `makes/<slug>.json`; `src/index.ts` is the browser-safe client (`createCatalogClient`). Demo in `demo/` (plain HTML/TS, bundled by esbuild via `npm run site` into `site/`), deployed by `.github/workflows/pages.yml` (not yet run; needs Pages source set to "GitHub Actions").
-- Normalization covers the top makes reasonably; BMW/Mercedes families work.
+- Normalization covers the top makes reasonably; BMW/Mercedes are listed per variant (no family grouping).
 
 ## Backlog (rough priority)
 

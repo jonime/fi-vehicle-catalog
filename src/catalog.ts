@@ -5,11 +5,14 @@ import type { MakeEntry, YearEntry } from './types.ts';
 
 export type { DimStats, YearEntry, ModelEntry, MakeEntry } from './types.ts';
 import {
-  cleanDisplay, familyOf, isAllCaps, loadMappings, makeKey, median, modelKey, prettify, stripModelNoise, type Mappings,
+  cleanDisplay, isAllCaps, loadMappings, makeKey, median, modelKey, prettify, stripModelNoise, type Mappings,
 } from './normalize.ts';
 
-const DIMS: Dim[] = ['length', 'width', 'height', 'mass'];
-const COLS: Record<Dim, string> = { length: 'ajonKokPituus', width: 'ajonLeveys', height: 'ajonKorkeus', mass: 'omamassa' };
+const CORE_DIMS: Dim[] = ['length', 'width', 'height', 'mass'];
+const DIMS: Dim[] = [...CORE_DIMS, 'technicalMaxMass', 'legalMaxMass'];
+const COLS: Record<Dim, string> = { length: 'ajonKokPituus', width: 'ajonLeveys', height: 'ajonKorkeus', mass: 'omamassa',
+  technicalMaxMass: 'teknSuurSallKokmassa', legalMaxMass: 'tieliikSuurSallKokmassa',
+};
 const CLASSES = new Set(['M1', 'M1G']);
 // ISO 3833 body types: SA motor caravan, SC ambulance, SD hearse
 const EXCLUDED_BODY_TYPES = new Set(['SA', 'SC', 'SD']);
@@ -61,7 +64,7 @@ export async function buildCatalog(csv: Readable, opts: BuildOptions): Promise<R
     const id = `${mk}|${mdl}|${year}`;
     let g = groups.get(id);
     if (!g) {
-      g = { make: mk, modelKey: mdl, year, n: 0, rawModels: new Map(), vals: { length: [], width: [], height: [], mass: [] } };
+      g = { make: mk, modelKey: mdl, year, n: 0, rawModels: new Map(), vals: emptyVals() };
       groups.set(id, g);
     }
     g.n++;
@@ -74,6 +77,10 @@ export async function buildCatalog(csv: Readable, opts: BuildOptions): Promise<R
 
   const makeName = (mk: string) => resolveMake(mk, makeRaw.get(mk)!, maps);
   return finalize(groups, makeName, maps, opts, stats);
+}
+
+function emptyVals(): Record<Dim, number[]> {
+  return Object.fromEntries(DIMS.map((d) => [d, []])) as unknown as Record<Dim, number[]>;
 }
 
 function resolveMake(mk: string, raw: Map<string, number>, maps: Mappings): string {
@@ -101,9 +108,8 @@ function finalize(
     const [mk, key] = k.split('|');
     const make = makeName(mk);
     if (maps.excludedMakes.has(make)) continue;
-    const family = familyOf(make, key);
     const override = maps.modelOverrides.get(`${make}|${key}`);
-    let name = family ?? override;
+    let name = override;
     if (!name) {
       const best = [...raws.entries()].filter(([s]) => !isAllCaps(s)).sort((a, b) => b[1] - a[1])[0];
       const total = [...raws.values()].reduce((a, b) => a + b, 0);
@@ -121,7 +127,7 @@ function finalize(
     if (maps.excludedMakes.has(make)) continue;
     const model = display.get(`${g.make}|${g.modelKey}`)!;
     const id = `${make}|${model}|${g.year}`;
-    const m = merged.get(id) ?? { make, model, year: g.year, n: 0, vals: { length: [], width: [], height: [], mass: [] } };
+    const m = merged.get(id) ?? { make, model, year: g.year, n: 0, vals: emptyVals() };
     m.n += g.n;
     for (const d of DIMS) for (const v of g.vals[d]) m.vals[d].push(v);
     merged.set(id, m);
@@ -138,7 +144,7 @@ function finalize(
     }
     const models = byMake.get(m.make) ?? new Map<string, YearEntry[]>();
     const years = models.get(m.model) ?? [];
-    years.push({ year: m.year, vehicles: m.n, complete: DIMS.every((d) => dimensions[d]), dimensions });
+    years.push({ year: m.year, vehicles: m.n, complete: CORE_DIMS.every((d) => dimensions[d]), dimensions });
     models.set(m.model, years);
     byMake.set(m.make, models);
     kept++;

@@ -1,6 +1,6 @@
 # fi-vehicle-catalog
 
-Build pipeline for a catalog of passenger cars in Finnish road use: **make → model → year**, with **length, width, height (mm) and kerb mass (kg)**. Source: the Traficom vehicle register open data (CC BY 4.0, attribution required). The output is a precomputed JSON file intended to become an npm package for Finnish web shops. Nothing is published to npm yet.
+Build pipeline for a catalog of passenger cars in Finnish road use: **make → model → year**, with **length, width, height (mm) and kerb mass (kg)**, plus the maximum allowed mass (`technicalMaxMass`, `legalMaxMass`, kg). Source: the Traficom vehicle register open data (CC BY 4.0, attribution required). The output is a precomputed JSON file intended to become an npm package for Finnish web shops. Nothing is published to npm yet.
 
 See [`FINDINGS.md`](FINDINGS.md) for the data feasibility study and [`AGENTS.md`](AGENTS.md) for design decisions, status and the to-do list.
 
@@ -28,7 +28,7 @@ GitHub Actions: `.github/workflows/build-catalog.yml` runs typecheck, tests, dow
 { "generatedAt": "...", "source": { "url": "...", "lastModified": "...", "size": 0 },
   "makes": [ { "name": "Toyota", "models": [ { "name": "Corolla", "years": [
     { "year": 2019, "vehicles": 1234, "complete": true,
-      "dimensions": { "length": { "median": 4370, "min": 4370, "max": 4650, "n": 1200 }, "width": {}, "height": {}, "mass": {} } } ] } ] } ] }
+      "dimensions": { "length": { "median": 4370, "min": 4370, "max": 4650, "n": 1200 }, "width": {}, "height": {}, "mass": {}, "technicalMaxMass": {}, "legalMaxMass": {} } } ] } ] } ] }
 ```
 
 `year` is the year of `kayttoonottopvm` (first use), not a true model year. Values are the median over all vehicles in the group, with min/max, because variants differ within a model year. `complete` is true when all four dimensions exist.

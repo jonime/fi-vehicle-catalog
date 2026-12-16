@@ -51,29 +51,6 @@ export function cleanDisplay(model: string, make: string): string {
   return m.replace(re, '');
 }
 
-/** Collapses BMW and Mercedes-Benz variant names to a series/class. Returns undefined if no rule matches. */
-export function familyOf(make: string, key: string): string | undefined {
-  let m: RegExpMatchArray | null;
-  if (make === 'BMW') {
-    if ((m = key.match(/^M? ?([1-8])\d{2}(?!\d)/))) return `${m[1]}-sarja`;
-    if ((m = key.match(/^M ?([2-8])\b/))) return `M${m[1]}`;
-    if ((m = key.match(/^(X[1-7])\b/))) return m[1];
-    if ((m = key.match(/^I?X(\d)?\b/)) && key.startsWith('IX')) return m[1] ? `iX${m[1]}` : 'iX';
-    if ((m = key.match(/^(I[3-8])\b/))) return m[1].toLowerCase();
-    if ((m = key.match(/^(Z[1348])\b/))) return m[1];
-  }
-  if (make === 'Mercedes-Benz') {
-    key = key.replace(/^AMG /, '');
-    if ((m = key.match(/^(EQ[ABCESV])\b/))) return m[1];
-    if ((m = key.match(/^(AMG GT|CLA|CLC|CLK|CLS|GLA|GLB|GLC|GLE|GLK|GLS|SLK|SLC|SLS|ML|GL|SL|CL|[ABCEGSV])(?= ?\d|\b)/))) {
-      return m[1];
-    }
-    if (/^SPRINTER\b/.test(key)) return 'Sprinter';
-    if (/^VITO\b/.test(key)) return 'Vito';
-  }
-  return undefined;
-}
-
 /** Title-cases an all-caps token, keeping short words and anything with digits upper case (GTI, RAV4). */
 export function prettify(key: string): string {
   return key
