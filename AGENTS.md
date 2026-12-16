@@ -2,6 +2,13 @@
 
 Read `README.md` (usage) and `FINDINGS.md` (data facts) first. This file holds decisions, conventions and status; planned work lives in [`specs/`](specs/README.md). **Keep the Status section and the specs index (`specs/README.md`) up to date when you finish work.**
 
+## Before starting repository work
+
+- Before choosing a spec or changing code, fetch the remote default branch and compare its commit with the local checkout. Read the current remote `AGENTS.md` and spec index before selecting work; do not assume the checkout or its backlog is current. Preserve existing local edits.
+- Base the worktree on the verified current remote default branch unless the user explicitly requests another base. If Git cannot fetch, use the GitHub connector to inspect the remote branch and files, and create the branch from that verified commit. Do not overwrite newer remote changes with stale local files.
+- If the remote state cannot be verified, stop before choosing a spec or modifying code and explain the limitation to the user.
+- Before opening a PR, check the remote default branch again. If it has advanced, reconcile the branch and verify the resulting diff before finishing.
+
 ## Goal
 
 Precomputed catalog of make → model → year with dimensions for passenger cars (M1, M1G) in Finnish traffic, for a Finnish web shop where customers pick their car and the dimensions are needed. Output must be small and static (JSON). Do not publish to npm without the owner's approval.
