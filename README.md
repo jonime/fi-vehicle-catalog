@@ -2,7 +2,7 @@
 
 Build pipeline for a catalog of passenger cars in Finnish road use: **make → model → year**, with **length, width, height (mm) and kerb mass (kg)**, plus the maximum allowed mass (`technicalMaxMass`, `legalMaxMass`, kg). Source: the Traficom vehicle register open data (CC BY 4.0, attribution required). The output is a precomputed JSON file intended to become an npm package for Finnish web shops. Nothing is published to npm yet.
 
-See [`FINDINGS.md`](FINDINGS.md) for the data feasibility study and [`AGENTS.md`](AGENTS.md) for design decisions, status and the to-do list.
+See [`FINDINGS.md`](FINDINGS.md) for the data feasibility study and [`AGENTS.md`](AGENTS.md) for design decisions and status, and [`specs/`](specs/README.md) for the planned tasks.
 
 ## Usage
 
@@ -44,5 +44,6 @@ GitHub Actions: `.github/workflows/build-catalog.yml` runs typecheck, tests, dow
 | `src/plausible.ts` | Plausibility limits for dimensions |
 | `data/*.csv` | Hand-curated mapping tables (see `AGENTS.md`) |
 | `test/` | `node --test` tests |
+| `specs/` | One markdown spec per planned task, with index and workflow (see `specs/README.md`) |
 | `scripts/exploration-python/` | One-off DuckDB analyses behind `FINDINGS.md` |
 | `.cache/` | Git-ignored downloads (zip, `exploration/` raw data) |
