@@ -6,7 +6,7 @@ See [`FINDINGS.md`](FINDINGS.md) for the data feasibility study and [`AGENTS.md`
 
 ## Usage
 
-Requires Node.js ≥ 24 (runs `.ts` natively) and `unzip` on the PATH. The `.nvmrc` selects Node 24 for supported version managers.
+Requires Node.js ≥ 24 (runs `.ts` natively) and `unzip` on the PATH. The `.nvmrc` selects Node 26 for supported version managers.
 
 ```sh
 npm ci

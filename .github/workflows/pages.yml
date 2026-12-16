@@ -14,6 +14,7 @@ on:
       - 'scripts/split.ts'
       - 'data/**'
       - 'test/**'
+      - '.nvmrc'
       - 'package.json'
       - 'package-lock.json'
       - 'tsconfig.json'
