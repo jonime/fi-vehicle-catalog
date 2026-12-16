@@ -30,6 +30,7 @@ The browser-safe client (`src/index.ts`, `createCatalogClient`) and per-make out
 
 ## Out of scope
 
+- Automatic releases and versioning (spec 020).
 - Actually publishing, choosing the final public name without the owner.
 
 ## How to verify

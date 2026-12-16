@@ -25,8 +25,9 @@ Lightweight spec-driven development: every planned change is one markdown file i
 | 017 | [Old cars missing height](017-old-cars-missing-height.md) | todo | – |
 | 018 | [Finish npm package and release process](018-npm-package-release.md) | todo | 001 (owner approval for publishing) |
 | 019 | [`npm audit` in CI](019-npm-audit-ci.md) | todo | 018, 006 |
+| 020 | [Automatic npm release](020-automatic-release.md) | todo | 018, 005, 006 (owner approval for publishing) |
 
-19 specs. "Depends on" lists specs that should be done first; items marked "preferred" inside a spec are not hard blockers.
+20 specs. "Depends on" lists specs that should be done first; items marked "preferred" inside a spec are not hard blockers.
 
 ## Suggested order
 
@@ -34,7 +35,7 @@ Lightweight spec-driven development: every planned change is one markdown file i
 2. Tooling and CI: 007, 008, 009, 010, 011, 012
 3. Data curation (needs 003 and 004 so progress can be measured): 013 → 014 → 015, 016
 4. Data quality decision: 017
-5. Package: 018, then 019 (publishing needs the owner's approval)
+5. Package: 018, then 019 and 020 (publishing needs the owner's approval)
 
 ## Workflow
 
