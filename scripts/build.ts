@@ -25,7 +25,7 @@ writeFileSync('dist/catalog.json', JSON.stringify({ generatedAt: new Date().toIS
 const csvEsc = (s: string | number | boolean) => `"${String(s).replace(/"/g, '""')}"`;
 writeFileSync(
   'dist/unmapped.csv',
-  'make,model,vehicles,allCaps\n' + result.unmapped.map((u) => [u.make, u.model, u.vehicles, u.allCaps].map(csvEsc).join(',')).join('\n') + '\n',
+  'make,model,vehicles,allCaps,key,catalogVehicles\n' + result.unmapped.map((u) => [u.make, u.model, u.vehicles, u.allCaps, u.key, u.catalogVehicles].map(csvEsc).join(',')).join('\n') + '\n',
 );
 const models = result.makes.reduce((s, m) => s + m.models.length, 0);
 console.log(JSON.stringify({ ...result.stats, makes: result.makes.length, models, seconds: (Date.now() - t0) / 1000 }, null, 2));
