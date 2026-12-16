@@ -1,0 +1,7 @@
+dist/
+dist-pkg/
+site/
+.cache/
+node_modules/
+package-lock.json
+**/*.csv

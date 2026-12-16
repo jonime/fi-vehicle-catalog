@@ -26,6 +26,8 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 ## Conventions
 
+- Prettier formats hand-edited source and documentation. Run `npm run format` to fix formatting and `npm run format:check` to verify it; `npm run check` includes the check. CSV and generated files are excluded.
+
 - Mapping tables in `data/` are plain CSV with a header, comma-separated, no quoting (so no commas in values). Both key helpers strip accents and uppercase the result. `makeKey` keeps only A–Z and digits. `modelKey` collapses whitespace and keeps punctuation.
   - `make-aliases.csv`: `key,make` – raw make key → canonical display make.
   - `model-overrides.csv`: `make,key,model` – force a display name for a canonical make + model key.
@@ -38,6 +40,8 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 - Use Python/`edit`-style replacements, not BSD `sed -i`, on macOS.
 
 ## Status
+
+- Spec 007 adds Prettier and editor settings, with formatting enforced by `npm run check`.
 
 - Pages deployments and catalog builds use concurrency groups; active runs are allowed to finish.
 
