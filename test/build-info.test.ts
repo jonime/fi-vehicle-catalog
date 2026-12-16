@@ -13,6 +13,7 @@ test('reuse requires identical build inputs and complete outputs', async (t) => 
     'scripts/build.ts',
     'scripts/build-info.ts',
     'src/catalog.ts',
+    'src/mercedes.ts',
     'src/normalize.ts',
     'src/plausible.ts',
     'src/types.ts',

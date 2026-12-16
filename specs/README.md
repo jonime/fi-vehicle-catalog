@@ -23,7 +23,7 @@ Pages deployments and catalog builds are serialized by their workflow concurrenc
 | 013 | [Curate `make-aliases.csv`](013-curate-make-aliases.md)                        | todo   | 003, 004           | –           |
 | 014 | [Curate model display names](014-curate-model-overrides.md)                    | todo   | 004, 013           | –           |
 | 015 | [Strip variant junk from model names](015-strip-variant-junk.md)               | todo   | 004, 014           | –           |
-| 016 | [Recover Mercedes with missing model name](016-recover-mercedes-model.md)      | todo   | –                  | 004         |
+| 016 | [Recover Mercedes with missing model name](016-recover-mercedes-model.md)      | done   | –                  | 004         |
 | 017 | [Old cars missing height](017-old-cars-missing-height.md)                      | todo   | –                  | 004         |
 | 018 | [Finish npm package and release process](018-npm-package-release.md)           | todo   | 001                | –           |
 | 019 | [`npm audit` in CI](019-npm-audit-ci.md)                                       | todo   | 018                | 006         |

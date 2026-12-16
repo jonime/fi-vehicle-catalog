@@ -1,5 +1,6 @@
 import { Readable } from 'node:stream';
 import { parse } from 'csv-parse';
+import { recoverMercedesVariant } from './mercedes.ts';
 import { clean, type Dim } from './plausible.ts';
 import type { MakeEntry, YearEntry } from './types.ts';
 
@@ -75,19 +76,20 @@ export async function buildCatalog(csv: Readable, opts: BuildOptions): Promise<R
       stats.noYear++;
       continue;
     }
+    const mk = makeKey(rawMake);
     const rawModel = r.kaupallinenNimi?.trim();
-    if (!rawModel) {
+    const model = rawModel || (maps.makeAliases.get(mk) === 'Mercedes-Benz' ? recoverMercedesVariant(r.mallimerkinta) : undefined);
+    if (!model) {
       stats.noModel++;
       continue;
     }
 
-    const mk = makeKey(rawMake);
     const counts = makeRaw.get(mk) ?? new Map<string, number>();
     counts.set(rawMake, (counts.get(rawMake) ?? 0) + 1);
     makeRaw.set(mk, counts);
 
     // Group by make key; canonical make name is resolved after the pass
-    const mdl = stripModelNoise(rawModel, rawMake);
+    const mdl = stripModelNoise(model, rawMake);
     if (!mdl) {
       stats.noModel++;
       continue;
@@ -99,7 +101,8 @@ export async function buildCatalog(csv: Readable, opts: BuildOptions): Promise<R
       groups.set(id, g);
     }
     g.n++;
-    g.rawModels.set(rawModel, (g.rawModels.get(rawModel) ?? 0) + 1);
+    // Only observed commercial names contribute to the existing display spelling.
+    if (rawModel) g.rawModels.set(rawModel, (g.rawModels.get(rawModel) ?? 0) + 1);
     for (const d of DIMS) {
       const v = clean(d, r[COLS[d]] ?? '');
       if (v !== undefined) g.vals[d].push(v);
@@ -131,7 +134,7 @@ function finalize(
 ): Result {
   // Resolve canonical (make, model key) per group, then pick a display name per canonical key
   const resolved = new Map<string, { make: string; key: string }>();
-  const rawByKey = new Map<string, { make: string; key: string; raws: Map<string, number> }>();
+  const rawByKey = new Map<string, { make: string; key: string; raws: Map<string, number>; vehicles: number }>();
   for (const g of groups.values()) {
     const rid = `${g.make}\t${g.modelKey}`;
     let r = resolved.get(rid);
@@ -143,13 +146,14 @@ function finalize(
     }
     if (!r.make || !r.key) continue;
     const k = `${r.make}\t${r.key}`;
-    const entry = rawByKey.get(k) ?? { make: r.make, key: r.key, raws: new Map<string, number>() };
+    const entry = rawByKey.get(k) ?? { make: r.make, key: r.key, raws: new Map<string, number>(), vehicles: 0 };
+    entry.vehicles += g.n;
     for (const [raw, n] of g.rawModels) entry.raws.set(raw, (entry.raws.get(raw) ?? 0) + n);
     rawByKey.set(k, entry);
   }
   const unmapped: Result['unmapped'] = [];
   const display = new Map<string, string>();
-  for (const [k, { make, key, raws }] of rawByKey) {
+  for (const [k, { make, key, raws, vehicles }] of rawByKey) {
     let name = maps.modelOverrides.get(`${make}|${key}`);
     if (!name) {
       const total = [...raws.values()].reduce((a, b) => a + b, 0);
@@ -157,7 +161,7 @@ function finalize(
       // A mixed-case spelling is only trusted when it is common; rare ones are usually typos
       const trusted = best && best[1] / total >= 0.25 ? cleanDisplay(best[0], make) : undefined;
       name = trusted ?? prettify(key);
-      unmapped.push({ make, model: fixDisplay(name), vehicles: total, allCaps: !trusted, key, catalogVehicles: 0 });
+      unmapped.push({ make, model: fixDisplay(name), vehicles, allCaps: !trusted, key, catalogVehicles: 0 });
     }
     display.set(k, fixDisplay(name));
   }
