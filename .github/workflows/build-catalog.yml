@@ -4,6 +4,8 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '0 6 * * 1'
+  push:
+    branches: [main]
   pull_request:
     paths:
       - 'src/**'
@@ -27,8 +29,11 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: read
     outputs:
-      report: ${{ steps.catalog.outputs.report }}
+      report: ${{ steps.summary.outputs.markdown }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -61,6 +66,60 @@ jobs:
           npm run package:stage
           npm pack --dry-run ./dist-pkg
           npm run package:smoke
+      - name: Create catalog report
+        id: report
+        if: steps.catalog.outputs.sanity == 'success' && (github.ref == 'refs/heads/main' || github.event_name == 'pull_request')
+        run: |
+          read -r archive_sha _ < <(sha256sum .cache/Ajoneuvorekisteri.zip)
+          npm run --silent report -- --json --top=0 |
+            node scripts/catalog-baseline.ts write "$GITHUB_SHA" "$archive_sha"
+          echo "artifact=catalog-baseline-$archive_sha" >> "$GITHUB_OUTPUT"
+        shell: bash
+      - name: Upload main catalog baseline
+        if: github.ref == 'refs/heads/main' && steps.report.outputs.artifact != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.report.outputs.artifact }}
+          path: dist/catalog-baseline.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30
+      - name: Download matching main catalog baseline
+        if: github.event_name == 'pull_request' && github.base_ref == 'main' && steps.report.outputs.artifact != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          ARTIFACT: ${{ steps.report.outputs.artifact }}
+        run: |
+          if ! matching_runs=$(gh api --paginate --method GET \
+            "repos/$GITHUB_REPOSITORY/actions/workflows/build-catalog.yml/runs" \
+            -f branch=main -f head_sha="$BASE_SHA" -f status=success -F per_page=100 \
+            --jq '.workflow_runs[].id'); then
+            echo '::warning::Could not list catalog baseline runs.'
+            exit 0
+          fi
+
+          for run_id in $matching_runs; do
+            if gh run download "$run_id" --repo "$GITHUB_REPOSITORY" \
+              --name "$ARTIFACT" --dir "$RUNNER_TEMP/catalog-base"; then
+              break
+            fi
+            rm -f -- "$RUNNER_TEMP/catalog-base/catalog-baseline.json"
+          done
+      - name: Summarize PR catalog
+        id: summary
+        if: github.event_name == 'pull_request' && steps.mode.outputs.mode != 'checks-only'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          REPORT_ARTIFACT: ${{ steps.report.outputs.artifact }}
+        run: |
+          if [[ -z "$REPORT_ARTIFACT" ]]; then
+            markdown=$(printf '### Traficom catalog\n\nCatalog build skipped because the Traficom cache did not contain both the archive and source metadata.\n')
+          else
+            markdown=$(node scripts/catalog-baseline.ts summary "$BASE_SHA" "$RUNNER_TEMP/catalog-base/catalog-baseline.json")
+          fi
+          printf '%s\n' "$markdown" >> "$GITHUB_STEP_SUMMARY"
+          printf 'markdown<<CATALOG_REPORT\n%s\nCATALOG_REPORT\n' "$markdown" >> "$GITHUB_OUTPUT"
       - if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
