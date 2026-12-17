@@ -7,9 +7,9 @@ inputs:
     required: true
 
 outputs:
-  report:
-    description: Markdown summary of the cached PR build or its cache-miss notice.
-    value: ${{ steps.report.outputs.markdown }}
+  sanity:
+    description: Outcome of the catalog sanity check.
+    value: ${{ steps.sanity.outcome }}
 
 runs:
   using: composite
@@ -54,29 +54,6 @@ runs:
       run: npm run build
       shell: bash
     - if: inputs.mode == 'full' || steps.input.outputs.available == 'true'
+      id: sanity
       run: npm run sanity
-      shell: bash
-    - name: Summarize PR catalog
-      id: report
-      if: inputs.mode == 'cached-pr'
-      env:
-        CACHED_INPUT_AVAILABLE: ${{ steps.input.outputs.available }}
-      run: |
-        report='Catalog build skipped because the Traficom cache did not contain both the archive and source metadata.'
-        if [[ "$CACHED_INPUT_AVAILABLE" == 'true' ]]; then
-          report=$(npm run --silent report -- --json | node --input-type=module -e '
-            import { readFileSync } from "node:fs";
-            const { catalog, unmapped } = JSON.parse(readFileSync(0, "utf8"));
-            const percent = (share) => share === null ? "unavailable" : (share * 100).toFixed(2) + "%";
-            console.log([
-              "- Unmapped share of catalog vehicles: " + percent(unmapped.catalogVehicleShare),
-              "- Unmapped worklist rows: " + unmapped.rows,
-              "- Catalog: " + catalog.makes + " makes, " + catalog.models + " models, " + catalog.combinations + " combinations",
-              "- Complete vehicle share: " + percent(catalog.completeVehicleShare),
-            ].join("\n"));
-          ')
-        fi
-        markdown=$(printf '### Traficom catalog\n\n%s\n\nBase-branch baseline unavailable.\n' "$report")
-        printf '%s\n' "$markdown" >> "$GITHUB_STEP_SUMMARY"
-        printf 'markdown<<CATALOG_REPORT\n%s\nCATALOG_REPORT\n' "$markdown" >> "$GITHUB_OUTPUT"
       shell: bash

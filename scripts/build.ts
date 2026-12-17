@@ -2,10 +2,9 @@ import { spawn } from 'node:child_process';
 import { existsSync, rmSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Readable } from 'node:stream';
 import { buildCatalog } from '../src/catalog.ts';
-import { archive, metadata, marker, fingerprint, upToDate } from './build-info.ts';
+import { archive, metadata, marker, catalogBuildSettings, fingerprint, upToDate } from './build-info.ts';
 
-const minVehicles = Number(process.env.MIN_VEHICLES ?? 10);
-const minYear = Number(process.env.MIN_YEAR ?? 1950);
+const { minVehicles, minYear } = catalogBuildSettings();
 
 if (!existsSync(archive) || !existsSync(metadata)) {
   console.error('Missing cached Traficom input. Run npm run download first.');

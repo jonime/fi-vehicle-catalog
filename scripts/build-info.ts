@@ -6,6 +6,13 @@ export const marker = 'dist/build-info.json';
 export const archive = '.cache/Ajoneuvorekisteri.zip';
 export const metadata = '.cache/source.json';
 
+export function catalogBuildSettings() {
+  return {
+    minVehicles: Number(process.env.MIN_VEHICLES ?? 10),
+    minYear: Number(process.env.MIN_YEAR ?? 1950),
+  };
+}
+
 export async function fingerprint(root: string, minYear: number, minVehicles: number) {
   const files = [
     'scripts/build.ts',

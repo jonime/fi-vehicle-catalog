@@ -29,6 +29,7 @@ Pages deployments and catalog builds are serialized by their workflow concurrenc
 | 019 | [`npm audit` in CI](019-npm-audit-ci.md)                                       | done   | 018                | 006         |
 | 020 | [Automatic npm release](020-automatic-release.md)                              | todo   | 002, 005, 006, 018 | –           |
 | 021 | [Handle transient GitHub Actions failures](021-actions-reliability.md)         | done   | 005, 006           | –           |
+| 022 | [PR catalog baseline artifacts](022-catalog-baseline-artifacts.md)             | done   | 004, 012           | –           |
 
 The owner approves the first publication in 018 and enables live publication in 020. Both specs can be implemented and verified in dry-run mode before publication.
 
