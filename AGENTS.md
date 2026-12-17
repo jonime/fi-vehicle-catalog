@@ -64,6 +64,8 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 - Pages deployments and catalog builds use concurrency groups; active runs are allowed to finish.
 
+- Spec 019 audits the committed npm lockfile in CI. High and critical production findings fail the gate, and the full-tree report appears in the job summary.
+
 - Spec 006 pins external Actions to commit SHAs and configures Dependabot updates.
 
 - Spec 005 checks full catalog builds against fixed minimums; the 2026-09-30 register snapshot produced 64 makes, 1,526 models, 9,898 combinations, 2,613,099 catalog vehicles and 99.89% completeness.
@@ -85,9 +87,11 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 - Spec 016 recovers 306 Mercedes-Benz rows from exact validated register designations, adding 332 published vehicles on the fixed snapshot.
 
 - Per-make output: `npm run split` writes `dist/data/index.json` + `makes/<slug>.json`; `src/index.ts` is the browser-safe client (`createCatalogClient`). Demo in `demo/` (plain HTML/TS, bundled by esbuild via `npm run site` into `site/`), deployed by `.github/workflows/pages.yml` on relevant pushes, weekly, or manually.
+- Spec 014 reviewed 845 high-volume model labels across the 30 largest makes and corrected 32 display names. The 181 affected make/model/year entries retained their dimensions and vehicle counts.
+
 - Spec 013 consolidates confirmed make aliases and routes unprefixed Jaguar I-PACE entries. The fixed-snapshot comparison added 108 vehicles to existing groups and retained 64 makes.
 
-- Normalization covers the ~40 largest makes (reviewed model by model with the rules in `data/model-rules.csv`); BMW/Mercedes are listed per variant (no family grouping). This partly covers specs 013–015 for the large makes; makes beyond the top ~40 are still open. Judgement calls to re-check: Opel `CC` hatchbacks merged into the base model, `Astra Station Wagon`/`Caravan` merged into `Astra Sports Tourer`, Volvo `242`/`244`→`240`, Yaris/Jazz/Mondeo `Hybrid` collapsed, Mercedes `electric drive`→`B Electric Drive`, Smart `1`/`3`→`#1`/`#3`, Kia `KM`/`BL`/`JB`→Sportage/Sorento/Rio.
+- Normalization covers the ~40 largest makes (reviewed model by model with the rules in `data/model-rules.csv`); BMW/Mercedes are listed per variant (no family grouping). Spec 015 tracks further variant cleanup; makes beyond the top ~40 are still open. Judgement calls to re-check: Opel `CC` hatchbacks merged into the base model, `Astra Station Wagon`/`Caravan` merged into `Astra Sports Tourer`, Volvo `242`/`244`→`240`, Yaris/Jazz/Mondeo `Hybrid` collapsed, Mercedes `electric drive`→`B Electric Drive`, Smart `1`/`3`→`#1`/`#3`, Kia `KM`/`BL`/`JB`→Sportage/Sorento/Rio.
 
 ## Specs (backlog)
 
@@ -102,6 +106,8 @@ Planned work is tracked as one markdown file per task in [`specs/`](specs/README
 ## Useful facts
 
 - New worktree sessions run `bash scripts/worktree-setup.sh`. Run it in the main checkout first to record a completed install. The script reuses a matching local install, copies a matching main-checkout install, or runs `npm ci`. Each worktree has its own `node_modules`. The completion stamp tracks the manifests, Node and npm versions, platform, architecture, and npm install options. A standalone `npm ci` clears the stamp.
+
+- Review npm audit findings in the Actions job summary. Prefer updating the affected dependency. If no fix is available, record the advisory, reason and review date. Temporary policy exceptions require an explicit change to the audit gate.
 
 - GitHub Actions are SHA-pinned; Dependabot proposes updates weekly.
 
