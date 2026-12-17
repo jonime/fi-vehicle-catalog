@@ -63,6 +63,8 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 - Pages deployments and catalog builds use concurrency groups; active runs are allowed to finish.
 
+- Spec 019 audits the committed npm lockfile in CI. High and critical production findings fail the gate, and the full-tree report appears in the job summary.
+
 - Spec 006 pins external Actions to commit SHAs and configures Dependabot updates.
 
 - Spec 005 checks full catalog builds against fixed minimums; the 2026-09-30 register snapshot produced 64 makes, 1,526 models, 9,898 combinations, 2,613,099 catalog vehicles and 99.89% completeness.
@@ -101,6 +103,8 @@ Planned work is tracked as one markdown file per task in [`specs/`](specs/README
 ## Useful facts
 
 - New worktree sessions run `bash scripts/worktree-setup.sh`. Run it in the main checkout first to record a completed install. The script reuses a matching local install, copies a matching main-checkout install, or runs `npm ci`. Each worktree has its own `node_modules`. The completion stamp tracks the manifests, Node and npm versions, platform, architecture, and npm install options. A standalone `npm ci` clears the stamp.
+
+- Review npm audit findings in the Actions job summary. Prefer updating the affected dependency. If no fix is available, record the advisory, reason and review date. Temporary policy exceptions require an explicit change to the audit gate.
 
 - GitHub Actions are SHA-pinned; Dependabot proposes updates weekly.
 
