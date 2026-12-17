@@ -39,6 +39,7 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 - `npm test` validates the mapping tables in `data/`.
 - Data language: Traficom field names are Finnish (`kayttoonottopvm`, `korityyppi`, …); code, comments and docs are English.
 - Use `dist/unmapped.csv` (columns: make, model, vehicles, allCaps) as the curation worklist. Rows are sorted by vehicle count before the per-year minimum, one per unmapped canonical key. The appended `key,catalogVehicles` columns identify the key and its published vehicle count. Run `npm run report` for curation metrics; rebuild older worklists. `allCaps=true` means the display name was auto-prettified and may need a styling correction. The report measures coverage against the published catalog population.
+- Use Conventional Commit PR titles. Mark deliberate renames or removals of public make/model names or make-file paths with `!`. Snapshot-driven changes use the data patch rule.
 - Use Python/`edit`-style replacements, not BSD `sed -i`, on macOS.
 
 - Run `npm run build:if-stale` to reuse a copied catalog and worklist. Both files and a matching `dist/build-info.json` are required. The fingerprint covers the local archive and source metadata, build code, mapping CSVs, lockfile, and effective `MIN_YEAR` and `MIN_VEHICLES`. Run `npm run download` first to check for a newer snapshot. Generate `dist/data/` separately with `npm run split` or `npm run site`.
@@ -78,6 +79,8 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 - Spec 001 adds `npm run check` for typechecking and tests locally and in CI.
 - The 20 drafts were reviewed against the current pipeline. Implementation status and prerequisites are tracked in the specs index.
 - Pipeline works end to end locally (~1 min for 5.26 M rows) and in GitHub Actions.
+- Spec 020 plans npm releases from Conventional Commit messages and the staged data hash. Live publication requires owner enablement and a verified `0.1.0` bootstrap. See `RELEASING.md`.
+
 - Spec 018 stages a private npm package with the client, declarations, split data, and a release manifest. CI packs and tests it in an isolated consumer. The owner approves the public name and bootstrap publication.
 
 - Last build: ~2.73 M passenger cars before model/year filtering; published catalog totals are recorded above.

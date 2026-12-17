@@ -27,7 +27,7 @@ Pages deployments and catalog builds are serialized by their workflow concurrenc
 | 017 | [Old cars missing height](017-old-cars-missing-height.md)                      | done   | –                  | 004         |
 | 018 | [Finish npm package and release process](018-npm-package-release.md)           | done   | 001                | –           |
 | 019 | [`npm audit` in CI](019-npm-audit-ci.md)                                       | done   | 018                | 006         |
-| 020 | [Automatic npm release](020-automatic-release.md)                              | todo   | 002, 005, 006, 018 | –           |
+| 020 | [Automatic npm release](020-automatic-release.md)                              | done   | 002, 005, 006, 018 | –           |
 | 021 | [Handle transient GitHub Actions failures](021-actions-reliability.md)         | done   | 005, 006           | –           |
 
 The owner approves the first publication in 018 and enables live publication in 020. Both specs can be implemented and verified in dry-run mode before publication.
