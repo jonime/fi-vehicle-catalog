@@ -89,11 +89,13 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 - Spec 016 recovers 306 Mercedes-Benz rows from exact validated register designations, adding 332 published vehicles on the fixed snapshot.
 
 - Per-make output: `npm run split` writes `dist/data/index.json` + `makes/<slug>.json`; `src/index.ts` is the browser-safe client (`createCatalogClient`). Demo in `demo/` (plain HTML/TS, bundled by esbuild via `npm run site` into `site/`), deployed by `.github/workflows/pages.yml` on relevant pushes, weekly, or manually.
+- Spec 015 merges 26 register keys for confirmed powertrain and trim variants. The September 2026 snapshot gained 99 published vehicles while retaining separate body styles and BMW and Mercedes-Benz variants.
+
 - Spec 014 reviewed 845 high-volume model labels across the 30 largest makes and corrected 32 display names. The 181 affected make/model/year entries retained their dimensions and vehicle counts.
 
 - Spec 013 consolidates confirmed make aliases and routes unprefixed Jaguar I-PACE entries. The fixed-snapshot comparison added 108 vehicles to existing groups and retained 64 makes.
 
-- Normalization covers the ~40 largest makes (reviewed model by model with the rules in `data/model-rules.csv`); BMW/Mercedes are listed per variant (no family grouping). Spec 015 tracks further variant cleanup; makes beyond the top ~40 are still open. Judgement calls to re-check: Opel `CC` hatchbacks merged into the base model, `Astra Station Wagon`/`Caravan` merged into `Astra Sports Tourer`, Volvo `242`/`244`→`240`, Yaris/Jazz/Mondeo `Hybrid` collapsed, Mercedes `electric drive`→`B Electric Drive`, Smart `1`/`3`→`#1`/`#3`, Kia `KM`/`BL`/`JB`→Sportage/Sorento/Rio.
+- Normalization covers the ~40 largest makes (reviewed model by model with the rules in `data/model-rules.csv`); BMW/Mercedes are listed per variant (no family grouping). Makes beyond the top ~40 still have unreviewed tail entries. Judgement calls to re-check: Opel `CC` hatchbacks merged into the base model, `Astra Station Wagon`/`Caravan` merged into `Astra Sports Tourer`, Volvo `242`/`244`→`240`, Yaris/Jazz/Mondeo `Hybrid` collapsed, Mercedes `electric drive`→`B Electric Drive`, Smart `1`/`3`→`#1`/`#3`, Kia `KM`/`BL`/`JB`→Sportage/Sorento/Rio.
 
 ## Specs (backlog)
 

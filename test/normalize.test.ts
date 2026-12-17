@@ -96,3 +96,35 @@ test('fixDisplay restores brand casing', () => {
   assert.equal(fixDisplay('IX20'), 'ix20');
   assert.equal(fixDisplay('iX1 xDrive30'), 'iX1 xDrive30');
 });
+
+test('removes observed engine and trim suffixes while preserving body names', () => {
+  const cases = [
+    ['Toyota', 'Auris Hybrid', 'AURIS', 'Auris Touring Sports', 'AURIS TOURING SPORTS'],
+    ['Toyota', 'Camry Hybrid', 'CAMRY', 'Prius Plug-in Hybrid', 'PRIUS PLUG-IN HYBRID'],
+    ['Volkswagen', 'Golf GTI Turbo', 'GOLF', 'Golf Plus', 'GOLF PLUS'],
+    ['Volkswagen', 'Golf 1.9 TDI', 'GOLF', 'Golf Variant TDI', 'GOLF VARIANT TDI'],
+    ['Volkswagen', 'Passat GTE', 'PASSAT', 'Passat CC', 'PASSAT CC'],
+    ['Volkswagen', 'Passat TDI', 'PASSAT', 'Passat Variant TDI', 'PASSAT VARIANT TDI'],
+    ['Ford', 'C-MAX Energi', 'C-MAX', 'Grand C-MAX', 'GRAND C-MAX'],
+    ['Audi', 'RS6 Avant performance', 'RS6 AVANT', 'RS6', 'RS6'],
+    ['Audi', 'RS e-tron GT performance', 'RS E-TRON GT', 'e-tron GT', 'E-TRON GT'],
+    ['Bentley', 'Bentayga S Hybrid', 'BENTAYGA', 'Bentayga EWB', 'BENTAYGA EWB'],
+    ['Bentley', 'Flying Spur Azure Hybrid', 'FLYING SPUR', 'Continental GT', 'CONTINENTAL GT'],
+    ['Maserati', 'Ghibli Diesel', 'GHIBLI', 'GranTurismo', 'GRANTURISMO'],
+    ['Maserati', 'Levante Diesel', 'LEVANTE', 'Grecale', 'GRECALE'],
+    ['Maxus', 'Euniq 5 Plus', 'EUNIQ 5', 'Euniq 6', 'EUNIQ 6'],
+    ['Saab', '9-3 Vector', '9-3', '9-3 Vector SportCom', '9-3 VECTOR SPORTCOM'],
+  ];
+  for (const [make, raw, expected, distinct, distinctKey] of cases) {
+    assert.deepEqual(canon(make, raw), { make, key: expected });
+    assert.deepEqual(canon(make, distinct), { make, key: distinctKey });
+  }
+});
+
+test('previous variant cleanup and protected drivetrains retain their keys', () => {
+  assert.equal(canon('Toyota', 'Hiace 2.5 D-4D').key, 'HIACE');
+  assert.equal(canon('Volkswagen', 'ID. Buzz GTX').key, 'ID. BUZZ');
+  assert.equal(canon('Volvo', 'S60 T6 Twin Engine').key, 'S60');
+  assert.equal(canon('Mercedes-Benz', 'CLE 300 4MATIC').key, 'CLE 300 4MATIC');
+  assert.equal(canon('BMW', '520d xDrive').key, '520D XDRIVE');
+});
