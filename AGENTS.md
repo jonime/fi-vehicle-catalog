@@ -1,6 +1,6 @@
 # AGENTS.md – handoff guide for contributors and agents
 
-Read `README.md` (package usage) and `FINDINGS.md` (data facts) first. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for repository setup and curation. This file holds decisions, conventions and status. Planned work lives in [`specs/`](specs/README.md). **Keep the Status section and the specs index (`specs/README.md`) up to date when you finish work.**
+Read `README.md` (package usage) and `FINDINGS.md` (data facts) first. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for repository setup and curation. This file holds decisions, conventions and status. See [Specs (backlog)](#specs-backlog) for when to write a spec.
 
 ## Before starting repository work
 
@@ -119,7 +119,9 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 ## Specs (backlog)
 
-Planned work is tracked as one markdown file per task in [`specs/`](specs/README.md) (index, suggested order, template and workflow are in `specs/README.md`). Implement a spec in its own worktree/PR; the PR sets the spec's Status to `done` and updates the index. Specs must respect the Decisions above; add a new spec instead of widening an existing one.
+Small, self-contained changes can go straight to a PR. Document what changed, why, and how you verified it in the PR description. This covers focused fixes, docs and test updates, and routine CI or release maintenance when the PR description captures the full scope and expected behavior. These PRs can skip the numbered spec, index entry, and `AGENTS.md` Status entry. Normal checks still apply.
+
+Write a spec when a change needs design decisions agreed in advance, coordinated work across PRs, or a rollout or migration plan. Follow the [spec workflow](specs/README.md) for work already tracked in the backlog. Keep each spec scoped to its own worktree and PR. When completing a spec, mark it `done` and update the index and `AGENTS.md` Status section in the same PR.
 
 ## Creating pull requests in Codex Cloud
 

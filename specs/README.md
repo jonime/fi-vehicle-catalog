@@ -1,6 +1,6 @@
 # Specs
 
-Each planned change has a spec in this folder. Use the spec with [`AGENTS.md`](../AGENTS.md) for project decisions, [`CONTRIBUTING.md`](../CONTRIBUTING.md) for repository setup and curation, [`README.md`](../README.md) for package usage, and [`FINDINGS.md`](../FINDINGS.md) for the source data analysis.
+This folder tracks work that needs a spec. See [when to write a spec](../AGENTS.md#specs-backlog). Use the spec with [`AGENTS.md`](../AGENTS.md) for project decisions, [`CONTRIBUTING.md`](../CONTRIBUTING.md) for repository setup and curation, [`README.md`](../README.md) for package usage, and [`FINDINGS.md`](../FINDINGS.md) for the source data analysis.
 
 ## Index
 
@@ -53,7 +53,7 @@ The manual [0.1.0 bootstrap](../RELEASING.md#published-baseline) is complete. Th
 ## Workflow
 
 - Pick a spec with status `todo` whose required dependencies are `done`. Recommended specs can land later.
-- Implement it in its **own worktree and PR**. Do only what the spec's scope says; anything else goes into a new spec.
+- Implement it in its **own worktree and PR**. Keep the PR within the spec's scope. Use the [spec policy](../AGENTS.md#specs-backlog) for follow-up changes.
 - The same PR sets the spec's Status to `done` when implementation and verification are complete, updates the index table above to match, and updates `AGENTS.md` Status and the docs the spec names. Use `in-progress` only while work remains; check both status fields before marking the PR ready for review so `in-progress` is not merged accidentally.
 - Run the commands in the spec's "How to verify" before finishing (at least `npm run typecheck && npm test`, or `npm run check` once spec 001 is done).
 - Decisions in `AGENTS.md` still apply. If a spec conflicts with them, stop and ask the owner.
