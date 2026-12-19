@@ -50,7 +50,9 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 - Spec 027 shares one Traficom cache entry per verified snapshot across catalog builds, Pages, and npm releases.
 
-- Specs 025 and 026 are planned. They cover npm and React onboarding, and recovery from a failed catalog index request.
+- Spec 025 adds the npm consumer guide, a React + Vite example, and a production browser smoke check against the staged tarball.
+
+- Spec 026 is planned. It covers recovery from a failed catalog index request.
 
 - Spec 024 runs the Conventional Commit title check on `pull_request` under GitHub's default Actions event policy.
 

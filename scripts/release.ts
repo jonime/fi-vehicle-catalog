@@ -3,6 +3,7 @@ import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSy
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
+import { packageReadme } from './package-readme.ts';
 
 const bootstrapVersion = '0.1.0';
 const registryUrl = 'https://registry.npmjs.org/';
@@ -200,6 +201,7 @@ async function publishArtifact(name: string, decision: string, staged: ReleaseMa
   delete packageJson.private;
   writeFileSync(packageFile, `${JSON.stringify({ ...packageJson, version: manifest.version }, null, 2)}\n`);
   writeFileSync(join(stage, 'data-manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+  writeFileSync(join(stage, 'README.md'), packageReadme({ name, version: manifest.version, sourceCommit: manifest.sourceCommit }));
   mkdirSync('.cache', { recursive: true });
   const dir = mkdtempSync(resolve('.cache/release-'));
   try {

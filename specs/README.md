@@ -32,7 +32,7 @@ Pages deployments and catalog builds are serialized by their workflow concurrenc
 | 022 | [PR catalog baseline artifacts](022-catalog-baseline-artifacts.md)             | done   | 004, 012           | –           |
 | 023 | [Cache Traficom for npm releases](023-npm-release-traficom-cache.md)           | done   | 020, 021           | –           |
 | 024 | [Run the PR title check on `pull_request`](024-pull-request-title-trigger.md)  | done   | –                  | –           |
-| 025 | [npm documentation and React quickstart](025-npm-react-quickstart.md)          | todo   | 018                | –           |
+| 025 | [npm documentation and React quickstart](025-npm-react-quickstart.md)          | done   | 018                | –           |
 | 026 | [Recover from failed index loads](026-client-index-recovery.md)                | todo   | 018                | –           |
 | 027 | [Share the Traficom snapshot cache](027-shared-traficom-cache.md)              | done   | 011, 023           | –           |
 | 028 | [Run lightweight release PR checks](028-release-pr-checks.md)                  | done   | 020, 027           | –           |

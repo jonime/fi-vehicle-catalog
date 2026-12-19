@@ -6,7 +6,7 @@ import type { CatalogIndex } from '../src/types.ts';
 
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 const stage = resolve('dist-pkg');
-const { name } = JSON.parse(readFileSync(join(stage, 'package.json'), 'utf8')) as { name: string };
+const { name, version } = JSON.parse(readFileSync(join(stage, 'package.json'), 'utf8')) as { name: string; version: string };
 const index: CatalogIndex = JSON.parse(readFileSync(join(stage, 'data/index.json'), 'utf8'));
 const consumer = mkdtempSync(join(resolve('.cache'), 'package-smoke-'));
 const tsc = resolve('node_modules/typescript/bin/tsc');
@@ -37,6 +37,10 @@ try {
     cwd: consumer,
     stdio: 'inherit',
   });
+  const readme = readFileSync(join(consumer, 'node_modules', name, 'README.md'), 'utf8');
+  assert.ok(readme.includes(`npm install ${name}@${version}`));
+  assert.ok(readme.includes(`https://cdn.jsdelivr.net/npm/${name}@${version}/data`));
+  assert.doesNotMatch(readme, /\{\{(?:name|version|sourceCommit)\}\}/);
   const consumerSource = `
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';

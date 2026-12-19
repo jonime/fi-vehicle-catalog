@@ -24,7 +24,8 @@
     "format": "prettier --write --ignore-unknown .",
     "format:check": "prettier --check --ignore-unknown .",
     "package:stage": "npm run split && node -e \"require('node:fs').rmSync('dist-pkg', {recursive:true,force:true})\" && tsc -p tsconfig.package.json && node scripts/package.ts",
-    "package:smoke": "node scripts/package-smoke.ts"
+    "package:smoke": "node scripts/package-smoke.ts",
+    "package:smoke:browser": "node scripts/package-browser-smoke.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
