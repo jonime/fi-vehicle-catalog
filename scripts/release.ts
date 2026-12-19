@@ -22,6 +22,13 @@ const breakingFooter = /^(?:BREAKING CHANGE|BREAKING-CHANGE): \S/m;
 const precedence = ['none', 'patch', 'minor', 'major'] as const;
 type Bump = (typeof precedence)[number];
 
+function parseCommit(message: string) {
+  const [header, ...paragraphs] = message.trim().split(/\r?\n\s*\r?\n/);
+  const subject = header.split(/\r?\n/)[0];
+  const match = conventional.exec(subject);
+  return { subject, type: match?.[1], breaking: Boolean(match?.[2]) || breakingFooter.test(paragraphs.at(-1) ?? '') };
+}
+
 export function decideRelease(input: { lastVersion: string; commitMessages: string[]; dataHash: string; lastDataHash: string }) {
   const match = input.lastVersion.match(stableVersion);
   if (!match) throw new Error(`Invalid release baseline version: ${input.lastVersion}`);
@@ -29,10 +36,8 @@ export function decideRelease(input: { lastVersion: string; commitMessages: stri
   if (![major, minor, patch].every(Number.isSafeInteger)) throw new Error('Release version exceeds the safe integer range.');
   let bump: Bump = 'none';
   for (const message of input.commitMessages) {
-    const [subject, ...paragraphs] = message.trim().split(/\r?\n\s*\r?\n/);
-    const header = conventional.exec(subject.split(/\r?\n/)[0]);
-    const breaking = header?.[2] || breakingFooter.test(paragraphs.at(-1) ?? '');
-    const next = breaking ? 'major' : header?.[1] === 'feat' ? 'minor' : /^(fix|perf|data)$/.test(header?.[1] ?? '') ? 'patch' : 'none';
+    const { type, breaking } = parseCommit(message);
+    const next = breaking ? 'major' : type === 'feat' ? 'minor' : /^(fix|perf|data)$/.test(type ?? '') ? 'patch' : 'none';
     if (precedence.indexOf(next) > precedence.indexOf(bump)) bump = next;
   }
   let reason = bump === 'none' ? 'No releasable commits or changed catalog data.' : `Commit messages require a ${bump} bump.`;
@@ -52,6 +57,42 @@ export interface ReleaseManifest {
   version: string;
   sourceCommit: string;
   dataHash: string;
+  snapshotDate?: string | null;
+}
+
+export function releaseNotes(input: { commitMessages: string[]; snapshotDate?: string | null; repo: string; previousTag: string; tag: string }) {
+  const { commitMessages, snapshotDate, repo, previousTag, tag } = input;
+  const repoUrl = `https://github.com/${repo}`;
+  const entries: Record<string, string[]> = {
+    'Breaking changes': [],
+    Features: [],
+    'Bug fixes and performance': [],
+    'Catalog data': [],
+    Documentation: [],
+    Maintenance: [],
+  };
+  for (const message of commitMessages) {
+    const { subject, type, breaking } = parseCommit(message);
+    if (!subject) continue;
+    if (breaking) entries['Breaking changes'].push(subject);
+    else if (type === 'feat') entries.Features.push(subject);
+    else if (type === 'fix' || type === 'perf') entries['Bug fixes and performance'].push(subject);
+    else if (type === 'data') entries['Catalog data'].push(subject);
+    else if (type === 'docs') entries.Documentation.push(subject);
+    else entries.Maintenance.push(subject);
+  }
+  // A published release without a code or breaking change was driven by catalog data.
+  if (!entries['Breaking changes'].length && !entries.Features.length && !entries['Bug fixes and performance'].length) {
+    const date = typeof snapshotDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(snapshotDate) ? snapshotDate : 'date unavailable';
+    entries['Catalog data'].unshift(`Traficom snapshot: ${date}.`);
+  }
+  const notes = Object.entries(entries)
+    .filter(([, subjects]) => subjects.length)
+    .map(([heading, subjects]) => {
+      const bullets = subjects.map((subject) => `- ${subject.replace(/ \(#(\d+)\)$/, ` ([#$1](${repoUrl}/pull/$1))`)}`);
+      return [`## ${heading}`, ...bullets].join('\n');
+    });
+  return [...notes, `[Full changelog](${repoUrl}/compare/${previousTag}...${tag})`].join('\n\n');
 }
 
 interface ReleaseMetadata {
@@ -63,7 +104,7 @@ interface ReleaseServices {
   metadata: (version: string) => ReleaseMetadata;
   validateCommit: (commit: string) => void;
   createTag: (manifest: ReleaseManifest) => void;
-  createRelease: (manifest: ReleaseManifest) => void;
+  createRelease: (manifest: ReleaseManifest, baseline?: ReleaseManifest) => void;
 }
 
 function checkMetadata(manifest: ReleaseManifest, service: ReleaseServices) {
@@ -88,10 +129,10 @@ export function baselineState(bootstrap: ReleaseManifest | null, latest: Release
   return current.tag && current.release ? 'ready' : 'repair';
 }
 
-export function ensureReleaseMetadata(manifest: ReleaseManifest, services: ReleaseServices) {
+export function ensureReleaseMetadata(manifest: ReleaseManifest, services: ReleaseServices, baseline?: ReleaseManifest) {
   const { tag, release } = checkMetadata(manifest, services);
   if (!tag) services.createTag(manifest);
-  if (!release) services.createRelease(manifest);
+  if (!release) services.createRelease(manifest, baseline);
 }
 
 function matchesManifest(a: ReleaseManifest | null, b: ReleaseManifest) {
@@ -114,10 +155,10 @@ function readManifest(json: string, version?: string): ReleaseManifest {
   return value;
 }
 
-const execute = (command: string, args: string[], timeout?: number) =>
-  spawnSync(command, args, { encoding: 'utf8', maxBuffer: 8 * 1024 * 1024, timeout });
-function required(command: string, args: string[]) {
-  const result = execute(command, args);
+const execute = (command: string, args: string[], timeout?: number, input?: string) =>
+  spawnSync(command, args, { encoding: 'utf8', maxBuffer: 8 * 1024 * 1024, timeout, input });
+function required(command: string, args: string[], input?: string) {
+  const result = execute(command, args, undefined, input);
   if (result.status !== 0 || result.error) throw new Error(`${command} ${args[0]} failed (exit ${result.status ?? 'unavailable'}).`);
   return result.stdout.trim();
 }
@@ -165,6 +206,20 @@ function readNpmManifest(name: string, version: string) {
   }
 }
 
+function commitsSince(baseline: string, head: string) {
+  return git('log', '--format=%B%x00', `${baseline}..${head}`).split('\0');
+}
+
+function previousReleaseTag(manifest: ReleaseManifest) {
+  const tags = git('tag', '--merged', manifest.sourceCommit, '--sort=-version:refname').split('\n');
+  const previous = tags.find((tag) => {
+    const version = tag.slice(1);
+    return tag.startsWith('v') && stableVersion.test(version) && version.localeCompare(manifest.version, 'en', { numeric: true }) < 0;
+  });
+  if (!previous) throw new Error(`No previous release tag for v${manifest.version}.`);
+  return previous;
+}
+
 function githubServices(repo: string, head: string): ReleaseServices {
   return {
     validateCommit(commit) {
@@ -196,9 +251,18 @@ function githubServices(repo: string, head: string): ReleaseServices {
         `sha=${manifest.sourceCommit}`,
       ]);
     },
-    createRelease(manifest) {
+    createRelease(manifest, baseline) {
       const tag = `v${manifest.version}`;
-      required('gh', ['release', 'create', tag, '--repo', repo, '--verify-tag', '--title', tag, '--generate-notes']);
+      const previousTag = baseline ? `v${baseline.version}` : previousReleaseTag(manifest);
+      const previousCommit = baseline?.sourceCommit ?? git('rev-parse', `refs/tags/${previousTag}^{commit}`);
+      const notes = releaseNotes({
+        commitMessages: commitsSince(previousCommit, manifest.sourceCommit),
+        snapshotDate: manifest.snapshotDate,
+        repo,
+        previousTag,
+        tag,
+      });
+      required('gh', ['release', 'create', tag, '--repo', repo, '--verify-tag', '--title', tag, '--notes-file', '-'], notes);
     },
   };
 }
@@ -324,10 +388,9 @@ async function main() {
     } else if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, 'actionable=true\n');
     return;
   }
-  const log = git('log', '--format=%B%x00', `${latest.sourceCommit}..${head}`);
   const decision = decideRelease({
     lastVersion: latest.version,
-    commitMessages: log.split('\0'),
+    commitMessages: commitsSince(latest.sourceCommit, head),
     dataHash: staged.dataHash,
     lastDataHash: latest.dataHash,
   });
@@ -339,7 +402,7 @@ async function main() {
     const next = services.metadata(decision.nextVersion);
     if (next.tag || next.release) throw new Error(`GitHub already has metadata for unpublished version ${decision.nextVersion}.`);
     const manifest = await publishArtifact(name, decision.nextVersion, staged, repo);
-    ensureReleaseMetadata(manifest, services);
+    ensureReleaseMetadata(manifest, services, latest);
   }
 }
 

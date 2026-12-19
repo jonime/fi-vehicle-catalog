@@ -46,6 +46,8 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 ## Status
 
+- Spec 030 groups GitHub release notes by Conventional Commit type and shows the packaged Traficom snapshot date for data-only releases.
+
 - The repository README starts with package integration. `CONTRIBUTING.md` covers repository setup and curation, and the staged npm README provides a standalone consumer guide.
 
 - Spec 029 gives npm up to 20 minutes to make a published version available and update the latest tag before the workflow records the GitHub release.

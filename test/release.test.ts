@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { baselineState, decideRelease, ensureReleaseMetadata, waitForPublishedManifest, type ReleaseManifest } from '../scripts/release.ts';
+import {
+  baselineState,
+  decideRelease,
+  ensureReleaseMetadata,
+  releaseNotes,
+  waitForPublishedManifest,
+  type ReleaseManifest,
+} from '../scripts/release.ts';
 
 const decide = (version: string, commitMessages: string[], dataHash = 'old') =>
   decideRelease({ lastVersion: version, commitMessages, dataHash, lastDataHash: 'old' });
@@ -30,6 +37,41 @@ test('data changes alone increment the patch and identical rebuilds yield no rel
   assert.equal(decide('0.1.0', ['docs: change']).nextVersion, null);
   assert.equal(decide('0.1.0', ['feat: change'], 'new').nextVersion, '0.2.0');
   assert.throws(() => decide('v0.1.0', []), /Invalid release baseline/);
+});
+
+const notes = (commitMessages: string[], snapshotDate: string | null = '2026-09-30') =>
+  releaseNotes({ commitMessages, snapshotDate, repo: 'owner/catalog', previousTag: 'v0.1.0', tag: 'v0.1.1' });
+
+test('release notes group squash titles and give breaking changes precedence', () => {
+  assert.equal(
+    notes([
+      'docs: explain setup (#50)',
+      'fix(client): retry the index (#51)',
+      'perf: reduce lookups',
+      'ci: update workflow',
+      'feat: add a lookup',
+      'data: reconcile aliases',
+      'data!: rename a model',
+      'docs: document export removal\n\nBREAKING CHANGE: remove an export',
+      'Update dependencies',
+      '',
+    ]),
+    [
+      '## Breaking changes\n- data!: rename a model\n- docs: document export removal',
+      '## Features\n- feat: add a lookup',
+      '## Bug fixes and performance\n- fix(client): retry the index ([#51](https://github.com/owner/catalog/pull/51))\n- perf: reduce lookups',
+      '## Catalog data\n- data: reconcile aliases',
+      '## Documentation\n- docs: explain setup ([#50](https://github.com/owner/catalog/pull/50))',
+      '## Maintenance\n- ci: update workflow\n- Update dependencies',
+      '[Full changelog](https://github.com/owner/catalog/compare/v0.1.0...v0.1.1)',
+    ].join('\n\n'),
+  );
+});
+
+test('data-only release notes show the packaged snapshot date even without a data commit', () => {
+  assert.match(notes([]), /^## Catalog data\n- Traficom snapshot: 2026-09-30\.\n\n\[Full changelog\]/);
+  assert.match(notes(['docs: update examples']), /Traficom snapshot: 2026-09-30\.\n\n## Documentation/);
+  assert.match(notes(['data: correct a model name'], null), /Traficom snapshot: date unavailable\.\n- data: correct a model name/);
 });
 
 const bootstrap: ReleaseManifest = { version: '0.1.0', sourceCommit: 'a'.repeat(40), dataHash: 'v1:' + 'b'.repeat(64) };
