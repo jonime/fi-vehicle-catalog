@@ -1,29 +1,45 @@
-# Finnish vehicle catalog
+# fi-vehicle-catalog
+
+Build a make → model → first-use year picker for passenger cars in Finnish traffic. The package includes a JavaScript ESM client, TypeScript types, and precomputed dimensions and masses from Traficom open data. The client loads the index first and fetches each make's JSON when needed.
+
+[Try the live vehicle picker](https://jonime.github.io/fi-vehicle-catalog/) · [React + Vite example](https://github.com/jonime/fi-vehicle-catalog/tree/{{sourceCommit}}/examples/react-vite)
+
+## Install
 
 ```sh
 npm install {{name}}@{{version}}
 ```
 
-```ts
-import { createCatalogClient } from '{{name}}';
+## Browser quickstart
 
-const catalog = createCatalogClient({ baseUrl: '/vehicle-data' });
-const makes = await catalog.makes();
-const corolla = await catalog.vehicle('Toyota', 'Corolla', 2019);
-console.log(makes, corolla?.dimensions.length?.median);
+Copy the package's `data/` directory into your site's static assets. For a project that serves `public/` at the site root, run these commands from the app directory.
+
+```sh
+mkdir -p public/vehicle-data
+cp -R node_modules/{{name}}/data/. public/vehicle-data/
 ```
 
-## Serve the browser data
+In an app that bundles npm imports, set `baseUrl` to the URL where it serves `index.json` and `makes/`. For a site deployed under a subpath, include it in the URL, for example `/shop/vehicle-data/`.
 
-For production, copy the installed package's entire `data/` directory into your site's static assets. Keep `index.json` and the `makes/` directory together. Set `baseUrl` to the URL where you serve them on your site's origin, for example `/shop/vehicle-data/`.
+```js
+import { createCatalogClient } from '{{name}}';
 
-For evaluation, set `baseUrl` to `https://cdn.jsdelivr.net/npm/{{name}}@{{version}}/data` to use the JSON for this exact version from jsDelivr.
+const catalog = createCatalogClient({ baseUrl: '/vehicle-data/' });
+const makes = await catalog.makes();
+const models = await catalog.models('Toyota');
+const years = (await catalog.years('Toyota', 'Corolla')).map(({ year }) => year);
+const vehicle = await catalog.vehicle('Toyota', 'Corolla', 2019);
 
-The client fetches the small index first, then loads and caches individual make files on demand. See the [React + Vite example](https://github.com/jonime/fi-vehicle-catalog/tree/{{sourceCommit}}/examples/react-vite) for an asset-copy script and a make, model, and first-use year picker.
+console.log({ makes, models, years, medianLengthMm: vehicle?.dimensions.length?.median });
+```
+
+For a quick trial, use `https://cdn.jsdelivr.net/npm/{{name}}@{{version}}/data` as `baseUrl` to load the JSON for the installed version from jsDelivr.
 
 ## Use local data from Node ESM
 
-```ts
+Run this in a Node.js ESM project or save it as a `.mjs` file. The loader reads the installed JSON from disk.
+
+```js
 import { readFile } from 'node:fs/promises';
 import { createCatalogClient } from '{{name}}';
 
@@ -33,10 +49,11 @@ const catalog = createCatalogClient({
   fetchJson: async (url) => JSON.parse(await readFile(new URL(url), 'utf8')),
 });
 
-console.log(await catalog.models('Toyota'));
+const vehicle = await catalog.vehicle('Toyota', 'Corolla', 2019);
+console.log(vehicle?.dimensions.length);
 ```
 
-The packaged client is tested in Node.js ESM with a local file loader and in Chromium with the default HTTP loader in a production Vite build. The client includes TypeScript declarations. Repository build scripts require Node.js 24 or newer and use the version in `.nvmrc` in CI.
+The package smoke tests use a local file loader in Node.js ESM and browser HTTP requests in a production Vite build.
 
 ## API
 
@@ -58,10 +75,14 @@ After a load fails, call the catalog again on the same client to retry. Concurre
 
 ## Measurements and attribution
 
-The year is the year of first use recorded in the Finnish vehicle register. Each group aggregates vehicles from one register snapshot. Length, width, and height use millimetres. Kerb mass (`mass`), technical maximum mass, and legal maximum mass use kilograms. Each available measurement has a `median`, `min`, `max`, and `n` (the number of vehicles contributing a plausible measurement). The group's `vehicles` count can exceed `n`.
+The year is the year of first use recorded in the Finnish vehicle register. The catalog groups passenger cars (M1 and M1G) by make, model, and first-use year. The published package includes groups of at least 10 vehicles from one register snapshot.
+
+Length, width, and height use millimetres. Kerb mass (`mass`), technical maximum mass (`technicalMaxMass`), and legal maximum mass (`legalMaxMass`) use kilograms. Each available measurement has a `median`, `min`, `max`, and `n` (the number of vehicles contributing a plausible measurement). The group's `vehicles` count can exceed `n`. An individual car's dimensions can differ from the group median.
 
 A measurement is absent when the group has no plausible value for it. Show it as unavailable. `complete` indicates that length, width, height, and kerb mass are all available. The included `data-manifest.json` records the snapshot date when known, the source archive, and the package's build provenance.
 
-Include this credit where you publish or use the data. Source: Traficom, vehicle register open data ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The data was filtered, normalized, and aggregated. The package's `ATTRIBUTION.md` includes the source archive URL and snapshot date.
+The code is MIT-licensed. The catalog filters, normalizes, and aggregates the source records. Include the following credit when using or publishing the data. The package's `ATTRIBUTION.md` provides the source archive URL and snapshot date.
+
+> Source: Traficom, vehicle register open data ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
 
 [Repository](https://github.com/jonime/fi-vehicle-catalog) · [Issues](https://github.com/jonime/fi-vehicle-catalog/issues) · [Release notes](https://github.com/jonime/fi-vehicle-catalog/releases)

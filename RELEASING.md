@@ -17,6 +17,10 @@ npm run package:smoke
 
 Staging splits the catalog, compiles the browser-safe client, and includes the Traficom attribution. The smoke check verifies the tarball contents, reports both sizes, installs it in an isolated consumer, checks TypeScript declarations, and reads bundled data. `dist-pkg/data-manifest.json` records the source commit, register archive SHA-256, snapshot date where known, catalog counts, and versioned data hash.
 
+## npm package page
+
+Edit [`docs/package-README.md`](docs/package-README.md) to update the guide shown on npm. Staging and publication render it as the tarball's root `README.md` with the package name, version, and source commit. The npm package page picks it up when the next version is published to `latest`. A `docs` commit alone does not trigger a release with unchanged catalog data.
+
 ## Published baseline
 
 [fi-vehicle-catalog@0.1.0 on npm](https://www.npmjs.com/package/fi-vehicle-catalog/v/0.1.0) and [GitHub Release v0.1.0](https://github.com/jonime/fi-vehicle-catalog/releases/tag/v0.1.0) record the manual bootstrap. The registry tarball matches the tarball from the final smoke test. Its `data-manifest.json` records version `0.1.0`, source commit `491f0ec6b2bdf236771e8cad93bd8c53ebab4b3a`, and Traficom snapshot `2026-09-30`. The `v0.1.0` tag points to that source commit.

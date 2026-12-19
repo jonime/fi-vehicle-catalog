@@ -231,4 +231,4 @@ Tried 2026-12-15.
 
 **All-caps names are not only a tail problem:** 65 % of passenger-car `kaupallinenNimi` values are entirely upper-case (1.75 M / 2.69 M). By make: Toyota 99 %, Škoda 99 %, VW 99 %, Honda 95 %, Opel 94 %, Kia 78 %, Ford 59 %, Mercedes 54 %, Volvo 30 %, Audi 25 %, BMW 2 %, Peugeot 3 %. The same model often appears in both forms (3,353 of 22,716 make+model keys have ≥2 spellings), so case conversion cannot be blind (`T-ROC`, `C-HR`, `GTI`, `RAV4`, `CX-5`, `ID.3` vs `Corolla`, `Octavia`).
 
-The mapping-table design that resulted is documented in `README.md` / `AGENTS.md`.
+See [AGENTS.md](AGENTS.md#conventions) for the mapping-table design and [CONTRIBUTING.md](CONTRIBUTING.md#curate-make-and-model-names) for the curation workflow.

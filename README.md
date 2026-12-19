@@ -1,102 +1,51 @@
 # fi-vehicle-catalog
 
-Build pipeline for a catalog of passenger cars in Finnish road use: **make → model → year**, with **length, width, height (mm) and kerb mass (kg)**, plus the maximum allowed mass (`technicalMaxMass`, `legalMaxMass`, kg). Source: the Traficom vehicle register open data (CC BY 4.0, attribution required). The precomputed catalog is available on npm for Finnish web shops.
+Build a make → model → first-use year picker for passenger cars in Finnish traffic. The [npm package](https://www.npmjs.com/package/fi-vehicle-catalog) includes a JavaScript ESM client, TypeScript types, and precomputed dimensions and masses from Traficom open data. The client loads a small index and fetches each make's JSON when needed.
 
-See [`FINDINGS.md`](FINDINGS.md) for the data feasibility study and [`AGENTS.md`](AGENTS.md) for design decisions and status, and [`specs/`](specs/README.md) for the planned tasks.
+[Try the live vehicle picker](https://jonime.github.io/fi-vehicle-catalog/) · [React + Vite example](examples/react-vite/README.md) · [Release notes](https://github.com/jonime/fi-vehicle-catalog/releases)
 
-## Usage
-
-Requires Node.js ≥ 24 (runs `.ts` natively) and `unzip` on the PATH. The `.nvmrc` selects Node 26 for supported version managers.
+## Get started
 
 ```sh
-npm ci
-npm run download   # Traficom zip (~206 MB) -> .cache/ (skipped when unchanged)
-npm run build      # ~1 min -> dist/catalog.json + dist/unmapped.csv
-npm run check
-npm run report     # curation progress from dist/
-npm run sanity     # check catalog size and completeness
+npm install fi-vehicle-catalog
 ```
 
-Use `npm run build:if-stale` in place of `npm run build` to reuse a matching local build. Run `npm run download` first to check for a new snapshot.
-
-`npm run report` summarizes the catalog and unmapped worklist. Run `npm run download && npm run build` first, and rebuild if the worklist has an older schema. Use `npm run report -- --top=10` to change the ranking limit (default 20), or `npm run --silent report -- --json` for one JSON object. JSON shares are fractions, or `null` for an empty catalog. `perMake` includes each make's `catalogVehicles`, `unmappedCatalogVehicles`, and pre-filter `worklistVehicles`; `topMakes` ranks those makes by worklist vehicles. `topModels` ranks worklist rows by `vehicles` and includes `make`, `model`, `key`, `allCaps`, and `catalogVehicles`. The worklist records one row per unmapped canonical key; its first four columns remain `make,model,vehicles,allCaps`, followed by `key,catalogVehicles`.
-
-Environment variables for `build`: `MIN_VEHICLES` (default 10, drop make+model+year combinations with fewer vehicles) and `MIN_YEAR` (default 1950).
-
-GitHub Actions runs checks on pull requests that touch project code, data, or tooling. Pull requests touching `src/` or `data/` also build and sanity-check the catalog when a Traficom cache is available. The job summary shows the curation report or a cache-miss notice. Same-repository pull requests also get one comment that updates on subsequent runs. Pushes to `main`, weekly runs, and manual runs on `main` publish a catalog baseline artifact. PR reports show deltas when the artifact matches the exact base commit, Traficom archive, build settings, and report format.
-
-Full catalog builds, Pages deployments, and npm releases share the Traficom archive cache. A HEAD request checks for new data, and a matching snapshot skips the full Traficom download and cache upload. The catalog rebuilds and runs its sanity checks with the verified input.
-
-### Optional pre-commit hook
-
-Run `npm run hooks:install` once to enable the hook. It runs `npm run check` against the working tree, including unstaged changes, and blocks the commit if a check fails. The setting is stored in the repository's local Git config, which is shared by its linked worktrees. Each worktree uses the hook script from its own checkout.
-
-To bypass the hook for one commit, run `SKIP_HOOKS=1 git commit` with your usual arguments.
-
-## Output
-
-`dist/catalog.json`:
-
-```json
-{
-  "generatedAt": "...",
-  "source": { "url": "...", "lastModified": "...", "size": 0 },
-  "makes": [
-    {
-      "name": "Toyota",
-      "models": [
-        {
-          "name": "Corolla",
-          "years": [
-            {
-              "year": 2019,
-              "vehicles": 1234,
-              "complete": true,
-              "dimensions": {
-                "length": { "median": 4370, "min": 4370, "max": 4650, "n": 1200 },
-                "width": {},
-                "height": {},
-                "mass": {},
-                "technicalMaxMass": {},
-                "legalMaxMass": {}
-              }
-            }
-          ]
-        }
-      ]
-    }
-  ]
-}
-```
-
-`year` is the year of `kayttoonottopvm` (first use), not a true model year. Values are the median over all vehicles in the group, with min/max, because variants differ within a model year. `complete` is true when all four dimensions exist. If the register supplies no plausible height for a make/model/year group, `dimensions.height` is absent and `complete` is false. The demo displays a dash for the missing measurement.
-
-## Package
-
-[fi-vehicle-catalog@0.1.0](https://www.npmjs.com/package/fi-vehicle-catalog/v/0.1.0) is the first public release. It includes an ESM client, TypeScript declarations, and static JSON data from the September 30, 2026 Traficom snapshot. See the [GitHub Release](https://github.com/jonime/fi-vehicle-catalog/releases/tag/v0.1.0) and the [release procedure](RELEASING.md).
+Copy the installed package's `data/` directory into your site's static assets. For a project that serves `public/` at the site root, run these commands from the app directory.
 
 ```sh
-npm install fi-vehicle-catalog@0.1.0
+mkdir -p public/vehicle-data
+cp -R node_modules/fi-vehicle-catalog/data/. public/vehicle-data/
 ```
 
-See the [package consumer guide](docs/package-README.md) for browser and Node usage, or run the [React + Vite example](examples/react-vite/README.md).
+In an app that bundles npm imports, set `baseUrl` to the URL where it serves the copied `index.json` and `makes/` directory.
 
-## Layout
+```js
+import { createCatalogClient } from 'fi-vehicle-catalog';
 
-| Path                          | Purpose                                                                                                       |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `scripts/download.ts`         | Downloads the Traficom zip into `.cache/`                                                                     |
-| `scripts/build.ts`            | Streams the CSV, runs `buildCatalog`, writes `dist/`                                                          |
-| `src/catalog.ts`              | Filtering, grouping, aggregation                                                                              |
-| `src/normalize.ts`            | Normalization helpers: key rewrite rules (`data/model-rules.csv`), display casing fixes                       |
-| `src/plausible.ts`            | Plausibility limits for dimensions                                                                            |
-| `data/*.csv`                  | Hand-curated mapping tables (see `AGENTS.md`)                                                                 |
-| `test/`                       | `node --test` tests                                                                                           |
-| `specs/`                      | One markdown spec per planned task, with index and workflow (see `specs/README.md`)                           |
-| `scripts/exploration-python/` | One-off DuckDB analyses behind `FINDINGS.md`                                                                  |
-| `.cache/`                     | Git-ignored downloads (zip, `exploration/` raw data)                                                          |
-| `.worktreeinclude`            | Git-ignored files copied into new worktrees (Traficom zip, `source.json`, catalog, worklist and build marker) |
+const catalog = createCatalogClient({ baseUrl: '/vehicle-data/' });
+const makes = await catalog.makes();
+const models = await catalog.models('Toyota');
+const years = (await catalog.years('Toyota', 'Corolla')).map(({ year }) => year);
+const vehicle = await catalog.vehicle('Toyota', 'Corolla', 2019);
 
-## License
+console.log({ makes, models, years, medianLengthMm: vehicle?.dimensions.length?.median });
+```
 
-Code: [MIT](LICENSE). The generated catalog data is derived from the Traficom vehicle register open data (CC BY 4.0); keep the attribution "Source: Traficom, vehicle register open data (CC BY 4.0)" when you publish or use it.
+Use the exact make and model names returned by the client, including accents and case. For Node.js, CDN hosting, and the full API, see the [npm guide source](docs/package-README.md). The release process fills in the package name and version.
+
+## How to read the data
+
+- **Year** means the year of first use recorded in the Finnish vehicle register. The catalog groups passenger cars (M1 and M1G) by make, model, and first-use year. Each published group has at least 10 vehicles.
+- **Measurements** summarize the group. Length, width, and height use millimetres. Kerb mass (`mass`), technical maximum mass (`technicalMaxMass`), and legal maximum mass (`legalMaxMass`) use kilograms. Each available value has a median, minimum, maximum, and sample count (`n`).
+- **Missing values** are omitted. `complete` indicates that length, width, height, and kerb mass are all available. An individual car's dimensions can differ from the group median.
+- **Snapshot** details are in the package's `data-manifest.json`. Coverage reflects the vehicles in the underlying register snapshot and can change between releases.
+
+## License and attribution
+
+The code is [MIT-licensed](LICENSE). The data comes from Traficom vehicle register open data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The catalog filters, normalizes, and aggregates the source records. Include the following credit when using or publishing the data. The package's `ATTRIBUTION.md` provides the source archive URL and snapshot date.
+
+> Source: Traficom, vehicle register open data (CC BY 4.0).
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) to build the catalog, run checks, or correct data. See [FINDINGS.md](FINDINGS.md) for the source data analysis.

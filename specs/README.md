@@ -1,6 +1,6 @@
 # Specs
 
-Lightweight spec-driven development: every planned change is one markdown file in this folder, written so that a fresh agent or contributor session can implement it from the file alone (plus `AGENTS.md`, `README.md` and `FINDINGS.md`).
+Each planned change has a spec in this folder. Use the spec with [`AGENTS.md`](../AGENTS.md) for project decisions, [`CONTRIBUTING.md`](../CONTRIBUTING.md) for repository setup and curation, [`README.md`](../README.md) for package usage, and [`FINDINGS.md`](../FINDINGS.md) for the source data analysis.
 
 ## Index
 
