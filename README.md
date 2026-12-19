@@ -1,5 +1,7 @@
 # fi-vehicle-catalog
 
+[![npm version](https://img.shields.io/npm/v/fi-vehicle-catalog)](https://www.npmjs.com/package/fi-vehicle-catalog)
+
 Build a make → model → first-use year picker for passenger cars in Finnish traffic. The [npm package](https://www.npmjs.com/package/fi-vehicle-catalog) includes a JavaScript ESM client, TypeScript types, and precomputed dimensions and masses from Traficom open data. The client loads a small index and fetches each make's JSON when needed.
 
 [Try the live vehicle picker](https://jonime.github.io/fi-vehicle-catalog/) · [React + Vite example](examples/react-vite/README.md) · [Release notes](https://github.com/jonime/fi-vehicle-catalog/releases)
