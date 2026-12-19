@@ -19,6 +19,7 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'tsconfig.json'
+      - '.github/actions/build-catalog/**'
       - '.github/workflows/pages.yml'
 
 permissions:

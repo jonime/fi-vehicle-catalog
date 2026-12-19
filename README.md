@@ -23,7 +23,9 @@ Use `npm run build:if-stale` in place of `npm run build` to reuse a matching loc
 
 Environment variables for `build`: `MIN_VEHICLES` (default 10, drop make+model+year combinations with fewer vehicles) and `MIN_YEAR` (default 1950).
 
-GitHub Actions runs checks on pull requests that touch project code, data, or tooling. Pull requests touching `src/` or `data/` also build and sanity-check the catalog when a Traficom cache is available. The job summary shows the curation report or a cache-miss notice. Same-repository pull requests also get one comment that updates on subsequent runs. Pushes to `main`, weekly runs, and manual runs on `main` publish a catalog baseline artifact. PR reports show deltas when the artifact matches the exact base commit, Traficom archive, build settings, and report format. The demo deployment runs the sanity check before publishing.
+GitHub Actions runs checks on pull requests that touch project code, data, or tooling. Pull requests touching `src/` or `data/` also build and sanity-check the catalog when a Traficom cache is available. The job summary shows the curation report or a cache-miss notice. Same-repository pull requests also get one comment that updates on subsequent runs. Pushes to `main`, weekly runs, and manual runs on `main` publish a catalog baseline artifact. PR reports show deltas when the artifact matches the exact base commit, Traficom archive, build settings, and report format.
+
+Full catalog builds, Pages deployments, and npm releases share the Traficom archive cache. A HEAD request checks for new data, and a matching snapshot skips the full Traficom download and cache upload. The catalog rebuilds and runs its sanity checks with the verified input.
 
 ### Optional pre-commit hook
 
