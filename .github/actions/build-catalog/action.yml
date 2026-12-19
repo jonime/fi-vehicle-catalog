@@ -22,29 +22,36 @@ runs:
       shell: bash
     - run: npm run check
       shell: bash
-    - name: Cache Traficom download
-      if: inputs.mode == 'full'
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        path: .cache
-        key: traficom-${{ github.run_id }}
-        restore-keys: traficom-
-    - if: inputs.mode == 'full'
-      run: npm run download
-      shell: bash
-    - name: Restore Traficom cache
+    - name: Restore the latest Traficom snapshot
       id: restore
-      if: inputs.mode == 'cached-pr'
+      if: inputs.mode == 'full' || inputs.mode == 'cached-pr'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          .cache/Ajoneuvorekisteri.zip
+          .cache/source.json
+        key: shared-traficom-v1-lookup
+        restore-keys: |
+          shared-traficom-v1-
+          npm-release-traficom-v1-
+    - name: Restore the legacy catalog cache on a miss
+      id: legacy
+      if: (inputs.mode == 'full' || inputs.mode == 'cached-pr') && steps.restore.outputs.cache-matched-key == ''
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: .cache
-        key: traficom-${{ github.run_id }}
+        key: traficom-legacy-lookup
         restore-keys: traficom-
+    - name: Check Traficom for an updated snapshot
+      id: traficom
+      if: inputs.mode == 'full'
+      run: npm run download
+      shell: bash
     - name: Check restored input
       id: input
       if: inputs.mode == 'cached-pr'
       env:
-        MATCHED_KEY: ${{ steps.restore.outputs.cache-matched-key }}
+        MATCHED_KEY: ${{ steps.restore.outputs.cache-matched-key || steps.legacy.outputs.cache-matched-key }}
       run: |
         if [[ -n "$MATCHED_KEY" && -s .cache/Ajoneuvorekisteri.zip && -s .cache/source.json ]]; then
           echo 'available=true' >> "$GITHUB_OUTPUT"
@@ -57,3 +64,15 @@ runs:
       id: sanity
       run: npm run sanity
       shell: bash
+    - name: Cache the verified Traficom snapshot
+      if: >-
+        inputs.mode == 'full' &&
+        github.ref == 'refs/heads/main' &&
+        steps.traficom.outputs.snapshot != '' &&
+        steps.restore.outputs.cache-matched-key != format('shared-traficom-v1-{0}', steps.traficom.outputs.snapshot)
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          .cache/Ajoneuvorekisteri.zip
+          .cache/source.json
+        key: shared-traficom-v1-${{ steps.traficom.outputs.snapshot }}
