@@ -10,21 +10,14 @@ Build a make → model → first-use year picker for passenger cars in Finnish t
 npm install {{name}}@{{version}}
 ```
 
-## Browser quickstart
+## Get started
 
-Copy the package's `data/` directory into your site's static assets. For a project that serves `public/` at the site root, run these commands from the app directory.
-
-```sh
-mkdir -p public/vehicle-data
-cp -R node_modules/{{name}}/data/. public/vehicle-data/
-```
-
-In an app that bundles npm imports, set `baseUrl` to the URL where it serves `index.json` and `makes/`. For a site deployed under a subpath, include it in the URL, for example `/shop/vehicle-data/`.
+Use the same code in a Vite app or a Node.js 24+ ESM project. Vite serves the index and make chunks from your app, using the configured deployment base path. Node.js loads the same catalog from the installed package.
 
 ```js
 import { createCatalogClient } from '{{name}}';
 
-const catalog = createCatalogClient({ baseUrl: '/vehicle-data/' });
+const catalog = createCatalogClient();
 const makes = await catalog.makes();
 const models = await catalog.models('Toyota');
 const years = (await catalog.years('Toyota', 'Corolla')).map(({ year }) => year);
@@ -33,45 +26,21 @@ const vehicle = await catalog.vehicle('Toyota', 'Corolla', 2019);
 console.log({ makes, models, years, medianLengthMm: vehicle?.dimensions.length?.median });
 ```
 
-For a quick trial, use `https://cdn.jsdelivr.net/npm/{{name}}@{{version}}/data` as `baseUrl` to load the JSON for the installed version from jsDelivr.
-
-## Use local data from Node ESM
-
-Run this in a Node.js ESM project or save it as a `.mjs` file. The loader reads the installed JSON from disk.
-
-```js
-import { readFile } from 'node:fs/promises';
-import { createCatalogClient } from '{{name}}';
-
-const data = new URL('.', import.meta.resolve('{{name}}/data/index.json'));
-const catalog = createCatalogClient({
-  baseUrl: data.href,
-  fetchJson: async (url) => JSON.parse(await readFile(new URL(url), 'utf8')),
-});
-
-const vehicle = await catalog.vehicle('Toyota', 'Corolla', 2019);
-console.log(vehicle?.dimensions.length);
-```
-
-The package smoke tests use a local file loader in Node.js ESM and browser HTTP requests in a production Vite build.
-
 ## API
 
-| API                            | Result or option                                                                 |
-| ------------------------------ | -------------------------------------------------------------------------------- |
-| `createCatalogClient(options)` | Creates a reusable client with its own index and make caches.                    |
-| `baseUrl`                      | Required URL or path to the directory containing `index.json` and `makes/`.      |
-| `fetchJson(url)`               | Optional async JSON loader. The default uses `fetch` and checks the HTTP status. |
-| `index()`                      | Index with make summaries, generation time, and source metadata.                 |
-| `makes()`                      | Make names.                                                                      |
-| `make(make)`                   | The make entry with models and years, or `undefined`.                            |
-| `models(make)`                 | Model names, or an empty array for an unknown make.                              |
-| `years(make, model)`           | First-use year entries, or an empty array for an unknown make or model.          |
-| `vehicle(make, model, year)`   | The matching year entry, or `undefined`.                                         |
+| API                          | Result or option                                                        |
+| ---------------------------- | ----------------------------------------------------------------------- |
+| `createCatalogClient()`      | Creates a reusable client with its own index and make caches.           |
+| `index()`                    | Index with make summaries, generation time, and source metadata.        |
+| `makes()`                    | Make names.                                                             |
+| `make(make)`                 | The make entry with models and years, or `undefined`.                   |
+| `models(make)`               | Model names, or an empty array for an unknown make.                     |
+| `years(make, model)`         | First-use year entries, or an empty array for an unknown make or model. |
+| `vehicle(make, model, year)` | The matching year entry, or `undefined`.                                |
 
-Pass the exact make and model names returned by the catalog, including case, spacing, and accents. Failed HTTP requests, JSON parsing, and custom-loader errors reject the affected promise. Handle those errors separately from an empty result.
+Pass the exact make and model names returned by the catalog, including case, spacing, and accents. A data load failure rejects the affected promise. Handle those errors separately from an empty result.
 
-After a load fails, call the catalog again on the same client to retry. Concurrent calls share an in-flight load, and the client caches successful loads.
+Concurrent calls share an in-flight load, and the client caches successful loads. In the browser, reload the page if a catalog chunk fails to load.
 
 ## Measurements and attribution
 

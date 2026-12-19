@@ -1,6 +1,12 @@
-import { createCatalogClient, type DimStats } from '../src/index.ts';
+import { createClient } from '../src/client.ts';
+import type { DimStats } from '../src/types.ts';
 
-const catalog = createCatalogClient({ baseUrl: 'data' });
+const catalog = createClient(async (file) => {
+  const url = `data/${file}`;
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Failed to load ${url}: ${response.status}`);
+  return response.json();
+});
 
 const makeSel = document.querySelector<HTMLSelectElement>('#make')!;
 const modelSel = document.querySelector<HTMLSelectElement>('#model')!;

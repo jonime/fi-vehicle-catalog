@@ -6,23 +6,18 @@ Build a make → model → first-use year picker for passenger cars in Finnish t
 
 ## Get started
 
-```sh
-npm install fi-vehicle-catalog
-```
-
-Copy the installed package's `data/` directory into your site's static assets. For a project that serves `public/` at the site root, run these commands from the app directory.
+Install version 0.2 or newer. To try the client before that release is available, follow the [staged package instructions](examples/react-vite/README.md#test-a-repository-build).
 
 ```sh
-mkdir -p public/vehicle-data
-cp -R node_modules/fi-vehicle-catalog/data/. public/vehicle-data/
+npm install fi-vehicle-catalog@^0.2.0
 ```
 
-In an app that bundles npm imports, set `baseUrl` to the URL where it serves the copied `index.json` and `makes/` directory.
+Use the package in a Vite app or a Node.js ESM project. Vite serves the matching catalog with your app and loads each make when first selected.
 
 ```js
 import { createCatalogClient } from 'fi-vehicle-catalog';
 
-const catalog = createCatalogClient({ baseUrl: '/vehicle-data/' });
+const catalog = createCatalogClient();
 const makes = await catalog.makes();
 const models = await catalog.models('Toyota');
 const years = (await catalog.years('Toyota', 'Corolla')).map(({ year }) => year);
@@ -31,7 +26,7 @@ const vehicle = await catalog.vehicle('Toyota', 'Corolla', 2019);
 console.log({ makes, models, years, medianLengthMm: vehicle?.dimensions.length?.median });
 ```
 
-Use the exact make and model names returned by the client, including accents and case. For Node.js, CDN hosting, and the full API, see the [npm guide source](docs/package-README.md). The release process fills in the package name and version.
+Use the exact make and model names returned by the client, including accents and case. For the full API, see the [npm guide source](docs/package-README.md). The release process fills in the package name and version.
 
 ## How to read the data
 

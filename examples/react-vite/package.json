@@ -3,15 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "copy:data": "node scripts/copy-data.mjs",
-    "dev": "npm run copy:data && vite",
+    "dev": "vite",
     "typecheck": "tsc --noEmit",
-    "build": "npm run copy:data && vite build",
+    "build": "vite build",
     "preview": "vite preview",
     "test:browser": "playwright test"
   },
   "dependencies": {
-    "fi-vehicle-catalog": "0.1.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

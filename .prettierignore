@@ -5,6 +5,5 @@ site/
 node_modules/
 package-lock.json
 **/*.csv
-examples/react-vite/public/vehicle-data/
 examples/react-vite/test-results/
 examples/react-vite/playwright-report/

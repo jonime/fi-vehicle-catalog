@@ -38,6 +38,7 @@ Pages deployments and catalog builds are serialized by their workflow concurrenc
 | 028 | [Run lightweight release PR checks](028-release-pr-checks.md)                  | done   | 020, 027           | –           |
 | 029 | [Wait for npm registry verification](029-npm-registry-verification-wait.md)    | done   | 020                | –           |
 | 030 | [Group GitHub release notes](030-group-github-release-notes.md)                | done   | 020                | –           |
+| 031 | [Load bundled catalog data automatically](031-bundled-catalog-loader.md)       | done   | 025, 026           | –           |
 
 The manual [0.1.0 bootstrap](../RELEASING.md#published-baseline) is complete. The owner controls automated publication under 020 through `NPM_RELEASE_ENABLED`.
 

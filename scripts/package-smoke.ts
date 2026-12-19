@@ -18,6 +18,9 @@ const expected = [
   'data-manifest.json',
   'client/index.js',
   'client/index.d.ts',
+  'client/client.js',
+  'client/client.d.ts',
+  'client/catalog-loader.js',
   'client/types.d.ts',
   'data/index.json',
   ...index.makes.map(({ file }) => `data/${file}`),
@@ -39,19 +42,15 @@ try {
   });
   const readme = readFileSync(join(consumer, 'node_modules', name, 'README.md'), 'utf8');
   assert.ok(readme.includes(`npm install ${name}@${version}`));
-  assert.ok(readme.includes(`https://cdn.jsdelivr.net/npm/${name}@${version}/data`));
+  assert.ok(readme.includes('createCatalogClient()'));
   assert.doesNotMatch(readme, /\{\{(?:name|version|sourceCommit)\}\}/);
   const consumerSource = `
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import { createCatalogClient, type YearEntry } from ${JSON.stringify(name)};
 const make: string = ${JSON.stringify(index.makes[0]?.name)};
 const expectedModels = ${JSON.stringify(index.makes[0]?.models)};
-const indexUrl = import.meta.resolve(${JSON.stringify(`${name}/data/index.json`)});
-const client = createCatalogClient({
-  baseUrl: new URL('.', indexUrl).href,
-  fetchJson: async (url) => JSON.parse(await readFile(new URL(url), 'utf8')),
-});
+const client = createCatalogClient();
+assert.ok((await client.makes()).includes(make));
 const models = await client.models(make);
 assert.equal(models.length, expectedModels);
 const [entry]: YearEntry[] = await client.years(make, models[0]);
