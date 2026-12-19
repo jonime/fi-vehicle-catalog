@@ -46,6 +46,8 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 ## Status
 
+- Spec 023 reuses the Traficom archive across npm release runs when its HTTP validators match.
+
 - The first public release is [fi-vehicle-catalog@0.1.0](https://www.npmjs.com/package/fi-vehicle-catalog/v/0.1.0), published manually from the September 30, 2026 Traficom snapshot. Automated publishing is disabled. See `RELEASING.md` for the verified baseline.
 
 - Spec 022 saves catalog baselines from main builds and shows deltas on pull requests with matching inputs.
@@ -117,5 +119,5 @@ Planned work is tracked as one markdown file per task in [`specs/`](specs/README
 
 - GitHub Actions are SHA-pinned; Dependabot proposes updates weekly.
 
-- Register snapshot is updated roughly monthly; `scripts/download.ts` compares the remote size to the cached file.
+- `scripts/download.ts` checks the remote ETag or Last-Modified and size before reusing a cached register snapshot.
 - Exploration data (`.cache/exploration/`: `ajo.utf8.csv`, `v.db` DuckDB, `wvta.zip`) is optional and can be deleted to save ~7 GB.

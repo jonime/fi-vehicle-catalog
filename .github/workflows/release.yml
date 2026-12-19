@@ -9,7 +9,9 @@ on:
   pull_request:
     paths:
       - '.github/workflows/release.yml'
+      - 'scripts/download.ts'
       - 'scripts/release.ts'
+      - 'test/download.test.ts'
       - 'test/release.test.ts'
 
 permissions:
@@ -36,11 +38,33 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
-      - name: Build from a fresh Traficom archive
+      - name: Restore the latest Traficom snapshot
+        id: traficom-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            .cache/Ajoneuvorekisteri.zip
+            .cache/source.json
+          key: npm-release-traficom-v1-lookup
+          restore-keys: npm-release-traficom-v1-
+      - name: Check Traficom for an updated snapshot
+        id: traficom
+        run: npm run download
+      - name: Build and verify the catalog
         run: |
-          npm run download
           npm run build
           npm run sanity
+      - name: Cache the verified Traficom snapshot
+        if: >-
+          github.ref == 'refs/heads/main' &&
+          steps.traficom.outputs.snapshot != '' &&
+          steps.traficom-cache.outputs.cache-matched-key != format('npm-release-traficom-v1-{0}', steps.traficom.outputs.snapshot)
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            .cache/Ajoneuvorekisteri.zip
+            .cache/source.json
+          key: npm-release-traficom-v1-${{ steps.traficom.outputs.snapshot }}
       - name: Stage and smoke-test the private package
         env:
           PACKAGE_NAME: ${{ vars.NPM_PACKAGE_NAME || 'fi-vehicle-catalog' }}

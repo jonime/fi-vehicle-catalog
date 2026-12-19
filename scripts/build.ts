@@ -33,7 +33,8 @@ const decoded = Readable.from(
 const t0 = Date.now();
 const result = await buildCatalog(decoded, { mappingsDir: 'data', minVehicles, minYear });
 if ((await completed) !== 0) throw new Error('Failed to extract Traficom archive');
-const source = JSON.parse(readFileSync(metadata, 'utf8'));
+const { url, lastModified, size } = JSON.parse(readFileSync(metadata, 'utf8'));
+const source = { url, lastModified, size };
 
 mkdirSync('dist', { recursive: true });
 writeFileSync('dist/catalog.json', JSON.stringify({ generatedAt: new Date().toISOString(), source, makes: result.makes }));

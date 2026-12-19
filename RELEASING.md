@@ -29,7 +29,7 @@ Use a Conventional Commit pull request title. Squash merges use the PR title as 
 
 Automated publishing is disabled. The publish job requires the repository variable `NPM_RELEASE_ENABLED` to be set to `true`.
 
-The release workflow runs on pushes to `main`, weekly, and on manual dispatch. Every run builds from a fresh Traficom archive, sanity-checks the catalog, and verifies the private tarball. With `NPM_PACKAGE_NAME` configured, the dry run uses the published baseline and compares the staged data hash and commit messages against npm `latest`. Run the baseline check and fixture locally after staging the package.
+The release workflow runs on pushes to `main`, weekly, and on manual dispatch. It checks Traficom with a HEAD request and reuses the GitHub Actions archive cache when the ETag, or Last-Modified and file size, still match. A cache miss or a changed snapshot triggers a full download. Each run builds and sanity-checks the catalog and verifies the private tarball. With `NPM_PACKAGE_NAME` configured, the dry run uses the published baseline and compares the staged data hash and commit messages against npm `latest`. Run the baseline check and fixture locally after staging the package.
 
 ```sh
 NPM_PACKAGE_NAME=fi-vehicle-catalog node scripts/release.ts --dry-run

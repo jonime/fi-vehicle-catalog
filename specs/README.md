@@ -30,6 +30,7 @@ Pages deployments and catalog builds are serialized by their workflow concurrenc
 | 020 | [Automatic npm release](020-automatic-release.md)                              | done   | 002, 005, 006, 018 | –           |
 | 021 | [Handle transient GitHub Actions failures](021-actions-reliability.md)         | done   | 005, 006           | –           |
 | 022 | [PR catalog baseline artifacts](022-catalog-baseline-artifacts.md)             | done   | 004, 012           | –           |
+| 023 | [Cache Traficom for npm releases](023-npm-release-traficom-cache.md)           | done   | 020, 021           | –           |
 
 The manual [0.1.0 bootstrap](../RELEASING.md#published-baseline) is complete. Automated publication under 020 remains disabled until the owner enables it.
 
