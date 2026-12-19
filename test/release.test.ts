@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { baselineState, decideRelease, ensureReleaseMetadata, type ReleaseManifest } from '../scripts/release.ts';
+import { baselineState, decideRelease, ensureReleaseMetadata, waitForPublishedManifest, type ReleaseManifest } from '../scripts/release.ts';
 
 const decide = (version: string, commitMessages: string[], dataHash = 'old') =>
   decideRelease({ lastVersion: version, commitMessages, dataHash, lastDataHash: 'old' });
@@ -92,5 +92,60 @@ test('a previously published tarball only repairs missing GitHub metadata on ret
     assert.equal(registry.size, 2);
     ensureReleaseMetadata(latest, services);
     assert.equal(calls.length, 2);
+  }
+});
+
+function registryClock() {
+  let elapsed = 0;
+  return {
+    now: () => elapsed,
+    async wait(ms: number) {
+      elapsed += ms;
+    },
+  };
+}
+
+test('waits for the registry tarball and for latest after npm accepts a publish', async () => {
+  const clock = registryClock();
+  let tarballReads = 0;
+  const readPublished = () => {
+    tarballReads++;
+    return clock.now() >= 3 * 60_000 ? next : null;
+  };
+  const readLatest = () => (clock.now() >= 4 * 60_000 ? next.version : bootstrap.version);
+
+  assert.deepEqual(await waitForPublishedManifest(next, readPublished, readLatest, clock), next);
+  assert.equal(clock.now(), 4 * 60_000);
+  assert.equal(tarballReads, 7);
+});
+
+test('rejects a conflicting registry manifest as soon as the tarball appears', async () => {
+  const clock = registryClock();
+  const conflict = { ...next, sourceCommit: bootstrap.sourceCommit };
+  await assert.rejects(
+    waitForPublishedManifest(
+      next,
+      () => conflict,
+      () => bootstrap.version,
+      clock,
+    ),
+    /conflicts with the verified tarball/,
+  );
+  assert.equal(clock.now(), 0);
+});
+
+test('stops waiting when the registry tarball or latest remains unavailable', async () => {
+  for (const published of [null, next]) {
+    const clock = registryClock();
+    assert.equal(
+      await waitForPublishedManifest(
+        next,
+        () => published,
+        () => bootstrap.version,
+        clock,
+      ),
+      null,
+    );
+    assert.equal(clock.now(), 20 * 60_000);
   }
 });

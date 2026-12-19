@@ -27,7 +27,7 @@ To verify the baseline, run `npm view fi-vehicle-catalog@0.1.0 version` and `npm
 
 Use a Conventional Commit pull request title. Squash merges use the PR title as the commit subject and the PR description as the body so a `BREAKING CHANGE:` footer survives. Set the GitHub merge method and required title check in repository settings.
 
-Automated publishing is disabled. The publish job requires the repository variable `NPM_RELEASE_ENABLED` to be set to `true`.
+The publish job runs when the repository variable `NPM_RELEASE_ENABLED` is set to `true` and the run on `main` has an actionable release plan.
 
 Pull requests that change the release workflow, shared catalog action, or release and download tooling run the release and downloader unit tests and validate the release workflow with actionlint. These checks use mocked Traficom responses. The Build catalog workflow still runs the package smoke test for package-related PRs.
 
@@ -49,4 +49,4 @@ A `feat` bumps minor. A `fix`, `perf`, `data` commit, or a register archive or c
 3. Configure npm Trusted Publishing for this repository and `.github/workflows/release.yml`, and confirm the public repository and package qualify for npm provenance. The workflow uses a GitHub-hosted runner and OIDC.
 4. Set `NPM_RELEASE_ENABLED` to `true` to enable live releases. Remove the variable or set it to `false` to disable publication. Each enabled run confirms that its source commit is current `main` before publishing. The publishing job packs and tests the final versioned tarball, publishes that same tarball, and records the source commit as a Git tag and GitHub Release.
 
-If an enabled run publishes to npm before recording the Git tag or GitHub Release, rerun the workflow on current `main`. It validates the immutable registry tarball and repairs the missing GitHub metadata without republishing. A run that sees an unclear publish result checks the registry for that exact version. Resolve mismatched commits or versions before retrying.
+If an enabled run publishes to npm before recording the Git tag or GitHub Release, rerun the workflow on current `main`. It validates the immutable registry tarball and repairs the missing GitHub metadata without republishing. After calling npm publish, the workflow gives the registry up to 20 minutes to make the exact version available and point npm `latest` at it. If verification times out, check npm for that version before rerunning. Resolve mismatched commits or versions before retrying.

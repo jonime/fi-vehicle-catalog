@@ -46,6 +46,8 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 ## Status
 
+- Spec 029 gives npm up to 20 minutes to make a published version available and update the latest tag before the workflow records the GitHub release.
+
 - Spec 028 runs release and download tests and workflow lint on PRs. Full release planning runs on pushes to `main`, weekly runs, and manual dispatches.
 
 - Spec 027 shares one Traficom cache entry per verified snapshot across catalog builds, Pages, and npm releases.
@@ -58,7 +60,7 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 - Spec 023 reuses the Traficom archive across npm release runs when its HTTP validators match.
 
-- The first public release is [fi-vehicle-catalog@0.1.0](https://www.npmjs.com/package/fi-vehicle-catalog/v/0.1.0), published manually from the September 30, 2026 Traficom snapshot. Automated publishing is disabled. See `RELEASING.md` for the verified baseline.
+- The first public release is [fi-vehicle-catalog@0.1.0](https://www.npmjs.com/package/fi-vehicle-catalog/v/0.1.0), published manually from the September 30, 2026 Traficom snapshot. See `RELEASING.md` for the verified baseline and publication gate.
 
 - Spec 022 saves catalog baselines from main builds and shows deltas on pull requests with matching inputs.
 

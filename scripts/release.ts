@@ -7,6 +7,15 @@ import { packageReadme } from './package-readme.ts';
 
 const bootstrapVersion = '0.1.0';
 const registryUrl = 'https://registry.npmjs.org/';
+const registryReadFlags = [
+  `--registry=${registryUrl}`,
+  '--prefer-online',
+  '--fetch-retries=1',
+  '--fetch-retry-mintimeout=1000',
+  '--fetch-timeout=10000',
+];
+const registryWaitMs = 20 * 60 * 1000;
+const registryPollMs = 30 * 1000;
 const stableVersion = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const conventional = /^([a-z][a-z0-9-]*)(?:\([^()\r\n]+\))?(!)?: \S/;
 const breakingFooter = /^(?:BREAKING CHANGE|BREAKING-CHANGE): \S/m;
@@ -105,7 +114,8 @@ function readManifest(json: string, version?: string): ReleaseManifest {
   return value;
 }
 
-const execute = (command: string, args: string[]) => spawnSync(command, args, { encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 });
+const execute = (command: string, args: string[], timeout?: number) =>
+  spawnSync(command, args, { encoding: 'utf8', maxBuffer: 8 * 1024 * 1024, timeout });
 function required(command: string, args: string[]) {
   const result = execute(command, args);
   if (result.status !== 0 || result.error) throw new Error(`${command} ${args[0]} failed (exit ${result.status ?? 'unavailable'}).`);
@@ -115,17 +125,23 @@ const git = (...args: string[]) => required('git', args);
 const npm = (...args: string[]) => required('npm', args);
 const stage = 'dist-pkg';
 
-function readNpmVersion(name: string, version: string) {
-  const result = execute('npm', ['view', `${name}@${version}`, 'version', '--json', `--registry=${registryUrl}`, '--prefer-online']);
-  if (result.status !== 0 || result.error) {
-    try {
-      if (JSON.parse(result.stdout)?.error?.code === 'E404') return null;
-    } catch {
-      // A transport failure can leave stdout empty.
-    }
-    throw new Error(`npm could not verify ${name}@${version}.`);
+function readRegistry<T>(action: string, spec: string, args: string[]): T | null {
+  const result = execute('npm', [action, spec, ...args, '--json', ...registryReadFlags], 30_000);
+  if (result.status === 0 && !result.error) return JSON.parse(result.stdout) as T;
+
+  let code: string | undefined;
+  try {
+    code = JSON.parse(result.stdout)?.error?.code;
+  } catch {
+    // A transport failure can leave stdout empty.
   }
-  const resolved = JSON.parse(result.stdout);
+  if (!result.error && (code === 'E404' || code === 'ETARGET')) return null;
+  throw new Error(`npm ${action} could not verify ${spec} (${code ?? result.status ?? 'process failed'}).`, { cause: result.error });
+}
+
+function readNpmVersion(name: string, version: string) {
+  const resolved = readRegistry<unknown>('view', `${name}@${version}`, ['version']);
+  if (resolved === null) return null;
   if (typeof resolved !== 'string' || !stableVersion.test(resolved) || (version !== 'latest' && resolved !== version)) {
     throw new Error(`npm returned an invalid version for ${name}@${version}.`);
   }
@@ -137,9 +153,9 @@ function readNpmManifest(name: string, version: string) {
   mkdirSync('.cache', { recursive: true });
   const dir = mkdtempSync(resolve('.cache/registry-'));
   try {
-    const [pack] = JSON.parse(
-      npm('pack', `${name}@${version}`, '--json', '--ignore-scripts', '--pack-destination', dir, `--registry=${registryUrl}`),
-    );
+    const packs = readRegistry<{ filename: string }[]>('pack', `${name}@${version}`, ['--ignore-scripts', '--pack-destination', dir]);
+    if (packs === null) return null;
+    const [pack] = packs;
     const tarball = join(dir, pack.filename);
     const packageJson = JSON.parse(required('tar', ['-xOf', tarball, 'package/package.json']));
     if (packageJson.name !== name || packageJson.version !== version) throw new Error('Registry tarball does not match the requested package.');
@@ -192,6 +208,27 @@ function requireCurrentMain(repo: string, head: string) {
   if (main !== head) throw new Error('This build is no longer the current main commit. Run the workflow again from main.');
 }
 
+export async function waitForPublishedManifest(
+  manifest: ReleaseManifest,
+  readPublished: () => ReleaseManifest | null,
+  readLatest: () => string | null,
+  timing = { now: () => performance.now(), wait: (ms: number) => delay(ms) },
+): Promise<ReleaseManifest | null> {
+  const deadline = timing.now() + registryWaitMs;
+  let registered: ReleaseManifest | null = null;
+  while (timing.now() < deadline) {
+    registered ??= readPublished();
+    if (registered && !matchesManifest(registered, manifest)) {
+      throw new Error(`Registry version ${manifest.version} conflicts with the verified tarball.`);
+    }
+    if (registered && readLatest() === manifest.version) return registered;
+
+    const remaining = deadline - timing.now();
+    if (remaining > 0) await timing.wait(Math.min(registryPollMs, remaining));
+  }
+  return null;
+}
+
 async function publishArtifact(name: string, decision: string, staged: ReleaseManifest, repo: string) {
   const manifest = { ...staged, version: decision };
   const packageFile = join(stage, 'package.json');
@@ -214,15 +251,15 @@ async function publishArtifact(name: string, decision: string, staged: ReleaseMa
     const publish = spawnSync('npm', ['publish', join(dir, files[0]), '--access', 'public', '--provenance', `--registry=${registryUrl}`], {
       stdio: 'inherit',
     });
-    for (let attempt = 0; attempt < 4; attempt++) {
-      if (attempt) await delay(2000);
-      const registered = readNpmManifest(name, decision);
-      if (!registered) continue;
-      if (!matchesManifest(registered, manifest)) throw new Error(`Registry version ${decision} conflicts with the verified tarball.`);
-      if (readNpmVersion(name, 'latest') === decision) return registered;
-    }
+    console.log(`Waiting up to ${registryWaitMs / 60_000} minutes to verify ${name}@${decision} and npm latest.`);
+    const registered = await waitForPublishedManifest(
+      manifest,
+      () => readNpmManifest(name, decision),
+      () => readNpmVersion(name, 'latest'),
+    );
+    if (registered) return registered;
     throw new Error(
-      `npm publish exited with ${publish.status ?? 'an unknown status'} and the release could not be verified. Check npm before rerunning.`,
+      `npm publish exited with ${publish.status ?? 'an unknown status'} and ${name}@${decision} could not be verified as latest within ${registryWaitMs / 60_000} minutes. Check npm before rerunning.`,
     );
   } finally {
     rmSync(dir, { recursive: true, force: true });
