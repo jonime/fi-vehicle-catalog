@@ -46,6 +46,8 @@ node scripts/release.ts --dry-run --fixture
 
 A `feat` bumps minor. A `fix`, `perf`, `data` commit, or a register archive or catalog-data change on its own bumps patch. A breaking change bumps major, or minor while the version is `0.x`. A deliberate rename or removal of a published make, model, or make-file path is breaking. Use `!` in the title, for example `data!: update published model spellings`. Entries can also disappear as the register changes or groups fall below the inclusion threshold. Those snapshot-only changes follow the data patch rule.
 
+[GitHub Releases](https://github.com/jonime/fi-vehicle-catalog/releases) records the changelog. Each release groups squash commit titles since the previous release under Breaking changes, Features, Bug fixes and performance, Catalog data, Documentation, and Maintenance. Empty sections are omitted. Data-only releases show the Traficom snapshot date from the published package manifest, including releases driven by a snapshot update with no new commits.
+
 ### Owner enablement
 
 1. Verify the published baseline above. The npm manifest, Git tag, and GitHub Release must agree.
