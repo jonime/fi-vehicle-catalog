@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { cpSync, createReadStream, readFileSync, writeFileSync } from 'node:fs';
 import { archive, fingerprint, upToDate } from './build-info.ts';
 import { packageDataHash } from './package-data.ts';
+import { packageReadme } from './package-readme.ts';
 import { aggregateCatalog } from '../src/report.ts';
 import type { Catalog, CatalogIndex } from '../src/types.ts';
 
@@ -54,8 +55,5 @@ writeFileSync(
   `${output}/ATTRIBUTION.md`,
   `# Data attribution\n\nSource: Traficom, vehicle register open data ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The source data was modified by filtering, normalizing and aggregating register rows.\n\nRegister snapshot: ${snapshotDate ?? 'date unavailable'}.\n\nSource archive: ${index.source.url}\n`,
 );
-writeFileSync(
-  `${output}/README.md`,
-  `# Finnish vehicle catalog\n\nImport \`createCatalogClient\` from \`${name}\`. Serve the bundled \`data/\` directory as static files and set \`baseUrl\` to its URL. Node consumers can supply a \`fetchJson\` loader that reads files from the installed package. See the [integration examples](https://github.com/jonime/fi-vehicle-catalog/blob/${sourceCommit}/README.md#package) and [data attribution](./ATTRIBUTION.md).\n`,
-);
+writeFileSync(`${output}/README.md`, packageReadme({ name, version, sourceCommit }));
 console.log(`Staged ${name}@${version} with data hash ${dataHash}`);

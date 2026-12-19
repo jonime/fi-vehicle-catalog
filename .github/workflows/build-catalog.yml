@@ -11,6 +11,8 @@ on:
       - 'src/**'
       - 'scripts/**'
       - 'data/**'
+      - 'docs/package-README.md'
+      - 'examples/react-vite/**'
       - 'test/**'
       - 'package*.json'
       - '.nvmrc'
@@ -49,7 +51,7 @@ jobs:
           if [[ "$GITHUB_EVENT_NAME" == 'pull_request' ]]; then
             mode=checks-only
             changes=$(git diff --name-only "$BASE_SHA...$HEAD_SHA" -- src/ data/)
-            package_changes=$(git diff --name-only "$BASE_SHA...$HEAD_SHA" -- 'scripts/package*.ts' tsconfig.package.json package.json package-lock.json src/index.ts .github/workflows/build-catalog.yml)
+            package_changes=$(git diff --name-only "$BASE_SHA...$HEAD_SHA" -- 'scripts/package*.ts' docs/package-README.md examples/react-vite/ tsconfig.package.json package.json package-lock.json src/index.ts .github/workflows/build-catalog.yml)
             if [[ -n "$package_changes" ]]; then
               mode=full
             elif [[ -n "$changes" ]]; then
@@ -65,7 +67,7 @@ jobs:
         run: |
           npm run package:stage
           npm pack --dry-run ./dist-pkg
-          npm run package:smoke
+          npm run package:smoke:browser -- --with-deps
       - name: Create catalog report
         id: report
         if: steps.catalog.outputs.sanity == 'success' && (github.ref == 'refs/heads/main' || github.event_name == 'pull_request')

@@ -79,29 +79,7 @@ To bypass the hook for one commit, run `SKIP_HOOKS=1 git commit` with your usual
 npm install fi-vehicle-catalog@0.1.0
 ```
 
-Copy the installed package's `data/` directory to your site's static assets. Point the client at the URL containing `index.json` and `makes/`.
-
-```ts
-import { createCatalogClient } from 'fi-vehicle-catalog';
-
-const catalog = createCatalogClient({ baseUrl: '/vehicle-data' });
-const makes = await catalog.makes();
-```
-
-You can also use `https://cdn.jsdelivr.net/npm/fi-vehicle-catalog@0.1.0/data` as the client’s `baseUrl` to load the published JSON from jsDelivr.
-
-Node consumers can resolve the bundled index and read the data files locally.
-
-```ts
-import { readFile } from 'node:fs/promises';
-import { createCatalogClient } from 'fi-vehicle-catalog';
-
-const data = new URL('.', import.meta.resolve('fi-vehicle-catalog/data/index.json'));
-const catalog = createCatalogClient({
-  baseUrl: data.href,
-  fetchJson: async (url) => JSON.parse(await readFile(new URL(url), 'utf8')),
-});
-```
+See the [package consumer guide](docs/package-README.md) for browser and Node usage, or run the [React + Vite example](examples/react-vite/README.md).
 
 ## Layout
 

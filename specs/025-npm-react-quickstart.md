@@ -2,7 +2,7 @@
 
 ## Status
 
-todo
+done
 
 ## Problem / motivation
 
@@ -19,10 +19,10 @@ The published package has a typed ESM client and bundled catalog data. Its npm R
 
 ## Acceptance criteria
 
-- [ ] The packed `README.md` is a standalone getting-started guide with working links, an install command, both browser asset options, the Node example, API and data reference, and attribution. An existing `npm run package:smoke` check continues to pass.
-- [ ] The runnable example type-checks and builds against an installed tarball. The browser check selects a real make, model, and first-use year and sees a dimension with its unit in the production build served under `/shop/`.
-- [ ] The first catalog request is for `index.json`. Choosing a make fetches that make file, and the rest of the selection works from that file without downloading the full catalog. Changing a make clears downstream selections. A missing measurement and a failed data request have explicit UI states.
-- [ ] Release notes are discoverable from the npm README. `npm run check` passes.
+- [x] The packed `README.md` is a standalone getting-started guide with working links, an install command, both browser asset options, the Node example, API and data reference, and attribution. An existing `npm run package:smoke` check continues to pass.
+- [x] The runnable example type-checks and builds against an installed tarball. The browser check selects a real make, model, and first-use year and sees a dimension with its unit in the production build served under `/shop/`.
+- [x] The first catalog request is for `index.json`. Choosing a make fetches that make file, and the rest of the selection works from that file without downloading the full catalog. Changing a make clears downstream selections. A missing measurement and a failed data request have explicit UI states.
+- [x] Release notes are discoverable from the npm README. `npm run check` passes.
 
 ## Out of scope
 
@@ -37,9 +37,10 @@ npm run check
 npm run download && npm run build
 npm run package:stage
 npm run package:smoke
+npm run package:smoke:browser
 ```
 
-Run the new browser smoke command documented by the implementation against the same staged tarball. Inspect the tarball README and follow the quickstart in the example with the locally served data.
+The browser smoke command runs the Node consumer and reuses its verified tarball. Inspect the tarball README and follow the quickstart in the example with the locally served data.
 
 ## Depends on
 
