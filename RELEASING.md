@@ -29,7 +29,11 @@ Use a Conventional Commit pull request title. Squash merges use the PR title as 
 
 Automated publishing is disabled. The publish job requires the repository variable `NPM_RELEASE_ENABLED` to be set to `true`.
 
-The release workflow runs on pushes to `main`, weekly, and on manual dispatch. It checks Traficom with a HEAD request and reuses the GitHub Actions archive cache when the ETag, or Last-Modified and file size, still match. A cache miss or a changed snapshot triggers a full download. Each run builds and sanity-checks the catalog and verifies the private tarball. With `NPM_PACKAGE_NAME` configured, the dry run uses the published baseline and compares the staged data hash and commit messages against npm `latest`. Run the baseline check and fixture locally after staging the package.
+Pull requests that change the release workflow, shared catalog action, or release and download tooling run the release and downloader unit tests and validate the release workflow with actionlint. These checks use mocked Traficom responses. The Build catalog workflow still runs the package smoke test for package-related PRs.
+
+Full release planning runs on pushes to `main`, weekly, and on manual dispatch. It checks Traficom with a HEAD request and reuses the GitHub Actions archive cache when the ETag, or Last-Modified and file size, still match. A cache miss or a changed snapshot triggers a full download. Each full run builds and sanity-checks the catalog and verifies the private tarball. With `NPM_PACKAGE_NAME` configured, the dry run uses the published baseline and compares the staged data hash and commit messages against npm `latest`.
+
+To check the full release path before merge, manually run the npm release workflow on the PR branch. The publish job requires `main`. To verify locally, run the baseline check and fixture after staging the package.
 
 ```sh
 NPM_PACKAGE_NAME=fi-vehicle-catalog node scripts/release.ts --dry-run

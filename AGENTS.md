@@ -46,6 +46,8 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 ## Status
 
+- Spec 028 runs release and download tests and workflow lint on PRs. Full release planning runs on pushes to `main`, weekly runs, and manual dispatches.
+
 - Spec 027 shares one Traficom cache entry per verified snapshot across catalog builds, Pages, and npm releases.
 
 - Specs 025 and 026 are planned. They cover npm and React onboarding, and recovery from a failed catalog index request.
