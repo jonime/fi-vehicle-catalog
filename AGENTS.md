@@ -46,6 +46,8 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 ## Status
 
+- Spec 024 runs the Conventional Commit title check on `pull_request` under GitHub's default Actions event policy.
+
 - Spec 023 reuses the Traficom archive across npm release runs when its HTTP validators match.
 
 - The first public release is [fi-vehicle-catalog@0.1.0](https://www.npmjs.com/package/fi-vehicle-catalog/v/0.1.0), published manually from the September 30, 2026 Traficom snapshot. Automated publishing is disabled. See `RELEASING.md` for the verified baseline.
