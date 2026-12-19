@@ -1,6 +1,6 @@
 # AGENTS.md – handoff guide for contributors and agents
 
-Read `README.md` (usage) and `FINDINGS.md` (data facts) first. This file holds decisions, conventions and status; planned work lives in [`specs/`](specs/README.md). **Keep the Status section and the specs index (`specs/README.md`) up to date when you finish work.**
+Read `README.md` (package usage) and `FINDINGS.md` (data facts) first. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for repository setup and curation. This file holds decisions, conventions and status. Planned work lives in [`specs/`](specs/README.md). **Keep the Status section and the specs index (`specs/README.md`) up to date when you finish work.**
 
 ## Before starting repository work
 
@@ -45,6 +45,8 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 - Run `npm run build:if-stale` to reuse a copied catalog and worklist. Both files and a matching `dist/build-info.json` are required. The fingerprint covers the local archive and source metadata, build code, mapping CSVs, lockfile, and effective `MIN_YEAR` and `MIN_VEHICLES`. Run `npm run download` first to check for a newer snapshot. Generate `dist/data/` separately with `npm run split` or `npm run site`.
 
 ## Status
+
+- The repository README starts with package integration. `CONTRIBUTING.md` covers repository setup and curation, and the staged npm README provides a standalone consumer guide.
 
 - Spec 029 gives npm up to 20 minutes to make a published version available and update the latest tag before the workflow records the GitHub release.
 
