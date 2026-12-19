@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createCatalogClient, type Dim, type MakeEntry, type YearEntry } from 'fi-vehicle-catalog';
 
-const catalog = createCatalogClient({ baseUrl: `${import.meta.env.BASE_URL}vehicle-data` });
+const catalog = createCatalogClient();
 
 type Result<T> = { data: T } | { error: string };
 

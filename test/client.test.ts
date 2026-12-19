@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createCatalogClient, type CatalogIndex, type MakeEntry } from '../src/index.ts';
+import { createClient } from '../src/client.ts';
+import type { CatalogIndex, MakeEntry } from '../src/types.ts';
 
 test('shares index loads and recovers after a failed request', async () => {
-  const indexUrl = '/data/index.json';
-  const makeUrl = '/data/makes/toyota.json';
+  const indexUrl = 'index.json';
+  const makeUrl = 'makes/toyota.json';
   const failure = new Error('Temporary index load failure');
   const index: CatalogIndex = {
     generatedAt: '2026-10-01',
@@ -13,17 +14,14 @@ test('shares index loads and recovers after a failed request', async () => {
   };
   const make: MakeEntry = { name: 'Toyota', models: [{ name: 'Corolla', years: [] }] };
   const requests: string[] = [];
-  const client = createCatalogClient({
-    baseUrl: '/data',
-    fetchJson: async (url) => {
-      requests.push(url);
-      if (url === indexUrl) {
-        if (requests.length === 1) throw failure;
-        return index;
-      }
-      assert.equal(url, makeUrl);
-      return make;
-    },
+  const client = createClient(async (url) => {
+    requests.push(url);
+    if (url === indexUrl) {
+      if (requests.length === 1) throw failure;
+      return index;
+    }
+    assert.equal(url, makeUrl);
+    return make;
   });
 
   await Promise.all([assert.rejects(client.index(), (error) => error === failure), assert.rejects(client.makes(), (error) => error === failure)]);

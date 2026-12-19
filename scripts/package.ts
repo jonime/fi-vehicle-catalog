@@ -36,6 +36,23 @@ const counts = { makes, models, combinations, vehicles };
 
 const writeJson = (file: string, value: unknown) => writeFileSync(`${output}/${file}`, `${JSON.stringify(value, null, 2)}\n`);
 cpSync('dist/data', `${output}/data`, { recursive: true });
+const catalogFiles = ['index.json', ...index.makes.map(({ file }) => file)];
+const imports = catalogFiles.map(
+  (file) => `  [${JSON.stringify(file)}, () => import(${JSON.stringify(`../data/${file}`)}, { with: { type: 'json' } })],`,
+);
+writeFileSync(
+  `${output}/client/catalog-loader.js`,
+  `const loaders = new Map([
+${imports.join('\n')}
+]);
+
+export async function loadCatalogJson(file) {
+  const load = loaders.get(file);
+  if (!load) throw new Error(\`Unknown catalog file: \${file}\`);
+  return structuredClone((await load()).default);
+}
+`,
+);
 cpSync('LICENSE', `${output}/LICENSE`);
 writeJson('package.json', {
   name,
@@ -48,7 +65,7 @@ writeJson('package.json', {
   types: './client/index.d.ts',
   exports: { '.': { types: './client/index.d.ts', import: './client/index.js' }, './data/*': './data/*' },
   sideEffects: false,
-  files: ['client/index.js', 'client/*.d.ts', 'data', 'data-manifest.json', 'ATTRIBUTION.md'],
+  files: ['client/index.js', 'client/client.js', 'client/catalog-loader.js', 'client/*.d.ts', 'data', 'data-manifest.json', 'ATTRIBUTION.md'],
 });
 writeJson('data-manifest.json', { version, sourceCommit, archiveSha256, source: index.source, snapshotDate, counts, dataHash });
 writeFileSync(

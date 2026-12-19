@@ -46,6 +46,8 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 ## Status
 
+- Spec 031 packages a zero-config client for Vite and Node.js. Vite serves the catalog with the app and each make loads on demand.
+
 - Spec 030 groups GitHub release notes by Conventional Commit type and shows the packaged Traficom snapshot date for data-only releases.
 
 - The repository README starts with package integration. `CONTRIBUTING.md` covers repository setup and curation, and the staged npm README provides a standalone consumer guide.
@@ -108,7 +110,7 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 - Last build: ~2.73 M passenger cars before model/year filtering; published catalog totals are recorded above.
 - Spec 016 recovers 306 Mercedes-Benz rows from exact validated register designations, adding 332 published vehicles on the fixed snapshot.
 
-- Per-make output: `npm run split` writes `dist/data/index.json` + `makes/<slug>.json`; `src/index.ts` is the browser-safe client (`createCatalogClient`). Demo in `demo/` (plain HTML/TS, bundled by esbuild via `npm run site` into `site/`), deployed by `.github/workflows/pages.yml` on relevant pushes, weekly, or manually.
+- Per-make output: `npm run split` writes `dist/data/index.json` + `makes/<slug>.json`; The npm client uses the split files through a generated loader. The static demo uses a local JSON loader. Demo in `demo/` (plain HTML/TS, bundled by esbuild via `npm run site` into `site/`), deployed by `.github/workflows/pages.yml` on relevant pushes, weekly, or manually.
 - Spec 015 merges 26 register keys for confirmed powertrain and trim variants. The September 2026 snapshot gained 99 published vehicles while retaining separate body styles and BMW and Mercedes-Benz variants.
 
 - Spec 014 reviewed 845 high-volume model labels across the 30 largest makes and corrected 32 display names. The 181 affected make/model/year entries retained their dimensions and vehicle counts.

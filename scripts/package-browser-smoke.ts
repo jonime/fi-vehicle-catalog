@@ -20,9 +20,7 @@ try {
   cpSync('examples/react-vite', consumer, {
     recursive: true,
     filter: (path) =>
-      !['node_modules', 'dist', 'public/vehicle-data', 'test-results', 'playwright-report'].some(
-        (generated) => resolve(path) === resolve('examples/react-vite', generated),
-      ),
+      !['node_modules', 'dist', 'test-results', 'playwright-report'].some((generated) => resolve(path) === resolve('examples/react-vite', generated)),
   });
   const run = (...args: string[]) => execFileSync(npm, args, { cwd: consumer, stdio: 'inherit' });
   run('ci', '--ignore-scripts', '--no-audit', '--no-fund');
@@ -30,15 +28,15 @@ try {
 
   // Release planning can stage the package under a different npm name.
   if (name !== 'fi-vehicle-catalog') {
-    for (const file of ['scripts/copy-data.mjs', 'src/VehiclePicker.tsx']) {
+    for (const file of ['test/picker.spec.ts', 'src/VehiclePicker.tsx']) {
       const path = join(consumer, file);
-      writeFileSync(path, readFileSync(path, 'utf8').replace('fi-vehicle-catalog', name));
+      writeFileSync(path, readFileSync(path, 'utf8').replaceAll('fi-vehicle-catalog', name));
     }
   }
   assert.equal(readFileSync(join(consumer, 'node_modules', name, 'data-manifest.json'), 'utf8'), readFileSync('dist-pkg/data-manifest.json', 'utf8'));
 
   run('run', 'typecheck');
-  run('run', 'build', '--', '--base', '/shop/');
+  run('run', 'build', '--', '--base', '/shop/', '--manifest');
   const systemDeps = process.argv.includes('--with-deps') ? ['--with-deps'] : [];
   run('exec', '--', 'playwright', 'install', ...systemDeps, '--only-shell', 'chromium');
   run('run', 'test:browser');
