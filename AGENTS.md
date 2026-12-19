@@ -46,6 +46,8 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 ## Status
 
+- The first public release is [fi-vehicle-catalog@0.1.0](https://www.npmjs.com/package/fi-vehicle-catalog/v/0.1.0), published manually from the September 30, 2026 Traficom snapshot. Automated publishing is disabled. See `RELEASING.md` for the verified baseline.
+
 - Spec 022 saves catalog baselines from main builds and shows deltas on pull requests with matching inputs.
 
 - Spec 017 documents measured height gaps. The September 2026 snapshot has 103 published groups without height, covering 2,999 vehicles.
@@ -81,9 +83,9 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 - Spec 001 adds `npm run check` for typechecking and tests locally and in CI.
 - The 20 drafts were reviewed against the current pipeline. Implementation status and prerequisites are tracked in the specs index.
 - Pipeline works end to end locally (~1 min for 5.26 M rows) and in GitHub Actions.
-- Spec 020 plans npm releases from Conventional Commit messages and the staged data hash. Live publication requires owner enablement and a verified `0.1.0` bootstrap. See `RELEASING.md`.
+- Spec 020 plans npm releases from Conventional Commit messages and the staged data hash. Automated publication requires owner enablement and verification of the published baseline. See `RELEASING.md`.
 
-- Spec 018 stages a private npm package with the client, declarations, split data, and a release manifest. CI packs and tests it in an isolated consumer. The owner approves the public name and bootstrap publication.
+- Spec 018 stages a private npm package with the client, declarations, split data, and a release manifest. CI packs and tests it in an isolated consumer.
 
 - Last build: ~2.73 M passenger cars before model/year filtering; published catalog totals are recorded above.
 - Spec 016 recovers 306 Mercedes-Benz rows from exact validated register designations, adding 332 published vehicles on the fixed snapshot.
