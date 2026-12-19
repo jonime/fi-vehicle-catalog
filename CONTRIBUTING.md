@@ -41,6 +41,8 @@ Each worklist row represents one unmapped canonical key. The columns `make,model
 
 ## Submit a pull request
 
+For a small, self-contained change, describe what changed, why, and how you verified it in the PR description. See [when to write a spec](AGENTS.md#specs-backlog) for work that needs a plan in advance.
+
 Use a Conventional Commit PR title. Add `!` for a deliberate rename or removal of a published make, model, or make-file path. Include the before-and-after catalog results for data changes when available.
 
 GitHub Actions runs project checks on relevant pull requests. Changes to `src/` or `data/` also build and sanity-check the catalog when a Traficom cache is available. The job summary shows the curation report or a cache-miss notice. Same-repository PRs get an updated comment. PR reports show deltas when a saved catalog baseline matches the exact base commit, Traficom archive, build settings, and report format. Main builds save the baseline on pushes, scheduled runs, and manual runs on `main`.
