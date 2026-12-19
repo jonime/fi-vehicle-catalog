@@ -1,6 +1,6 @@
 # fi-vehicle-catalog
 
-Build pipeline for a catalog of passenger cars in Finnish road use: **make → model → year**, with **length, width, height (mm) and kerb mass (kg)**, plus the maximum allowed mass (`technicalMaxMass`, `legalMaxMass`, kg). Source: the Traficom vehicle register open data (CC BY 4.0, attribution required). The output is a precomputed JSON file intended to become an npm package for Finnish web shops. Nothing is published to npm yet.
+Build pipeline for a catalog of passenger cars in Finnish road use: **make → model → year**, with **length, width, height (mm) and kerb mass (kg)**, plus the maximum allowed mass (`technicalMaxMass`, `legalMaxMass`, kg). Source: the Traficom vehicle register open data (CC BY 4.0, attribution required). The precomputed catalog is available on npm for Finnish web shops.
 
 See [`FINDINGS.md`](FINDINGS.md) for the data feasibility study and [`AGENTS.md`](AGENTS.md) for design decisions and status, and [`specs/`](specs/README.md) for the planned tasks.
 
@@ -71,7 +71,11 @@ To bypass the hook for one commit, run `SKIP_HOOKS=1 git commit` with your usual
 
 ## Package
 
-The package includes an ESM client and static JSON data. See [the release procedure](RELEASING.md) to create and test a local tarball. The installation examples use `fi-vehicle-catalog`, the staging name.
+[fi-vehicle-catalog@0.1.0](https://www.npmjs.com/package/fi-vehicle-catalog/v/0.1.0) is the first public release. It includes an ESM client, TypeScript declarations, and static JSON data from the September 30, 2026 Traficom snapshot. See the [GitHub Release](https://github.com/jonime/fi-vehicle-catalog/releases/tag/v0.1.0) and the [release procedure](RELEASING.md).
+
+```sh
+npm install fi-vehicle-catalog@0.1.0
+```
 
 Copy the installed package's `data/` directory to your site's static assets. Point the client at the URL containing `index.json` and `makes/`.
 
@@ -82,7 +86,7 @@ const catalog = createCatalogClient({ baseUrl: '/vehicle-data' });
 const makes = await catalog.makes();
 ```
 
-Once a version is published, a CDN URL can serve the same directory, for example `https://cdn.jsdelivr.net/npm/fi-vehicle-catalog@0.1.0/data` if that is the published name and version.
+You can also use `https://cdn.jsdelivr.net/npm/fi-vehicle-catalog@0.1.0/data` as the client’s `baseUrl` to load the published JSON from jsDelivr.
 
 Node consumers can resolve the bundled index and read the data files locally.
 

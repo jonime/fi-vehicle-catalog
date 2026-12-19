@@ -31,7 +31,7 @@ Pages deployments and catalog builds are serialized by their workflow concurrenc
 | 021 | [Handle transient GitHub Actions failures](021-actions-reliability.md)         | done   | 005, 006           | –           |
 | 022 | [PR catalog baseline artifacts](022-catalog-baseline-artifacts.md)             | done   | 004, 012           | –           |
 
-The owner approves the first publication in 018 and enables live publication in 020. Both specs can be implemented and verified in dry-run mode before publication.
+The manual [0.1.0 bootstrap](../RELEASING.md#published-baseline) is complete. Automated publication under 020 remains disabled until the owner enables it.
 
 ## Suggested order
 

@@ -2,7 +2,7 @@
 
 ## Verify a private tarball
 
-Use a clean checkout of the exact source commit. The repository and the staged package are private. `PACKAGE_NAME` overrides the provisional `fi-vehicle-catalog` staging name. `PACKAGE_VERSION` defaults to `0.1.0`.
+Use a clean checkout of the exact source commit. Local staging marks the package private. `PACKAGE_NAME` defaults to the published name, `fi-vehicle-catalog`. `PACKAGE_VERSION` defaults to `0.1.0`.
 
 ```sh
 npm ci
@@ -17,23 +17,22 @@ npm run package:smoke
 
 Staging splits the catalog, compiles the browser-safe client, and includes the Traficom attribution. The smoke check verifies the tarball contents, reports both sizes, installs it in an isolated consumer, checks TypeScript declarations, and reads bundled data. `dist-pkg/data-manifest.json` records the source commit, register archive SHA-256, snapshot date where known, catalog counts, and versioned data hash.
 
-## Bootstrap version 0.1.0
+## Published baseline
 
-The repository owner approves the public npm name and first publication.
+[fi-vehicle-catalog@0.1.0 on npm](https://www.npmjs.com/package/fi-vehicle-catalog/v/0.1.0) and [GitHub Release v0.1.0](https://github.com/jonime/fi-vehicle-catalog/releases/tag/v0.1.0) record the manual bootstrap. The registry tarball matches the tarball from the final smoke test. Its `data-manifest.json` records version `0.1.0`, source commit `491f0ec6b2bdf236771e8cad93bd8c53ebab4b3a`, and Traficom snapshot `2026-09-30`. The `v0.1.0` tag points to that source commit.
 
-1. Check out the exact `main` commit to be released and use a clean checkout. Download a fresh register archive by running `npm run download` without a cached archive, or verify the cached archive independently against the upstream bytes.
-2. Run the private verification above with `PACKAGE_NAME` set to the approved name and `PACKAGE_VERSION=0.1.0` when staging. Verify the recorded source commit and snapshot.
-3. As the owner, remove `private` from `dist-pkg/package.json`. Run `npm run package:smoke` again and preserve the tarball from that check by setting `PACKAGE_TARBALL_DIR` to an existing absolute output directory. Publish that exact `.tgz` with `npm publish /absolute/path/to/package-0.1.0.tgz --access public`.
-4. Tag the source commit recorded in the manifest as `v0.1.0`, push the tag, and create the matching GitHub Release. Confirm `npm view <package-name>@0.1.0 version` and inspect `data-manifest.json` in the registry tarball to verify the version and source commit.
+To verify the baseline, run `npm view fi-vehicle-catalog@0.1.0 version` and `npm pack fi-vehicle-catalog@0.1.0` in a temporary directory. Inspect `package/data-manifest.json` in the tarball and compare its version and source commit with the tag and release. The [bootstrap procedure at the release tag](https://github.com/jonime/fi-vehicle-catalog/blob/v0.1.0/RELEASING.md#bootstrap-version-010) records how the tarball was prepared and published.
 
 ## Automated releases
 
 Use a Conventional Commit pull request title. Squash merges use the PR title as the commit subject and the PR description as the body so a `BREAKING CHANGE:` footer survives. Set the GitHub merge method and required title check in repository settings.
 
-The release workflow runs on pushes to `main`, weekly, and on manual dispatch. Every run builds from a fresh Traficom archive, sanity-checks the catalog, and verifies the private tarball. The dry run compares the staged data hash and commit messages with the manifest in npm `latest`. Before bootstrap, it reports the missing baseline and can exercise the decision with a fixture. To run both locally after staging the package:
+Automated publishing is disabled. The publish job requires the repository variable `NPM_RELEASE_ENABLED` to be set to `true`.
+
+The release workflow runs on pushes to `main`, weekly, and on manual dispatch. Every run builds from a fresh Traficom archive, sanity-checks the catalog, and verifies the private tarball. With `NPM_PACKAGE_NAME` configured, the dry run uses the published baseline and compares the staged data hash and commit messages against npm `latest`. Run the baseline check and fixture locally after staging the package.
 
 ```sh
-node scripts/release.ts --dry-run
+NPM_PACKAGE_NAME=fi-vehicle-catalog node scripts/release.ts --dry-run
 node scripts/release.ts --dry-run --fixture
 ```
 
@@ -41,9 +40,9 @@ A `feat` bumps minor. A `fix`, `perf`, `data` commit, or a register archive or c
 
 ### Owner enablement
 
-1. Finish the manual `0.1.0` bootstrap above. The npm manifest, Git tag, and GitHub Release must agree.
-2. In GitHub Actions repository variables, set `NPM_PACKAGE_NAME` to the approved package name. Run the workflow manually to confirm it reads and verifies the bootstrap in dry-run mode.
+1. Verify the published baseline above. The npm manifest, Git tag, and GitHub Release must agree.
+2. In GitHub Actions repository variables, set `NPM_PACKAGE_NAME` to `fi-vehicle-catalog`. Run the workflow manually to confirm it reads and verifies the published baseline in dry-run mode.
 3. Configure npm Trusted Publishing for this repository and `.github/workflows/release.yml`, and confirm the public repository and package qualify for npm provenance. The workflow uses a GitHub-hosted runner and OIDC.
 4. Set `NPM_RELEASE_ENABLED` to `true` to enable live releases. Remove the variable or set it to `false` to disable publication. Each enabled run confirms that its source commit is current `main` before publishing. The publishing job packs and tests the final versioned tarball, publishes that same tarball, and records the source commit as a Git tag and GitHub Release.
 
-If npm publication succeeds before the Git tag or GitHub Release is recorded, rerun the workflow on current `main`. It validates the immutable registry tarball and repairs the missing GitHub metadata without republishing. A run that sees an unclear publish result checks the registry for that exact version. Resolve mismatched commits or versions before retrying.
+If an enabled run publishes to npm before recording the Git tag or GitHub Release, rerun the workflow on current `main`. It validates the immutable registry tarball and repairs the missing GitHub metadata without republishing. A run that sees an unclear publish result checks the registry for that exact version. Resolve mismatched commits or versions before retrying.
