@@ -46,6 +46,8 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 ## Status
 
+- Specs 025 and 026 are planned. They cover npm and React onboarding, and recovery from a failed catalog index request.
+
 - Spec 024 runs the Conventional Commit title check on `pull_request` under GitHub's default Actions event policy.
 
 - Spec 023 reuses the Traficom archive across npm release runs when its HTTP validators match.
