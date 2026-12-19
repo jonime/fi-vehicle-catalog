@@ -2,7 +2,7 @@
 
 ## Status
 
-todo
+done
 
 ## Problem / motivation
 
@@ -15,9 +15,9 @@ The published `0.1.0` client caches the promise for `index.json`. When the first
 
 ## Acceptance criteria
 
-- [ ] Concurrent `index()` and `makes()` calls share a single request to `index.json`, and both reject with the load error when it fails.
-- [ ] A later catalog call on the same client starts one fresh index load. After success, subsequent lookups reuse the successful index and per-make requests remain lazy and cached.
-- [ ] `npm run check` passes.
+- [x] Concurrent `index()` and `makes()` calls share a single request to `index.json`, and both reject with the load error when it fails.
+- [x] A later catalog call on the same client starts one fresh index load. After success, subsequent lookups reuse the successful index and per-make requests remain lazy and cached.
+- [x] `npm run check` passes.
 
 ## Out of scope
 

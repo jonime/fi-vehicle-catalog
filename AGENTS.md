@@ -52,7 +52,7 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 - Spec 025 adds the npm consumer guide, a React + Vite example, and a production browser smoke check against the staged tarball.
 
-- Spec 026 is planned. It covers recovery from a failed catalog index request.
+- Spec 026 lets the next catalog call retry a failed index load on the same client.
 
 - Spec 024 runs the Conventional Commit title check on `pull_request` under GitHub's default Actions event policy.
 

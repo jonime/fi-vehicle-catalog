@@ -54,6 +54,8 @@ The packaged client is tested in Node.js ESM with a local file loader and in Chr
 
 Pass the exact make and model names returned by the catalog, including case, spacing, and accents. Failed HTTP requests, JSON parsing, and custom-loader errors reject the affected promise. Handle those errors separately from an empty result.
 
+After a load fails, call the catalog again on the same client to retry. Concurrent calls share an in-flight load, and the client caches successful loads.
+
 ## Measurements and attribution
 
 The year is the year of first use recorded in the Finnish vehicle register. Each group aggregates vehicles from one register snapshot. Length, width, and height use millimetres. Kerb mass (`mass`), technical maximum mass, and legal maximum mass use kilograms. Each available measurement has a `median`, `min`, `max`, and `n` (the number of vehicles contributing a plausible measurement). The group's `vehicles` count can exceed `n`.

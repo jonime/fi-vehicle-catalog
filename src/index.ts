@@ -32,7 +32,15 @@ export function createCatalogClient(opts: CatalogClientOptions): CatalogClient {
   let indexP: Promise<CatalogIndex> | undefined;
   const makeCache = new Map<string, Promise<MakeEntry>>();
 
-  const index = () => (indexP ??= load(`${base}/index.json`) as Promise<CatalogIndex>);
+  const index = () => {
+    if (!indexP) {
+      indexP = load(`${base}/index.json`) as Promise<CatalogIndex>;
+      indexP.catch(() => {
+        indexP = undefined;
+      });
+    }
+    return indexP;
+  };
 
   const make = async (name: string): Promise<MakeEntry | undefined> => {
     const summary = (await index()).makes.find((m) => m.name === name);
