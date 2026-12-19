@@ -32,6 +32,8 @@ Pages deployments and catalog builds are serialized by their workflow concurrenc
 | 022 | [PR catalog baseline artifacts](022-catalog-baseline-artifacts.md)             | done   | 004, 012           | –           |
 | 023 | [Cache Traficom for npm releases](023-npm-release-traficom-cache.md)           | done   | 020, 021           | –           |
 | 024 | [Run the PR title check on `pull_request`](024-pull-request-title-trigger.md)  | done   | –                  | –           |
+| 025 | [npm documentation and React quickstart](025-npm-react-quickstart.md)          | todo   | 018                | –           |
+| 026 | [Recover from failed index loads](026-client-index-recovery.md)                | todo   | 018                | –           |
 
 The manual [0.1.0 bootstrap](../RELEASING.md#published-baseline) is complete. Automated publication under 020 remains disabled until the owner enables it.
 
@@ -42,6 +44,7 @@ The manual [0.1.0 bootstrap](../RELEASING.md#published-baseline) is complete. Au
 3. Data curation (needs 003 and 004 so progress can be measured): 013 → 014 → 015, 016
 4. Data quality decision: 017
 5. Package: 018, then 019 and 020 (publishing needs the owner's approval)
+6. Package follow-ups: 025 for onboarding and 026 for client error recovery. Both can start independently.
 
 ## Workflow
 
