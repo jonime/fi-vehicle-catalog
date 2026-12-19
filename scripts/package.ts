@@ -15,7 +15,7 @@ const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf8' 
 if (!/^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/.test(version)) throw new Error('PACKAGE_VERSION must be a stable semver version.');
 if (!/^(?:@[a-z\d][a-z\d._-]*\/)?[a-z\d][a-z\d._-]*$/.test(name) || name.length > 214) throw new Error('Invalid PACKAGE_NAME.');
 if (!upToDate('.', await fingerprint('.', Number(process.env.MIN_YEAR ?? 1950), Number(process.env.MIN_VEHICLES ?? 10)))) {
-  throw new Error('Run npm run build with the same build settings before staging the package.');
+  throw new Error('Run pnpm run build with the same build settings before staging the package.');
 }
 
 const sourceCommit = git('rev-parse', 'HEAD');

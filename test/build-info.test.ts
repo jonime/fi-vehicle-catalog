@@ -18,7 +18,8 @@ test('reuse requires identical build inputs and complete outputs', async (t) => 
     'src/plausible.ts',
     'src/types.ts',
     'data/maps.csv',
-    'package-lock.json',
+    'pnpm-lock.yaml',
+    'pnpm-workspace.yaml',
     metadata,
     archive,
   ];

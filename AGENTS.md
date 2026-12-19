@@ -26,25 +26,27 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 ## Conventions
 
-- Prettier formats hand-edited source and documentation. Run `npm run format` to fix formatting and `npm run format:check` to verify it; `npm run check` includes the check. CSV and generated files are excluded.
+- Prettier formats hand-edited source and documentation. Run `pnpm run format` to fix formatting and `pnpm run format:check` to verify it; `pnpm run check` includes the check. CSV and generated files are excluded.
 
-- Run `npm run hooks:install` to opt in to the pre-commit hook. It runs `npm run check` against the working tree, including unstaged changes. The repository's local Git config is shared by its linked worktrees. Use `SKIP_HOOKS=1 git commit` to bypass the hook for one commit.
+- Run `pnpm run hooks:install` to opt in to the pre-commit hook. It runs `pnpm run check` against the working tree, including unstaged changes. The repository's local Git config is shared by its linked worktrees. Use `SKIP_HOOKS=1 git commit` to bypass the hook for one commit.
 
 - Mapping tables in `data/` are plain CSV with a header, comma-separated, no quoting (so no commas in values). Both key helpers strip accents and uppercase the result. `makeKey` keeps only A–Z and digits. `modelKey` collapses whitespace and keeps punctuation.
   - `make-aliases.csv`: `key,make` – raw make key → canonical display make.
   - `model-overrides.csv`: `make,key,model` – force a display name for a canonical make + model key.
   - `excluded-makes.csv`: `make,reason` – canonical make names to drop.
   - `model-rules.csv`: `make,pattern,replacement,targetMake` – ordered regex rewrites of the model key for a canonical make (JS regex, no commas: use `\x2c` and `\d\d\d?` instead of `{2,3}`). Every matching rule is applied in file order to the result of the previous one; `$1` etc. work in the replacement; the optional `targetMake` moves the vehicles to another make. The canonical make prefix is stripped before the rules run. Rules rewrite the key only: the display name still comes from the most common matching raw spelling, else `prettify`, else an override. Overrides are keyed by the rewritten key.
-- Add a test in `test/` for every new rule in `src/normalize.ts` and for new patterns in `data/model-rules.csv`; brand casing that title-casing cannot know goes in `DISPLAY_FIXES` (`src/normalize.ts`) or `model-overrides.csv`. Run `npm run check` before finishing.
-- `npm test` validates the mapping tables in `data/`.
+- Add a test in `test/` for every new rule in `src/normalize.ts` and for new patterns in `data/model-rules.csv`; brand casing that title-casing cannot know goes in `DISPLAY_FIXES` (`src/normalize.ts`) or `model-overrides.csv`. Run `pnpm run check` before finishing.
+- `pnpm test` validates the mapping tables in `data/`.
 - Data language: Traficom field names are Finnish (`kayttoonottopvm`, `korityyppi`, …); code, comments and docs are English.
-- Use `dist/unmapped.csv` (columns: make, model, vehicles, allCaps) as the curation worklist. Rows are sorted by vehicle count before the per-year minimum, one per unmapped canonical key. The appended `key,catalogVehicles` columns identify the key and its published vehicle count. Run `npm run report` for curation metrics; rebuild older worklists. `allCaps=true` means the display name was auto-prettified and may need a styling correction. The report measures coverage against the published catalog population.
+- Use `dist/unmapped.csv` (columns: make, model, vehicles, allCaps) as the curation worklist. Rows are sorted by vehicle count before the per-year minimum, one per unmapped canonical key. The appended `key,catalogVehicles` columns identify the key and its published vehicle count. Run `pnpm run report` for curation metrics; rebuild older worklists. `allCaps=true` means the display name was auto-prettified and may need a styling correction. The report measures coverage against the published catalog population.
 - Use Conventional Commit PR titles. Mark deliberate renames or removals of public make/model names or make-file paths with `!`. Snapshot-driven changes use the data patch rule.
 - Use Python/`edit`-style replacements, not BSD `sed -i`, on macOS.
 
-- Run `npm run build:if-stale` to reuse a copied catalog and worklist. Both files and a matching `dist/build-info.json` are required. The fingerprint covers the local archive and source metadata, build code, mapping CSVs, lockfile, and effective `MIN_YEAR` and `MIN_VEHICLES`. Run `npm run download` first to check for a newer snapshot. Generate `dist/data/` separately with `npm run split` or `npm run site`.
+- Run `pnpm run build:if-stale` to reuse a copied catalog and worklist. Both files and a matching `dist/build-info.json` are required. The fingerprint covers the local archive and source metadata, build code, mapping CSVs, lockfile, and effective `MIN_YEAR` and `MIN_VEHICLES`. Run `pnpm run download` first to check for a newer snapshot. Generate `dist/data/` separately with `pnpm run split` or `pnpm run site`.
 
 ## Status
+
+- Spec 023 uses pnpm for repository dependencies, checks, builds, and lockfile audits.
 
 - Spec 022 saves catalog baselines from main builds and shows deltas on pull requests with matching inputs.
 
@@ -60,13 +62,13 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 - The Pages deployment waits for GitHub to list the artifact uploaded by the build job. Traficom requests retry transient connection failures and server errors (spec 021).
 
-- Spec 008 adds an opt-in pre-commit hook that runs `npm run check`.
+- Spec 008 adds an opt-in pre-commit hook that runs `pnpm run check`.
 
-- Spec 007 adds Prettier and editor settings, with formatting enforced by `npm run check`.
+- Spec 007 adds Prettier and editor settings, with formatting enforced by `pnpm run check`.
 
 - Pages deployments and catalog builds use concurrency groups; active runs are allowed to finish.
 
-- Spec 019 audits the committed npm lockfile in CI. High and critical production findings fail the gate, and the full-tree report appears in the job summary.
+- Spec 019 audits the committed dependency lockfile in CI. High and critical production findings fail the gate, and the full-tree report appears in the job summary.
 
 - Spec 006 pins external Actions to commit SHAs and configures Dependabot updates.
 
@@ -78,7 +80,7 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 - Spec 002 uses `.nvmrc` to select Node 26 locally and in CI; the minimum supported version remains Node 24.
 
-- Spec 001 adds `npm run check` for typechecking and tests locally and in CI.
+- Spec 001 adds `pnpm run check` for typechecking and tests locally and in CI.
 - The 20 drafts were reviewed against the current pipeline. Implementation status and prerequisites are tracked in the specs index.
 - Pipeline works end to end locally (~1 min for 5.26 M rows) and in GitHub Actions.
 - Spec 020 plans npm releases from Conventional Commit messages and the staged data hash. Live publication requires owner enablement and a verified `0.1.0` bootstrap. See `RELEASING.md`.
@@ -88,7 +90,7 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 - Last build: ~2.73 M passenger cars before model/year filtering; published catalog totals are recorded above.
 - Spec 016 recovers 306 Mercedes-Benz rows from exact validated register designations, adding 332 published vehicles on the fixed snapshot.
 
-- Per-make output: `npm run split` writes `dist/data/index.json` + `makes/<slug>.json`; `src/index.ts` is the browser-safe client (`createCatalogClient`). Demo in `demo/` (plain HTML/TS, bundled by esbuild via `npm run site` into `site/`), deployed by `.github/workflows/pages.yml` on relevant pushes, weekly, or manually.
+- Per-make output: `pnpm run split` writes `dist/data/index.json` + `makes/<slug>.json`; `src/index.ts` is the browser-safe client (`createCatalogClient`). Demo in `demo/` (plain HTML/TS, bundled by esbuild via `pnpm run site` into `site/`), deployed by `.github/workflows/pages.yml` on relevant pushes, weekly, or manually.
 - Spec 015 merges 26 register keys for confirmed powertrain and trim variants. The September 2026 snapshot gained 99 published vehicles while retaining separate body styles and BMW and Mercedes-Benz variants.
 
 - Spec 014 reviewed 845 high-volume model labels across the 30 largest makes and corrected 32 display names. The 181 affected make/model/year entries retained their dimensions and vehicle counts.
@@ -109,9 +111,9 @@ Planned work is tracked as one markdown file per task in [`specs/`](specs/README
 
 ## Useful facts
 
-- New worktree sessions run `bash scripts/worktree-setup.sh`. Run it in the main checkout first to record a completed install. The script reuses a matching local install, copies a matching main-checkout install, or runs `npm ci`. Each worktree has its own `node_modules`. The completion stamp tracks the manifests, Node and npm versions, platform, architecture, and npm install options. A standalone `npm ci` clears the stamp.
+- New worktree sessions run `bash scripts/worktree-setup.sh`. Each worktree has its own `node_modules` and pnpm reuses downloaded packages from its shared store.
 
-- Review npm audit findings in the Actions job summary. Prefer updating the affected dependency. If no fix is available, record the advisory, reason and review date. Temporary policy exceptions require an explicit change to the audit gate.
+- Review pnpm audit findings in the Actions job summary. Prefer updating the affected dependency. If no fix is available, record the advisory, reason and review date. Temporary policy exceptions require an explicit change to the audit gate.
 
 - GitHub Actions are SHA-pinned; Dependabot proposes updates weekly.
 

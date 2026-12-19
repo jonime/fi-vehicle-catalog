@@ -5,6 +5,7 @@
   "license": "MIT",
   "description": "Finnish vehicle catalog (make, model, year, dimensions) built from Traficom open data",
   "type": "module",
+  "packageManager": "pnpm@11.29.1",
   "engines": {
     "node": ">=24"
   },
@@ -13,17 +14,17 @@
     "build": "node scripts/build.ts",
     "build:if-stale": "node scripts/build.ts --if-stale",
     "split": "node scripts/split.ts",
-    "site": "npm run split && rm -rf site && mkdir -p site && cp demo/index.html site/ && cp -r dist/data site/data && esbuild demo/main.ts --bundle --format=esm --target=es2022 --minify --outfile=site/main.js",
-    "demo": "npm run site && npx --yes serve site",
+    "site": "pnpm run split && rm -rf site && mkdir -p site && cp demo/index.html site/ && cp -r dist/data site/data && esbuild demo/main.ts --bundle --format=esm --target=es2022 --minify --outfile=site/main.js",
+    "demo": "pnpm run site && pnpm dlx serve site",
     "report": "node scripts/report.ts",
     "sanity": "node scripts/sanity.ts",
     "hooks:install": "git config core.hooksPath .githooks",
-    "check": "npm run format:check && npm run typecheck && npm test",
+    "check": "pnpm run format:check && pnpm run typecheck && pnpm test",
     "test": "node --test \"test/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write --ignore-unknown .",
     "format:check": "prettier --check --ignore-unknown .",
-    "package:stage": "npm run split && node -e \"require('node:fs').rmSync('dist-pkg', {recursive:true,force:true})\" && tsc -p tsconfig.package.json && node scripts/package.ts",
+    "package:stage": "pnpm run split && node -e \"require('node:fs').rmSync('dist-pkg', {recursive:true,force:true})\" && tsc -p tsconfig.package.json && node scripts/package.ts",
     "package:smoke": "node scripts/package-smoke.ts"
   },
   "devDependencies": {

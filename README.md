@@ -6,20 +6,20 @@ See [`FINDINGS.md`](FINDINGS.md) for the data feasibility study and [`AGENTS.md`
 
 ## Usage
 
-Requires Node.js ≥ 24 (runs `.ts` natively) and `unzip` on the PATH. The `.nvmrc` selects Node 26 for supported version managers.
+Requires Node.js ≥ 24 (runs `.ts` natively) and `unzip` on the PATH. The `.nvmrc` selects Node 26 for supported version managers. Install pnpm 11.29.1, the version pinned in `package.json`, with `npm install --global pnpm@11.29.1` or your package manager.
 
 ```sh
-npm ci
-npm run download   # Traficom zip (~206 MB) -> .cache/ (skipped when unchanged)
-npm run build      # ~1 min -> dist/catalog.json + dist/unmapped.csv
-npm run check
-npm run report     # curation progress from dist/
-npm run sanity     # check catalog size and completeness
+pnpm install --frozen-lockfile
+pnpm run download   # Traficom zip (~206 MB) -> .cache/ (skipped when unchanged)
+pnpm run build      # ~1 min -> dist/catalog.json + dist/unmapped.csv
+pnpm run check
+pnpm run report     # curation progress from dist/
+pnpm run sanity     # check catalog size and completeness
 ```
 
-Use `npm run build:if-stale` in place of `npm run build` to reuse a matching local build. Run `npm run download` first to check for a new snapshot.
+Use `pnpm run build:if-stale` in place of `pnpm run build` to reuse a matching local build. Run `pnpm run download` first to check for a new snapshot.
 
-`npm run report` summarizes the catalog and unmapped worklist. Run `npm run download && npm run build` first, and rebuild if the worklist has an older schema. Use `npm run report -- --top=10` to change the ranking limit (default 20), or `npm run --silent report -- --json` for one JSON object. JSON shares are fractions, or `null` for an empty catalog. `perMake` includes each make's `catalogVehicles`, `unmappedCatalogVehicles`, and pre-filter `worklistVehicles`; `topMakes` ranks those makes by worklist vehicles. `topModels` ranks worklist rows by `vehicles` and includes `make`, `model`, `key`, `allCaps`, and `catalogVehicles`. The worklist records one row per unmapped canonical key; its first four columns remain `make,model,vehicles,allCaps`, followed by `key,catalogVehicles`.
+`pnpm run report` summarizes the catalog and unmapped worklist. Run `pnpm run download && pnpm run build` first, and rebuild if the worklist has an older schema. Use `pnpm run report --top=10` to change the ranking limit (default 20), or `pnpm --silent run report --json` for one JSON object. JSON shares are fractions, or `null` for an empty catalog. `perMake` includes each make's `catalogVehicles`, `unmappedCatalogVehicles`, and pre-filter `worklistVehicles`; `topMakes` ranks those makes by worklist vehicles. `topModels` ranks worklist rows by `vehicles` and includes `make`, `model`, `key`, `allCaps`, and `catalogVehicles`. The worklist records one row per unmapped canonical key; its first four columns remain `make,model,vehicles,allCaps`, followed by `key,catalogVehicles`.
 
 Environment variables for `build`: `MIN_VEHICLES` (default 10, drop make+model+year combinations with fewer vehicles) and `MIN_YEAR` (default 1950).
 
@@ -27,7 +27,7 @@ GitHub Actions runs checks on pull requests that touch project code, data, or to
 
 ### Optional pre-commit hook
 
-Run `npm run hooks:install` once to enable the hook. It runs `npm run check` against the working tree, including unstaged changes, and blocks the commit if a check fails. The setting is stored in the repository's local Git config, which is shared by its linked worktrees. Each worktree uses the hook script from its own checkout.
+Run `pnpm run hooks:install` once to enable the hook. It runs `pnpm run check` against the working tree, including unstaged changes, and blocks the commit if a check fails. The setting is stored in the repository's local Git config, which is shared by its linked worktrees. Each worktree uses the hook script from its own checkout.
 
 To bypass the hook for one commit, run `SKIP_HOOKS=1 git commit` with your usual arguments.
 

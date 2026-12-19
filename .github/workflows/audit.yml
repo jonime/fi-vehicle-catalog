@@ -22,5 +22,6 @@ jobs:
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - name: Audit the committed lockfile
         run: node scripts/ci-audit.ts

@@ -26,7 +26,8 @@ export async function fingerprint(root: string, minYear: number, minVehicles: nu
       .filter((name) => name.endsWith('.csv'))
       .sort()
       .map((name) => 'data/' + name),
-    'package-lock.json',
+    'pnpm-lock.yaml',
+    'pnpm-workspace.yaml',
     metadata,
     archive,
   ];

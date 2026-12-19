@@ -7,7 +7,7 @@ import { archive, metadata, marker, catalogBuildSettings, fingerprint, upToDate 
 const { minVehicles, minYear } = catalogBuildSettings();
 
 if (!existsSync(archive) || !existsSync(metadata)) {
-  console.error('Missing cached Traficom input. Run npm run download first.');
+  console.error('Missing cached Traficom input. Run pnpm run download first.');
   process.exit(1);
 }
 const digest = await fingerprint('.', minYear, minVehicles);

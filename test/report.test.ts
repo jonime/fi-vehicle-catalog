@@ -19,7 +19,7 @@ test('parses quoted worklist and calculates published vehicle shares', () => {
   assert.equal(report.unmapped.catalogVehicleShare, 1);
   assert.equal(report.catalog.completeVehicleShare, 1);
   assert.equal(report.perMake[0].unmappedCatalogVehicles, 10);
-  assert.throws(() => parseWorklist('make,model,vehicles,allCaps\n'), /npm run build/);
+  assert.throws(() => parseWorklist('make,model,vehicles,allCaps\n'), /pnpm run build/);
 });
 
 test('empty catalog shares are unavailable', () => {

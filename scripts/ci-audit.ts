@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 
 function audit(title: string, flags: string[]) {
-  const command = spawnSync(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['audit', '--audit-level=high', '--json', ...flags], {
+  const command = spawnSync(process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm', ['audit', '--audit-level=high', '--json', ...flags], {
     encoding: 'utf8',
     maxBuffer: 8 * 1024 * 1024,
   });
@@ -11,7 +11,7 @@ function audit(title: string, flags: string[]) {
   try {
     findings = JSON.parse(stdout)?.metadata?.vulnerabilities;
   } catch {
-    // npm may return plain text or no report if the registry or command fails.
+    // pnpm may return plain text or no report if the registry or command fails.
   }
   const validCount = (value: number | undefined) => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
   const validReport = validCount(findings?.high) && validCount(findings?.critical);
@@ -37,6 +37,6 @@ function audit(title: string, flags: string[]) {
   return !commandFailed && expectedStatus === 0;
 }
 
-const productionPassed = audit('Production dependencies', ['--omit=dev']);
+const productionPassed = audit('Production dependencies', ['--prod']);
 audit('Full lockfile, including development dependencies', []);
 process.exitCode = productionPassed ? 0 : 1;

@@ -17,10 +17,13 @@ runs:
     - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         node-version-file: .nvmrc
-        cache: npm
-    - run: npm ci
+        package-manager-cache: false
+    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      with:
+        cache: true
+    - run: pnpm install --frozen-lockfile
       shell: bash
-    - run: npm run check
+    - run: pnpm run check
       shell: bash
     - name: Cache Traficom download
       if: inputs.mode == 'full'
@@ -30,7 +33,7 @@ runs:
         key: traficom-${{ github.run_id }}
         restore-keys: traficom-
     - if: inputs.mode == 'full'
-      run: npm run download
+      run: pnpm run download
       shell: bash
     - name: Restore Traficom cache
       id: restore
@@ -51,9 +54,9 @@ runs:
         fi
       shell: bash
     - if: inputs.mode == 'full' || steps.input.outputs.available == 'true'
-      run: npm run build
+      run: pnpm run build
       shell: bash
     - if: inputs.mode == 'full' || steps.input.outputs.available == 'true'
       id: sanity
-      run: npm run sanity
+      run: pnpm run sanity
       shell: bash

@@ -203,7 +203,7 @@ async function publishArtifact(name: string, decision: string, staged: ReleaseMa
   mkdirSync('.cache', { recursive: true });
   const dir = mkdtempSync(resolve('.cache/release-'));
   try {
-    const smoke = spawnSync('npm', ['run', 'package:smoke'], { stdio: 'inherit', env: { ...process.env, PACKAGE_TARBALL_DIR: dir } });
+    const smoke = spawnSync('pnpm', ['run', 'package:smoke'], { stdio: 'inherit', env: { ...process.env, PACKAGE_TARBALL_DIR: dir } });
     if (smoke.status !== 0 || smoke.error) throw new Error('Final package smoke check failed.');
     const files = readdirSync(dir);
     if (files.length !== 1 || !files[0].endsWith('.tgz')) throw new Error('Expected exactly one verified tarball to publish.');

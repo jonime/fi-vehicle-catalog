@@ -16,7 +16,7 @@ try {
     csv = readFileSync('dist/unmapped.csv', 'utf8');
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT')
-      throw new Error('Missing catalog output; run npm run download && npm run build to generate dist/catalog.json and dist/unmapped.csv.');
+      throw new Error('Missing catalog output; run pnpm run download && pnpm run build to generate dist/catalog.json and dist/unmapped.csv.');
     throw error;
   }
   const report = createReport(catalog.makes, parseWorklist(csv), top);

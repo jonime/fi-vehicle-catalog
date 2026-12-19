@@ -30,6 +30,7 @@ Pages deployments and catalog builds are serialized by their workflow concurrenc
 | 020 | [Automatic npm release](020-automatic-release.md)                              | done   | 002, 005, 006, 018 | –           |
 | 021 | [Handle transient GitHub Actions failures](021-actions-reliability.md)         | done   | 005, 006           | –           |
 | 022 | [PR catalog baseline artifacts](022-catalog-baseline-artifacts.md)             | done   | 004, 012           | –           |
+| 023 | [Migrate repository tooling to pnpm](023-pnpm.md)                              | done   | 010, 011, 019      | –           |
 
 The owner approves the first publication in 018 and enables live publication in 020. Both specs can be implemented and verified in dry-run mode before publication.
 
@@ -46,7 +47,7 @@ The owner approves the first publication in 018 and enables live publication in 
 - Pick a spec with status `todo` whose required dependencies are `done`. Recommended specs can land later.
 - Implement it in its **own worktree and PR**. Do only what the spec's scope says; anything else goes into a new spec.
 - The same PR sets the spec's Status to `done` when implementation and verification are complete, updates the index table above to match, and updates `AGENTS.md` Status and the docs the spec names. Use `in-progress` only while work remains; check both status fields before marking the PR ready for review so `in-progress` is not merged accidentally.
-- Run the commands in the spec's "How to verify" before finishing (at least `npm run typecheck && npm test`, or `npm run check` once spec 001 is done).
+- Run the commands in the spec's "How to verify" before finishing (at least `pnpm run typecheck && pnpm test`, or `pnpm run check` once spec 001 is done).
 - Decisions in `AGENTS.md` still apply. If a spec conflicts with them, stop and ask the owner.
 - To add a spec: copy the template below to the next free number (`NNN-slug.md`, zero-padded, never reuse numbers), and add a row to the index.
 
@@ -78,7 +79,7 @@ What to change and how, with file paths and names.
 ## How to verify
 
 ```sh
-npm run typecheck && npm test
+pnpm run typecheck && pnpm test
 ```
 
 ## Depends on

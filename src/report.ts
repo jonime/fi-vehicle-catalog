@@ -15,13 +15,13 @@ export function parseWorklist(csv: string): UnmappedRow[] {
   // Check the header even for an empty worklist.
   const header = parse(csv, { to_line: 1, bom: true })[0] as string[] | undefined;
   if (!header || !['make', 'model', 'vehicles', 'allCaps', 'key', 'catalogVehicles'].every((name) => header.includes(name))) {
-    throw new Error('Worklist schema is outdated or invalid; run npm run build to regenerate dist/unmapped.csv.');
+    throw new Error('Worklist schema is outdated or invalid; run pnpm run build to regenerate dist/unmapped.csv.');
   }
   return records.map((r) => {
     const vehicles = Number(r.vehicles),
       catalogVehicles = Number(r.catalogVehicles);
     if (!r.make || !r.key || !/^\d+$/.test(r.vehicles) || !/^\d+$/.test(r.catalogVehicles) || !['true', 'false'].includes(r.allCaps)) {
-      throw new Error('Invalid worklist row; run npm run build to regenerate dist/unmapped.csv.');
+      throw new Error('Invalid worklist row; run pnpm run build to regenerate dist/unmapped.csv.');
     }
     return { make: r.make, model: r.model, vehicles, allCaps: r.allCaps === 'true', key: r.key, catalogVehicles };
   });

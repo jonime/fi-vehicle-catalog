@@ -17,7 +17,9 @@ on:
       - 'test/**'
       - '.nvmrc'
       - 'package.json'
-      - 'package-lock.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.github/actions/build-catalog/**'
       - 'tsconfig.json'
       - '.github/workflows/pages.yml'
 
@@ -42,7 +44,7 @@ jobs:
       - uses: ./.github/actions/build-catalog
         with:
           mode: full
-      - run: npm run site
+      - run: pnpm run site
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - id: upload
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

@@ -7,7 +7,7 @@ try {
     content = readFileSync('dist/catalog.json', 'utf8');
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT')
-      throw new Error('Missing dist/catalog.json; run npm run download && npm run build first.');
+      throw new Error('Missing dist/catalog.json; run pnpm run download && pnpm run build first.');
     throw error;
   }
   let parsed: unknown;
