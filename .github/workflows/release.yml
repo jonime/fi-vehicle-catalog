@@ -19,11 +19,38 @@ permissions:
   contents: read
 
 concurrency:
-  group: npm-release
+  group: ${{ github.event_name == 'pull_request' && format('npm-release-pr-{0}', github.event.pull_request.number) || 'npm-release' }}
   cancel-in-progress: false
 
 jobs:
+  pr-checks:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Test release and download logic
+        run: node --test test/release.test.ts test/download.test.ts
+      - name: Validate the release workflow
+        env:
+          ACTIONLINT_VERSION: '1.7.12'
+          ACTIONLINT_SHA256: '8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8'
+        run: |
+          archive="$RUNNER_TEMP/actionlint.tar.gz"
+          curl -fsSL --retry 3 -o "$archive" \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          printf '%s  %s\n' "$ACTIONLINT_SHA256" "$archive" | sha256sum --check
+          tar -xzf "$archive" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" .github/workflows/release.yml
+
   plan:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     outputs:
@@ -49,7 +76,7 @@ jobs:
           NPM_PACKAGE_NAME: ${{ vars.NPM_PACKAGE_NAME }}
         run: node scripts/release.ts --dry-run
       - name: Exercise the release decision before bootstrap
-        if: github.event_name == 'pull_request' || vars.NPM_PACKAGE_NAME == ''
+        if: vars.NPM_PACKAGE_NAME == ''
         run: node scripts/release.ts --dry-run --fixture
       - name: Save the verified package for publication
         if: vars.NPM_RELEASE_ENABLED == 'true' && github.ref == 'refs/heads/main' && steps.plan.outputs.actionable == 'true'

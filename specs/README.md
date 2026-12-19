@@ -35,6 +35,7 @@ Pages deployments and catalog builds are serialized by their workflow concurrenc
 | 025 | [npm documentation and React quickstart](025-npm-react-quickstart.md)          | todo   | 018                | –           |
 | 026 | [Recover from failed index loads](026-client-index-recovery.md)                | todo   | 018                | –           |
 | 027 | [Share the Traficom snapshot cache](027-shared-traficom-cache.md)              | done   | 011, 023           | –           |
+| 028 | [Run lightweight release PR checks](028-release-pr-checks.md)                  | done   | 020, 027           | –           |
 
 The manual [0.1.0 bootstrap](../RELEASING.md#published-baseline) is complete. Automated publication under 020 remains disabled until the owner enables it.
 
