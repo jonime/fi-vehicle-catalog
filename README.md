@@ -8,13 +8,13 @@ Build a make → model → first-use year picker for passenger cars in Finnish t
 
 ## Get started
 
-Install version 0.2 or newer. To try the client before that release is available, follow the [staged package instructions](examples/react-vite/README.md#test-a-repository-build).
+Install the package from npm.
 
 ```sh
-npm install fi-vehicle-catalog@^0.2.0
+npm install fi-vehicle-catalog@^0.3.0
 ```
 
-Use the package in a Vite app or a Node.js ESM project. Vite serves the matching catalog with your app and loads each make when first selected.
+Use the package in a Vite app or a Node.js 24+ ESM project. Vite serves the matching catalog with your app and loads each make when first selected.
 
 ```js
 import { createCatalogClient } from 'fi-vehicle-catalog';
@@ -28,7 +28,7 @@ const vehicle = await catalog.vehicle('Toyota', 'Corolla', 2019);
 console.log({ makes, models, years, medianLengthMm: vehicle?.dimensions.length?.median });
 ```
 
-Use the exact make and model names returned by the client, including accents and case. For the full API, see the [npm guide source](docs/package-README.md). The release process fills in the package name and version.
+Use the exact make and model names returned by the client, including accents and case. For the full API, see the [package guide on npm](https://www.npmjs.com/package/fi-vehicle-catalog#api).
 
 ## Choose a selection mode
 
