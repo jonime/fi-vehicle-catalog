@@ -6,39 +6,40 @@ This folder tracks work that needs a spec. See [when to write a spec](../AGENTS.
 
 Pages deployments and catalog builds are serialized by their workflow concurrency groups.
 
-| #   | Spec                                                                           | Status | Required           | Recommended |
-| --- | ------------------------------------------------------------------------------ | ------ | ------------------ | ----------- |
-| 001 | [`npm run check` script](001-check-script.md)                                  | done   | –                  | –           |
-| 002 | [Set the Node major with `.nvmrc`](002-node-version-file.md)                   | done   | –                  | –           |
-| 003 | [Validator for `data/*.csv` in `npm test`](003-data-validator.md)              | done   | –                  | –           |
-| 004 | [`report` script for curation progress](004-unmapped-report.md)                | done   | –                  | –           |
-| 005 | [CI sanity check on build output](005-ci-sanity-check.md)                      | done   | 004                | –           |
-| 006 | [Pin GitHub Actions and add Dependabot](006-pin-actions-dependabot.md)         | done   | –                  | –           |
-| 007 | [Formatter and `.editorconfig`](007-formatter-editorconfig.md)                 | done   | 001                | –           |
-| 008 | [Optional pre-commit hook](008-pre-commit-hook.md)                             | done   | 001                | 007         |
-| 009 | [Copy catalog build outputs into new worktrees](009-worktree-share-dist.md)    | done   | –                  | –           |
-| 010 | [Avoid reinstalling `node_modules` per worktree](010-worktree-node-modules.md) | done   | –                  | –           |
-| 011 | [Share catalog build steps between workflows](011-share-build-workflows.md)    | done   | 001, 002, 005, 006 | –           |
-| 012 | [PR build with unmapped count comment](012-pr-build-unmapped-comment.md)       | done   | 004, 005, 011      | –           |
-| 013 | [Curate `make-aliases.csv`](013-curate-make-aliases.md)                        | done   | 003, 004           | –           |
-| 014 | [Curate model display names](014-curate-model-overrides.md)                    | done   | 004, 013           | –           |
-| 015 | [Strip variant junk from model names](015-strip-variant-junk.md)               | done   | 004, 014           | –           |
-| 016 | [Recover Mercedes with missing model name](016-recover-mercedes-model.md)      | done   | –                  | 004         |
-| 017 | [Old cars missing height](017-old-cars-missing-height.md)                      | done   | –                  | 004         |
-| 018 | [Finish npm package and release process](018-npm-package-release.md)           | done   | 001                | –           |
-| 019 | [`npm audit` in CI](019-npm-audit-ci.md)                                       | done   | 018                | 006         |
-| 020 | [Automatic npm release](020-automatic-release.md)                              | done   | 002, 005, 006, 018 | –           |
-| 021 | [Handle transient GitHub Actions failures](021-actions-reliability.md)         | done   | 005, 006           | –           |
-| 022 | [PR catalog baseline artifacts](022-catalog-baseline-artifacts.md)             | done   | 004, 012           | –           |
-| 023 | [Cache Traficom for npm releases](023-npm-release-traficom-cache.md)           | done   | 020, 021           | –           |
-| 024 | [Run the PR title check on `pull_request`](024-pull-request-title-trigger.md)  | done   | –                  | –           |
-| 025 | [npm documentation and React quickstart](025-npm-react-quickstart.md)          | done   | 018                | –           |
-| 026 | [Recover from failed index loads](026-client-index-recovery.md)                | done   | 018                | –           |
-| 027 | [Share the Traficom snapshot cache](027-shared-traficom-cache.md)              | done   | 011, 023           | –           |
-| 028 | [Run lightweight release PR checks](028-release-pr-checks.md)                  | done   | 020, 027           | –           |
-| 029 | [Wait for npm registry verification](029-npm-registry-verification-wait.md)    | done   | 020                | –           |
-| 030 | [Group GitHub release notes](030-group-github-release-notes.md)                | done   | 020                | –           |
-| 031 | [Load bundled catalog data automatically](031-bundled-catalog-loader.md)       | done   | 025, 026           | –           |
+| #   | Spec                                                                            | Status | Required           | Recommended |
+| --- | ------------------------------------------------------------------------------- | ------ | ------------------ | ----------- |
+| 001 | [`npm run check` script](001-check-script.md)                                   | done   | –                  | –           |
+| 002 | [Set the Node major with `.nvmrc`](002-node-version-file.md)                    | done   | –                  | –           |
+| 003 | [Validator for `data/*.csv` in `npm test`](003-data-validator.md)               | done   | –                  | –           |
+| 004 | [`report` script for curation progress](004-unmapped-report.md)                 | done   | –                  | –           |
+| 005 | [CI sanity check on build output](005-ci-sanity-check.md)                       | done   | 004                | –           |
+| 006 | [Pin GitHub Actions and add Dependabot](006-pin-actions-dependabot.md)          | done   | –                  | –           |
+| 007 | [Formatter and `.editorconfig`](007-formatter-editorconfig.md)                  | done   | 001                | –           |
+| 008 | [Optional pre-commit hook](008-pre-commit-hook.md)                              | done   | 001                | 007         |
+| 009 | [Copy catalog build outputs into new worktrees](009-worktree-share-dist.md)     | done   | –                  | –           |
+| 010 | [Avoid reinstalling `node_modules` per worktree](010-worktree-node-modules.md)  | done   | –                  | –           |
+| 011 | [Share catalog build steps between workflows](011-share-build-workflows.md)     | done   | 001, 002, 005, 006 | –           |
+| 012 | [PR build with unmapped count comment](012-pr-build-unmapped-comment.md)        | done   | 004, 005, 011      | –           |
+| 013 | [Curate `make-aliases.csv`](013-curate-make-aliases.md)                         | done   | 003, 004           | –           |
+| 014 | [Curate model display names](014-curate-model-overrides.md)                     | done   | 004, 013           | –           |
+| 015 | [Strip variant junk from model names](015-strip-variant-junk.md)                | done   | 004, 014           | –           |
+| 016 | [Recover Mercedes with missing model name](016-recover-mercedes-model.md)       | done   | –                  | 004         |
+| 017 | [Old cars missing height](017-old-cars-missing-height.md)                       | done   | –                  | 004         |
+| 018 | [Finish npm package and release process](018-npm-package-release.md)            | done   | 001                | –           |
+| 019 | [`npm audit` in CI](019-npm-audit-ci.md)                                        | done   | 018                | 006         |
+| 020 | [Automatic npm release](020-automatic-release.md)                               | done   | 002, 005, 006, 018 | –           |
+| 021 | [Handle transient GitHub Actions failures](021-actions-reliability.md)          | done   | 005, 006           | –           |
+| 022 | [PR catalog baseline artifacts](022-catalog-baseline-artifacts.md)              | done   | 004, 012           | –           |
+| 023 | [Cache Traficom for npm releases](023-npm-release-traficom-cache.md)            | done   | 020, 021           | –           |
+| 024 | [Run the PR title check on `pull_request`](024-pull-request-title-trigger.md)   | done   | –                  | –           |
+| 025 | [npm documentation and React quickstart](025-npm-react-quickstart.md)           | done   | 018                | –           |
+| 026 | [Recover from failed index loads](026-client-index-recovery.md)                 | done   | 018                | –           |
+| 027 | [Share the Traficom snapshot cache](027-shared-traficom-cache.md)               | done   | 011, 023           | –           |
+| 028 | [Run lightweight release PR checks](028-release-pr-checks.md)                   | done   | 020, 027           | –           |
+| 029 | [Wait for npm registry verification](029-npm-registry-verification-wait.md)     | done   | 020                | –           |
+| 030 | [Group GitHub release notes](030-group-github-release-notes.md)                 | done   | 020                | –           |
+| 031 | [Load bundled catalog data automatically](031-bundled-catalog-loader.md)        | done   | 025, 026           | –           |
+| 032 | [Optional model families and flexible vehicle selection](032-model-families.md) | todo   | 018, 031           | –           |
 
 The manual [0.1.0 bootstrap](../RELEASING.md#published-baseline) is complete. The owner controls automated publication under 020 through `NPM_RELEASE_ENABLED`.
 
