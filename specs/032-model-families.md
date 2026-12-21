@@ -2,7 +2,7 @@
 
 ## Status
 
-todo
+done
 
 ## Problem / motivation
 
@@ -175,21 +175,21 @@ Legal maximum mass       …
 
 ## Acceptance criteria
 
-- [ ] Existing `createCatalogClient()` consumers continue working unchanged.
-- [ ] All three selection modes are supported and documented.
-- [ ] BMW and Mercedes-Benz have reviewed family mappings.
-- [ ] BMW family selection reduces initial choices by at least 75% against the same snapshot.
-- [ ] Every existing model remains accessible individually.
-- [ ] Unmapped models remain selectable in every mode.
-- [ ] Manufacturers without mappings require no consumer-specific handling.
-- [ ] Distinct identifiable body styles remain separate.
-- [ ] Family statistics use underlying vehicle measurements.
-- [ ] Existing model statistics and vehicle totals remain unchanged.
-- [ ] Year-filtered variant lists contain only available models.
-- [ ] Generated types and the bundled package support the new API.
-- [ ] The interactive demo demonstrates all three flows.
-- [ ] Catalog size and selection counts are reported before and after implementation.
-- [ ] Project decisions document optional family grouping while preserving individual variants.
+- [x] Existing `createCatalogClient()` consumers continue working unchanged.
+- [x] All three selection modes are supported and documented.
+- [x] BMW and Mercedes-Benz have reviewed family mappings.
+- [x] BMW family selection reduces initial choices by at least 75% against the same snapshot.
+- [x] Every existing model remains accessible individually.
+- [x] Unmapped models remain selectable in every mode.
+- [x] Manufacturers without mappings require no consumer-specific handling.
+- [x] Distinct identifiable body styles remain separate.
+- [x] Family statistics use underlying vehicle measurements.
+- [x] Existing model statistics and vehicle totals remain unchanged.
+- [x] Year-filtered variant lists contain only available models.
+- [x] Generated types and the bundled package support the new API.
+- [x] The interactive demo demonstrates all three flows.
+- [x] Catalog size and selection counts are reported before and after implementation.
+- [x] Project decisions document optional family grouping while preserving individual variants.
 
 ## Out of scope
 
@@ -225,6 +225,28 @@ Add automated tests covering the following cases.
 - Loading older catalogs without family metadata.
 
 Compare generated catalogs using the same Traficom snapshot and build settings. Check model/year statistics and vehicle totals for equality. Report catalog sizes and initial choice counts for both makes, including standalone models. With 266 BMW models, a 75% reduction allows at most 66 choices. Manually verify all three demo flows.
+
+## Verification results
+
+Compared with main at `55b9fb2` using the September 30, 2026 Traficom snapshot, `MIN_YEAR=1950`, and `MIN_VEHICLES=10`. The builds had identical statistics for all 9,902 model/year entries and the same 2,613,638 vehicles. The curation worklist and the split index's make summaries matched.
+
+| Make          | Individual choices | Family choices | Mapped families | Standalone choices |
+| ------------- | -----------------: | -------------: | --------------: | -----------------: |
+| BMW           |                266 |             39 |              31 |                  8 |
+| Mercedes-Benz |                406 |             55 |              33 |                 22 |
+
+BMW family selection reduced initial choices by 85.3%. The family choices retain BMW Active Tourer, Gran Tourer, Compact, and dedicated M models, as well as Mercedes-Benz All-Terrain and GLE Coupé. The mappings use body-style distinctions identifiable in the published names.
+
+| Uncompressed JSON       | Before (bytes) | After (bytes) |
+| ----------------------- | -------------: | ------------: |
+| Full catalog            |      3,969,042 |     4,278,583 |
+| Split catalog and index |      3,973,629 |     4,283,170 |
+| BMW make file           |        537,829 |       687,156 |
+| Mercedes-Benz make file |        691,165 |       851,379 |
+
+In the demo, the 2018 BMW 3 Series showed 1,263 vehicles in family mode. Refining to the 320d xDrive showed the same 200 vehicles as individual and hybrid mode. Hybrid mode also selected the standalone BMW M3 automatically and hid the variant selector.
+
+The catalog sanity check, Node package smoke test, and four packaged React + Vite browser tests passed. The browser suite used the locally installed Chromium because the Cloud network blocked the Playwright download.
 
 ## Depends on
 

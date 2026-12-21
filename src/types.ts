@@ -17,11 +17,18 @@ export interface YearEntry {
 }
 export interface ModelEntry {
   name: string;
+  family?: string;
+  years: YearEntry[];
+}
+export interface FamilyEntry {
+  name: string;
+  models: string[];
   years: YearEntry[];
 }
 export interface MakeEntry {
   name: string;
   models: ModelEntry[];
+  families?: FamilyEntry[];
 }
 
 export interface CatalogSource {

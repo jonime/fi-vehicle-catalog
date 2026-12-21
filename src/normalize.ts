@@ -13,6 +13,7 @@ export interface Mappings {
   modelOverrides: Map<string, string>;
   /** Canonical make -> ordered rules that rewrite the model key. */
   modelRules: Map<string, ModelRule[]>;
+  modelFamilies: Map<string, Map<string, string>>;
 }
 
 const stripAccents = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '');
@@ -61,6 +62,8 @@ export function parseMappings(files: Record<string, string>): Mappings {
   const overrides = rows('model-overrides.csv', ['make', 'key', 'model']);
   const excluded = rows('excluded-makes.csv', ['make', 'reason']);
   const rules = rows('model-rules.csv', ['make', 'pattern', 'replacement', 'targetMake']);
+  const familyFile = 'model-families.csv';
+  const families = rows(familyFile, ['make', 'model', 'family']);
   const fail = (file: string, row: CsvRow, message: string): never => {
     throw new Error(`${file}:${row.line}: ${message}`);
   };
@@ -108,11 +111,34 @@ export function parseMappings(files: Record<string, string>): Mappings {
     list.push({ re: re!, replacement, targetMake: targetMake || undefined });
     modelRules.set(make, list);
   }
-  return { makeAliases, modelOverrides, excludedMakes, modelRules };
+  const modelFamilies = new Map<string, Map<string, string>>();
+  const modelNames = new Map<string, CsvRow>();
+  const familyNames = new Map<string, string>();
+  for (const row of families) {
+    const [make, model, family] = row.fields;
+    checkMake(familyFile, row, make);
+    const modelId = `${make}|${modelKey(model)}`;
+    const familyId = `${make}|${modelKey(family)}`;
+    if (modelNames.has(modelId)) fail(familyFile, row, 'duplicate or conflicting model mapping');
+    const previous = familyNames.get(familyId);
+    if (previous && previous !== family) fail(familyFile, row, `family spelling conflicts with ${previous}`);
+    modelNames.set(modelId, row);
+    familyNames.set(familyId, family);
+    const models = modelFamilies.get(make) ?? new Map<string, string>();
+    models.set(model, family);
+    modelFamilies.set(make, models);
+  }
+  for (const [id, row] of modelNames) {
+    const family = familyNames.get(id);
+    if (family && (row.fields[1] !== family || row.fields[2] !== family)) {
+      fail(familyFile, row, `model name conflicts with family ${family}`);
+    }
+  }
+  return { makeAliases, modelOverrides, excludedMakes, modelRules, modelFamilies };
 }
 
 export function loadMappings(dir: string): Mappings {
-  const names = ['make-aliases.csv', 'model-overrides.csv', 'excluded-makes.csv', 'model-rules.csv'];
+  const names = ['make-aliases.csv', 'model-overrides.csv', 'excluded-makes.csv', 'model-rules.csv', 'model-families.csv'];
   return parseMappings(Object.fromEntries(names.map((name) => [name, readFileSync(`${dir}/${name}`, 'utf8')])));
 }
 

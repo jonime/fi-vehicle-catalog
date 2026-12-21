@@ -26,17 +26,43 @@ const vehicle = await catalog.vehicle('Toyota', 'Corolla', 2019);
 console.log({ makes, models, years, medianLengthMm: vehicle?.dimensions.length?.median });
 ```
 
+## Choose a selection mode
+
+`createCatalogClient()` defaults to individual models. Pass `selection: 'family'` for family statistics or `selection: 'hybrid'` to select a family and year before choosing a variant.
+
+```js
+const individual = createCatalogClient();
+const modelResult = await individual.vehicle('BMW', '320d xDrive', 2018);
+
+const family = createCatalogClient({ selection: 'family' });
+const families = await family.models('BMW');
+const familyResult = await family.vehicle('BMW', '3 Series', 2018);
+
+const hybrid = createCatalogClient({ selection: 'hybrid' });
+const variants = await hybrid.variants('BMW', '3 Series', 2018);
+const selectedVariant = variants.length === 1 ? variants[0] : undefined;
+// When several variants are available, let the user choose one.
+const variantResult = selectedVariant ? await hybrid.variant('BMW', selectedVariant, 2018) : undefined;
+```
+
+In family and hybrid modes, `models()` offers families and standalone models, and `years()` and `vehicle()` return statistics for that choice. Without a year, `variants()` lists all family members. With a year, it lists the variants available that year. Standalone models, including those for makes without mappings, appear as one-member families in every mode.
+
+Family statistics pool the observed measurements from variants published for the selected year. Compare a measurement's `min` and `max` with your own size or weight limit. If the range straddles the limit, ask for a variant or a vehicle-specific measurement. Even a range entirely below a limit describes the observed sample only. Confirm the individual vehicle's measurement when a hard limit matters.
+
 ## API
 
-| API                          | Result or option                                                        |
-| ---------------------------- | ----------------------------------------------------------------------- |
-| `createCatalogClient()`      | Creates a reusable client with its own index and make caches.           |
-| `index()`                    | Index with make summaries, generation time, and source metadata.        |
-| `makes()`                    | Make names.                                                             |
-| `make(make)`                 | The make entry with models and years, or `undefined`.                   |
-| `models(make)`               | Model names, or an empty array for an unknown make.                     |
-| `years(make, model)`         | First-use year entries, or an empty array for an unknown make or model. |
-| `vehicle(make, model, year)` | The matching year entry, or `undefined`.                                |
+| API                             | Result or option                                                      |
+| ------------------------------- | --------------------------------------------------------------------- |
+| `createCatalogClient(options?)` | Creates a reusable client. `selection` defaults to `model`.           |
+| `index()`                       | Index with make summaries, generation time, and source metadata.      |
+| `makes()`                       | Make names.                                                           |
+| `make(make)`                    | The make entry with models and years, or `undefined`.                 |
+| `models(make)`                  | Selection names for the configured mode, or an empty array.           |
+| `years(make, model)`            | First-use year entries for the selection, or an empty array.          |
+| `vehicle(make, model, year)`    | The matching selection's year entry, or `undefined`.                  |
+| `families(make)`                | Family and standalone model names in every mode.                      |
+| `variants(make, family, year?)` | Individual models in a family, optionally filtered by first-use year. |
+| `variant(make, model, year)`    | Statistics for the exact individual model and year, or `undefined`.   |
 
 Pass the exact make and model names returned by the catalog, including case, spacing, and accents. A data load failure rejects the affected promise. Handle those errors separately from an empty result.
 

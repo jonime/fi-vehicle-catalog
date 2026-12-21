@@ -2,9 +2,9 @@ import { Readable } from 'node:stream';
 import { parse } from 'csv-parse';
 import { recoverMercedesVariant } from './mercedes.ts';
 import { clean, type Dim } from './plausible.ts';
-import type { MakeEntry, YearEntry } from './types.ts';
+import type { FamilyEntry, MakeEntry, YearEntry } from './types.ts';
 
-export type { DimStats, YearEntry, ModelEntry, MakeEntry } from './types.ts';
+export type { DimStats, YearEntry, ModelEntry, MakeEntry, FamilyEntry } from './types.ts';
 import {
   canonicalModel,
   cleanDisplay,
@@ -32,6 +32,16 @@ const COLS: Record<Dim, string> = {
 const CLASSES = new Set(['M1', 'M1G']);
 // ISO 3833 body types: SA motor caravan, SC ambulance, SD hearse
 const EXCLUDED_BODY_TYPES = new Set(['SA', 'SC', 'SD']);
+
+interface Measurements {
+  n: number;
+  vals: Record<Dim, number[]>;
+}
+
+interface FamilyGroups {
+  models: Set<string>;
+  years: Map<number, Measurements[]>;
+}
 
 interface Group {
   make: string;
@@ -117,6 +127,27 @@ function emptyVals(): Record<Dim, number[]> {
   return Object.fromEntries(DIMS.map((d) => [d, []])) as unknown as Record<Dim, number[]>;
 }
 
+function summarize(year: number, { n, vals }: Measurements): YearEntry {
+  const dimensions: YearEntry['dimensions'] = {};
+  for (const d of DIMS) {
+    const values = vals[d].sort((a, b) => a - b);
+    if (values.length) dimensions[d] = { median: median(values), min: values[0], max: values[values.length - 1], n: values.length };
+  }
+  return { year, vehicles: n, complete: CORE_DIMS.every((d) => dimensions[d]), dimensions };
+}
+
+function summarizeFamilyYear(year: number, members: Measurements[]): YearEntry {
+  // Pool the individual valid measurements from published groups.
+  const pooled = { n: 0, vals: emptyVals() };
+  for (const member of members) {
+    pooled.n += member.n;
+    for (const d of DIMS) for (const v of member.vals[d]) pooled.vals[d].push(v);
+  }
+  return summarize(year, pooled);
+}
+
+const compareNames = (a: string, b: string) => a.localeCompare(b, 'fi', { numeric: true });
+
 function resolveMake(mk: string, raw: Map<string, number>, maps: Mappings): string {
   const alias = maps.makeAliases.get(mk);
   if (alias) return alias;
@@ -182,31 +213,62 @@ function finalize(
   }
 
   const byMake = new Map<string, Map<string, YearEntry[]>>();
+  const familyGroups = new Map<string, Map<string, FamilyGroups>>();
   let kept = 0;
   const publishedByKey = new Map<string, number>();
   for (const m of merged.values()) {
     if (m.n < opts.minVehicles) continue;
     for (const [key, count] of m.keys) publishedByKey.set(key, (publishedByKey.get(key) ?? 0) + count);
-    const dimensions: YearEntry['dimensions'] = {};
-    for (const d of DIMS) {
-      const v = m.vals[d].sort((a, b) => a - b);
-      if (v.length) dimensions[d] = { median: median(v), min: v[0], max: v[v.length - 1], n: v.length };
-    }
     const models = byMake.get(m.make) ?? new Map<string, YearEntry[]>();
     const years = models.get(m.model) ?? [];
-    years.push({ year: m.year, vehicles: m.n, complete: CORE_DIMS.every((d) => dimensions[d]), dimensions });
+    years.push(summarize(m.year, m));
     models.set(m.model, years);
     byMake.set(m.make, models);
+
+    const family = maps.modelFamilies.get(m.make)?.get(m.model);
+    if (family) {
+      const byFamily = familyGroups.get(m.make) ?? new Map<string, FamilyGroups>();
+      const group = byFamily.get(family) ?? { models: new Set<string>(), years: new Map<number, Measurements[]>() };
+      group.models.add(m.model);
+      const members = group.years.get(m.year) ?? [];
+      members.push(m);
+      group.years.set(m.year, members);
+      byFamily.set(family, group);
+      familyGroups.set(m.make, byFamily);
+    }
     kept++;
   }
   const makes: MakeEntry[] = [...byMake.entries()]
     .sort((a, b) => a[0].localeCompare(b[0], 'fi'))
-    .map(([name, models]) => ({
-      name,
-      models: [...models.entries()]
-        .sort((a, b) => a[0].localeCompare(b[0], 'fi', { numeric: true }))
-        .map(([mn, years]) => ({ name: mn, years: years.sort((a, b) => a.year - b.year) })),
-    }));
+    .map(([name, models]) => {
+      const mapping = maps.modelFamilies.get(name);
+      const groups = familyGroups.get(name);
+      const familyNames = new Map([...(groups?.keys() ?? [])].map((family) => [modelKey(family), family]));
+      const make: MakeEntry = {
+        name,
+        models: [...models.entries()]
+          .sort(([a], [b]) => compareNames(a, b))
+          .map(([model, years]) => {
+            const family = mapping?.get(model);
+            const collision = familyNames.get(modelKey(model));
+            if (collision && (collision !== model || collision !== family)) {
+              throw new Error(`model-families.csv: ${name} family ${collision} conflicts with published model ${model}`);
+            }
+            return { name: model, ...(family ? { family } : {}), years: years.sort((a, b) => a.year - b.year) };
+          }),
+      };
+      if (groups) {
+        const families: FamilyEntry[] = [...groups.entries()]
+          .sort(([a], [b]) => compareNames(a, b))
+          .map(([family, group]) => ({
+            name: family,
+            models: [...group.models].sort(compareNames),
+            years: [...group.years.entries()].sort(([a], [b]) => a - b).map(([year, members]) => summarizeFamilyYear(year, members)),
+          }));
+        make.families = families;
+      }
+      return make;
+    });
   for (const u of unmapped) u.catalogVehicles = publishedByKey.get(`${u.make}\t${u.key}`) ?? 0;
   const keptUnmapped = unmapped.sort((a, b) => b.vehicles - a.vehicles);
   return { makes, unmapped: keptUnmapped, stats: { ...stats, combinationsKept: kept } };

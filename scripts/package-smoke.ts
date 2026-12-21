@@ -46,7 +46,7 @@ try {
   assert.doesNotMatch(readme, /\{\{(?:name|version|sourceCommit)\}\}/);
   const consumerSource = `
 import assert from 'node:assert/strict';
-import { createCatalogClient, type YearEntry } from ${JSON.stringify(name)};
+import { createCatalogClient, type CatalogClientOptions, type FamilyEntry, type YearEntry } from ${JSON.stringify(name)};
 const make: string = ${JSON.stringify(index.makes[0]?.name)};
 const expectedModels = ${JSON.stringify(index.makes[0]?.models)};
 const client = createCatalogClient();
@@ -55,6 +55,18 @@ const models = await client.models(make);
 assert.equal(models.length, expectedModels);
 const [entry]: YearEntry[] = await client.years(make, models[0]);
 assert.ok(entry.vehicles > 0);
+const options: CatalogClientOptions = { selection: 'hybrid' };
+const hybrid = createCatalogClient(options);
+const hybridMake = (await hybrid.makes()).includes('BMW') ? 'BMW' : make;
+const choices = await hybrid.models(hybridMake);
+assert.deepEqual(choices, await hybrid.families(hybridMake));
+assert.ok(choices.length > 0);
+const families: FamilyEntry[] = (await hybrid.make(hybridMake))?.families ?? [];
+if (hybridMake === 'BMW') assert.ok(families.some(({ name }) => name === '3 Series'));
+const familyName = families[0]?.name ?? choices[0];
+const [year] = await hybrid.years(hybridMake, familyName);
+const [variant] = await hybrid.variants(hybridMake, familyName, year.year);
+assert.ok((await hybrid.variant(hybridMake, variant, year.year))?.vehicles);
 `;
   writeFileSync(join(consumer, 'smoke.ts'), consumerSource);
   // Use the repository toolchain for checks but resolve the client from the isolated install.
