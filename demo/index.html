@@ -18,10 +18,17 @@
         margin: 1rem 0 0.25rem;
         font-weight: 600;
       }
-      select {
+      select,
+      button {
         font: inherit;
         padding: 0.4rem;
-        min-width: 16rem;
+        max-width: 100%;
+      }
+      select {
+        min-width: min(16rem, 100%);
+      }
+      #refine {
+        margin-top: 1rem;
       }
       table {
         border-collapse: collapse;
@@ -47,6 +54,12 @@
   <body>
     <h1>Finnish vehicle catalog</h1>
     <p class="muted">Passenger car dimensions by make, model and year of first use.</p>
+    <label for="mode">Selection mode</label>
+    <select id="mode">
+      <option value="model">Individual models</option>
+      <option value="family">Model families</option>
+      <option value="hybrid">Families with variants</option>
+    </select>
     <label for="make">Make</label>
     <select id="make" disabled>
       <option>Loading…</option>
@@ -55,7 +68,12 @@
     <select id="model" disabled></select>
     <label for="year">Year</label>
     <select id="year" disabled></select>
-    <div id="result"></div>
+    <div id="variant-field" hidden>
+      <label for="variant">Exact variant</label>
+      <select id="variant" disabled></select>
+    </div>
+    <div id="result" aria-live="polite"></div>
+    <button id="refine" type="button" hidden>Specify exact variant</button>
     <p><small id="meta"></small></p>
     <script type="module" src="main.js"></script>
   </body>

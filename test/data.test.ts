@@ -6,6 +6,7 @@ const valid = () => ({
   'make-aliases.csv': 'key,make\nTOYOTA,Toyota\n',
   'model-overrides.csv': 'make,key,model\nToyota,QASHQAI+2,Qashqai+2\n',
   'excluded-makes.csv': 'make,reason\nExcluded,reason\n',
+  'model-families.csv': 'make,model,family\nToyota,Example,Family\n',
   'model-rules.csv': 'make,pattern,replacement,targetMake\nToyota, OLD,,\nToyota,^NEW,FINAL,\n',
 });
 
@@ -29,6 +30,10 @@ test('mapping validation reports file and line', () => {
     ['model-rules.csv', 'make,pattern,replacement,targetMake\nToyota,[,,\n', /:2:.*regular expression/],
     ['model-rules.csv', 'make,pattern,replacement,targetMake\nToyota,ABC,,Excluded\n', /:2:.*excluded/],
     ['model-rules.csv', 'make,pattern,replacement,targetMake\nTOYOTA,ABC,,\n', /:2:.*conflicts/],
+    ['model-families.csv', 'make,model,family\nToyota,Solo,Runner\nToyota,SOLO,Other\n', /:3:.*conflicting/],
+    ['model-families.csv', 'make,model,family\nToyota,A,Runner\nToyota,B,RUNNER\n', /:3:.*spelling/],
+    ['model-families.csv', 'make,model,family\nToyota,A,Runner\nToyota,Runner,Other\n', /:3:.*conflicts/],
+    ['model-families.csv', 'make,model,family\nTOYOTA,A,Runner\n', /:2:.*conflicts/],
   ];
   for (const [file, contents, error] of cases) {
     assert.throws(

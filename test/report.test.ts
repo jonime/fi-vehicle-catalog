@@ -33,6 +33,7 @@ test('keeps individual unmapped keys when display names merge into a published g
   try {
     writeFileSync(join(dir, 'make-aliases.csv'), 'key,make\n');
     writeFileSync(join(dir, 'excluded-makes.csv'), 'make,reason\n');
+    writeFileSync(join(dir, 'model-families.csv'), 'make,model,family\n');
     writeFileSync(join(dir, 'model-rules.csv'), 'make,pattern,replacement,targetMake\n');
     writeFileSync(join(dir, 'model-overrides.csv'), 'make,key,model\nExample,OTHER,FOO\n');
     const header = 'ajoneuvoluokka;korityyppi;merkkiSelvakielinen;kayttoonottopvm;kaupallinenNimi\n';
