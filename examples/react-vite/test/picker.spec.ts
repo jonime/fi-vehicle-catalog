@@ -64,6 +64,7 @@ test('loads only the index and selected makes, then resets dependent selections'
   await expect(yearSelect).toBeDisabled();
   await expect(modelSelect).toBeEnabled();
   expect(requests).toEqual([indexPath, makePath, secondPath]);
+  expect(Object.keys(manifest).some((source) => source.endsWith('/data/selector.json'))).toBe(false);
   expect(externalRequests).toEqual([]);
 });
 

@@ -9,16 +9,18 @@ const index: CatalogIndex = {
   source,
   makes: [{ name: 'Toyota', file: 'makes/toyota.json', models: 1, vehicles: 10 }],
 };
-const readMake = () => Buffer.from('{"name":"Toyota"}');
+const readFile = (file: string) => Buffer.from(file === 'selector.json' ? '[{"name":"Toyota","models":["Corolla"]}]' : '{"name":"Toyota"}');
 
 test('package data digest ignores volatile metadata and detects changed input or catalog files', () => {
-  const original = packageDataHash('archive-a', index, readMake);
+  const original = packageDataHash('archive-a', index, readFile);
   assert.match(original, /^v1:[a-f\d]{64}$/);
-  assert.equal(packageDataHash('archive-a', { ...index, generatedAt: '2026-10-02', source: { ...source, size: 2048 } }, readMake), original);
-  assert.notEqual(packageDataHash('archive-b', index, readMake), original);
-  assert.notEqual(
-    packageDataHash('archive-a', index, () => Buffer.from('{"name":"Changed"}')),
-    original,
-  );
-  assert.notEqual(packageDataHash('archive-a', { ...index, makes: [{ ...index.makes[0], vehicles: 11 }] }, readMake), original);
+  assert.equal(packageDataHash('archive-a', { ...index, generatedAt: '2026-10-02', source: { ...source, size: 2048 } }, readFile), original);
+  assert.notEqual(packageDataHash('archive-b', index, readFile), original);
+  for (const changed of ['makes/toyota.json', 'selector.json']) {
+    assert.notEqual(
+      packageDataHash('archive-a', index, (file) => (file === changed ? Buffer.concat([readFile(file), Buffer.from(' ')]) : readFile(file))),
+      original,
+    );
+  }
+  assert.notEqual(packageDataHash('archive-a', { ...index, makes: [{ ...index.makes[0], vehicles: 11 }] }, readFile), original);
 });

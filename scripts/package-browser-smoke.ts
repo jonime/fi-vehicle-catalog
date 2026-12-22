@@ -28,7 +28,7 @@ try {
 
   // Release planning can stage the package under a different npm name.
   if (name !== 'fi-vehicle-catalog') {
-    for (const file of ['test/picker.spec.ts', 'src/VehiclePicker.tsx']) {
+    for (const file of ['test/picker.spec.ts', 'test/selector.spec.ts', 'test/fixtures/selector/index.html', 'src/VehiclePicker.tsx']) {
       const path = join(consumer, file);
       writeFileSync(path, readFileSync(path, 'utf8').replaceAll('fi-vehicle-catalog', name));
     }
@@ -37,6 +37,7 @@ try {
 
   run('run', 'typecheck');
   run('run', 'build', '--', '--base', '/shop/', '--manifest');
+  run('run', 'build', '--', 'test/fixtures/selector', '--base', '/shop/selector/', '--outDir', join(consumer, 'dist', 'selector'), '--manifest');
   const systemDeps = process.argv.includes('--with-deps') ? ['--with-deps'] : [];
   run('exec', '--', 'playwright', 'install', ...systemDeps, '--only-shell', 'chromium');
   run('run', 'test:browser');

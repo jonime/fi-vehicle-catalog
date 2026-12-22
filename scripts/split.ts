@@ -1,7 +1,8 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { familyNames } from '../src/client.ts';
 import type { Catalog, CatalogIndex } from '../src/types.ts';
 
-/** Splits dist/catalog.json into dist/data/index.json + dist/data/makes/<slug>.json */
+/** Writes the catalog index, per-make data and compact selector to dist/data. */
 const catalog: Catalog = JSON.parse(readFileSync('dist/catalog.json', 'utf8'));
 const OUT = 'dist/data';
 rmSync(OUT, { recursive: true, force: true });
@@ -32,4 +33,11 @@ const index: CatalogIndex = {
   }),
 };
 writeFileSync(`${OUT}/index.json`, JSON.stringify(index));
+const selector = catalog.makes.map((make) => {
+  const models = make.models.map(({ name }) => name);
+  const families = familyNames(make);
+  const sameChoices = models.length === families.length && models.every((model, index) => model === families[index]);
+  return sameChoices ? { name: make.name, models } : { name: make.name, models, families };
+});
+writeFileSync(`${OUT}/selector.json`, JSON.stringify(selector));
 console.log(`Wrote ${index.makes.length} make files to ${OUT}`);

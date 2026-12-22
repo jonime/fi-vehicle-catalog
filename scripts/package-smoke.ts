@@ -23,6 +23,7 @@ const expected = [
   'client/catalog-loader.js',
   'client/types.d.ts',
   'data/index.json',
+  'data/selector.json',
   ...index.makes.map(({ file }) => `data/${file}`),
 ].sort();
 
@@ -40,6 +41,7 @@ try {
     cwd: consumer,
     stdio: 'inherit',
   });
+  assert.deepEqual(readFileSync(join(consumer, 'node_modules', name, 'data/selector.json')), readFileSync('dist/data/selector.json'));
   const readme = readFileSync(join(consumer, 'node_modules', name, 'README.md'), 'utf8');
   assert.ok(readme.includes(`npm install ${name}@${version}`));
   assert.ok(readme.includes('createCatalogClient()'));
@@ -47,10 +49,19 @@ try {
   const consumerSource = `
 import assert from 'node:assert/strict';
 import { createCatalogClient, type CatalogClientOptions, type FamilyEntry, type YearEntry } from ${JSON.stringify(name)};
+import selector from ${JSON.stringify(name + '/data/selector.json')} with { type: 'json' };
 const make: string = ${JSON.stringify(index.makes[0]?.name)};
 const expectedModels = ${JSON.stringify(index.makes[0]?.models)};
 const client = createCatalogClient();
 assert.ok((await client.makes()).includes(make));
+const familyClient = createCatalogClient({ selection: 'family' });
+assert.deepEqual(selector.map(({ name }) => name), await client.makes());
+for (const entry of selector) {
+  const models = await client.models(entry.name);
+  const families = await familyClient.models(entry.name);
+  const sameChoices = models.length === families.length && models.every((model, i) => model === families[i]);
+  assert.deepEqual(entry, sameChoices ? { name: entry.name, models } : { name: entry.name, models, families });
+}
 const models = await client.models(make);
 assert.equal(models.length, expectedModels);
 const [entry]: YearEntry[] = await client.years(make, models[0]);

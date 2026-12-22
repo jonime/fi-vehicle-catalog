@@ -19,6 +19,12 @@ export interface CatalogClient {
   make(make: string): Promise<MakeEntry | undefined>;
 }
 
+export function familyNames(entry: MakeEntry): string[] {
+  const names = new Set(entry.families?.map((family) => family.name));
+  for (const model of entry.models) if (!model.family) names.add(model.name);
+  return [...names].sort((a, b) => a.localeCompare(b, 'fi', { numeric: true }));
+}
+
 /** Per-make files are loaded lazily and cached, so a shop only downloads the makes its users pick. */
 export function createClient(load: (file: string) => Promise<unknown>, { selection = 'model' }: CatalogClientOptions = {}): CatalogClient {
   let indexP: Promise<CatalogIndex> | undefined;
@@ -52,10 +58,7 @@ export function createClient(load: (file: string) => Promise<unknown>, { selecti
     family(entry, name)?.years ?? entry.models.find((m) => !m.family && m.name === name)?.years ?? [];
   const families = async (mk: string) => {
     const entry = await make(mk);
-    if (!entry) return [];
-    const names = new Set(entry.families?.map((f) => f.name));
-    for (const m of entry.models) if (!m.family) names.add(m.name);
-    return [...names].sort((a, b) => a.localeCompare(b, 'fi', { numeric: true }));
+    return entry ? familyNames(entry) : [];
   };
   const years = async (mk: string, name: string) => {
     if (selection === 'model') return (await model(mk, name))?.years ?? [];

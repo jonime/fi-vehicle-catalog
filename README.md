@@ -53,6 +53,28 @@ In family and hybrid modes, `models()` offers families and standalone models, an
 
 Family statistics pool the observed measurements from variants published for the selected year. Compare a measurement's `min` and `max` with your own size or weight limit. If the range straddles the limit, ask for a variant or a vehicle-specific measurement. Even a range entirely below a limit describes the observed sample only. Confirm the individual vehicle's measurement when a hard limit matters.
 
+## Make and model dropdowns
+
+With package versions that include `data/selector.json`, import the compact selector in Vite or a Node.js 24+ ESM project. It contains the published names for all makes, so switching makes or selection modes takes no further data requests.
+
+```js
+import selector from 'fi-vehicle-catalog/data/selector.json' with { type: 'json' };
+
+const makes = selector.map(({ name }) => name);
+function modelsFor(make, selection = 'model') {
+  const entry = selector.find(({ name }) => name === make);
+  if (!entry) return [];
+  return selection === 'family' ? (entry.families ?? entry.models) : entry.models;
+}
+
+modelsFor('BMW'); // Includes 320d xDrive
+modelsFor('BMW', 'family'); // Includes 3 Series
+```
+
+Populate the make dropdown from `makes` and the model dropdown from `modelsFor(make, selection)`. Clear the selected model whenever the make or selection mode changes. The npm install still includes the full catalog.
+
+For static hosting, copy `node_modules/fi-vehicle-catalog/data/selector.json` into your site's public files and load it once. Display the credit below where you use the data and retain the source details from the package's `ATTRIBUTION.md`.
+
 ## How to read the data
 
 - **Year** means the year of first use recorded in the Finnish vehicle register. The catalog groups passenger cars (M1 and M1G) by make, model, and first-use year. Each published group has at least 10 vehicles.
