@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Make and model selector fixture</title>
+  </head>
+  <body>
+    <label
+      >Make
+      <select id="make"></select
+    ></label>
+    <label for="make">Make</label>
+    <select id="make"></select>
+    <label for="selection">Selection</label>
+    <select id="selection">
+      <option value="model">Model</option>
+      <option value="family">Family</option>
+    </select>
+    <label for="model">Model</label>
+    <select id="model"></select>
+
+    <script type="module">
+      import selector from 'fi-vehicle-catalog/data/selector.json' with { type: 'json' };
+
+      const make = document.querySelector('#make');
+      const selection = document.querySelector('#selection');
+      const model = document.querySelector('#model');
+      make.replaceChildren(new Option('Choose a make', ''), ...selector.map(({ name }) => new Option(name, name)));
+
+      function updateModels() {
+        const entry = selector.find(({ name }) => name === make.value);
+        const names = selection.value === 'family' ? (entry?.families ?? entry?.models) : entry?.models;
+        model.replaceChildren(new Option('Choose a model', ''), ...(names ?? []).map((name) => new Option(name, name)));
+      }
+
+      make.addEventListener('change', updateModels);
+      selection.addEventListener('change', updateModels);
+      updateModels();
+    </script>
+  </body>
+</html>

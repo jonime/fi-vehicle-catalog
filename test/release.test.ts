@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { packageDataHash } from '../scripts/package-data.ts';
 import {
   baselineState,
   decideRelease,
@@ -37,6 +38,19 @@ test('data changes alone increment the patch and identical rebuilds yield no rel
   assert.equal(decide('0.1.0', ['docs: change']).nextVersion, null);
   assert.equal(decide('0.1.0', ['feat: change'], 'new').nextVersion, '0.2.0');
   assert.throws(() => decide('v0.1.0', []), /Invalid release baseline/);
+});
+
+test('release planning detects selector-only data changes', () => {
+  const index = {
+    generatedAt: '2026-10-01',
+    source: { url: 'https://example.com/archive.zip', size: 1024, lastModified: '2026-09-30' },
+    makes: [{ name: 'Toyota', file: 'makes/toyota.json', models: 1, vehicles: 10 }],
+  };
+  const hash = (selector: string) =>
+    packageDataHash('archive', index, (file) => Buffer.from(file === 'selector.json' ? selector : '{"name":"Toyota","models":[{"name":"Corolla"}]}'));
+  const lastDataHash = hash('[{"name":"Toyota","models":["Corolla"]}]');
+  const dataHash = hash('[{"name":"Toyota","models":["Corolla"],"families":["Corolla family"]}]');
+  assert.equal(decideRelease({ lastVersion: '0.3.0', commitMessages: [], lastDataHash, dataHash }).nextVersion, '0.3.1');
 });
 
 const notes = (commitMessages: string[], snapshotDate: string | null = '2026-09-30') =>

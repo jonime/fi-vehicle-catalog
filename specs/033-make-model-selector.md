@@ -2,7 +2,7 @@
 
 ## Status
 
-todo
+done
 
 ## Problem / motivation
 
@@ -47,12 +47,12 @@ Clear the previous model when the make or selection mode changes. Document how t
 
 ## Acceptance criteria
 
-- [ ] Compare every make and model list with the default client on the same build. Test accents, separate body styles, mapped variants and a model with missing height.
-- [ ] Compare grouped choices for every make against the family client, including order. Test multiple variants in one family, self-mappings, standalone models alongside families, and fallback when both lists match.
-- [ ] Assert the exact JSON shape. Exclude years, counts, dimensions, masses and build timestamps. Repeated splits of the same input produce identical bytes.
-- [ ] Verify the packed file matches the split output and changing only its bytes changes the data hash.
-- [ ] A production Vite fixture importing only the selector emits no full index or per-make data. Switching makes or modes needs no further requests. Existing client consumers load no selector data.
-- [ ] Report raw and gzip sizes for the selector and the current index plus Toyota file on the same snapshot. The selector must be smaller for that flow.
+- [x] Compare every make and model list with the default client on the same build. Test accents, separate body styles, mapped variants and a model with missing height.
+- [x] Compare grouped choices for every make against the family client, including order. Test multiple variants in one family, self-mappings, standalone models alongside families, and fallback when both lists match.
+- [x] Assert the exact JSON shape. Exclude years, counts, dimensions, masses and build timestamps. Repeated splits of the same input produce identical bytes.
+- [x] Verify the packed file matches the split output and changing only its bytes changes the data hash.
+- [x] A production Vite fixture importing only the selector emits no full index or per-make data. Switching makes or modes needs no further requests. Existing client consumers load no selector data.
+- [x] Report raw and gzip sizes for the selector and the current index plus Toyota file on the same snapshot. The selector must be smaller for that flow.
 
 ## Out of scope
 
