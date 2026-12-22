@@ -2,7 +2,7 @@
 
 ## Status
 
-todo
+done
 
 ## Problem / motivation
 
@@ -24,10 +24,10 @@ Keep the existing defaults for other paths and non-PR events. The browser smoke 
 
 ## Acceptance criteria
 
-- [ ] Each single-path case above selects the expected mode. A mixed change to a mapping CSV and search selects `full`.
-- [ ] A repeatable test exercises the actual mode selection with representative file lists. Check the workflow trigger paths separately so a missing trigger cannot hide a valid mode.
-- [ ] A full run includes the staged package, search-only Vite fixture and demo interaction tests. A cache miss still allows the lightweight data PR checks to finish with a notice.
-- [ ] Push, schedule and manual builds still run in full. Pull requests cannot publish or deploy.
+- [x] Each single-path case above selects the expected mode. A mixed change to a mapping CSV and search selects `full`.
+- [x] A repeatable test exercises the actual mode selection with representative file lists. Check the workflow trigger paths separately so a missing trigger cannot hide a valid mode.
+- [x] A full run includes the staged package, search-only Vite fixture and demo interaction tests. A cache miss still allows the lightweight data PR checks to finish with a notice.
+- [x] Push, schedule and manual builds still run in full. Pull requests cannot publish or deploy.
 
 ## Out of scope
 

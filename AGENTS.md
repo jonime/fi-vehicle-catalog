@@ -48,6 +48,8 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 ## Status
 
+- Spec 036 runs the packed Node.js and browser smoke checks for pull requests that touch the public API, demo, package integration, or TypeScript configuration. Other catalog source and data changes still use the cached PR build.
+
 - Spec 035 checks measurement bounds and sample counts, unique catalog choices, and family membership and totals in `npm run sanity`. The sanity summary counts each published model-year once.
 
 - Spec 034 adds the optional `/search` package entry point and keyboard-accessible demo autocomplete using the compact selector in all three selection modes.
