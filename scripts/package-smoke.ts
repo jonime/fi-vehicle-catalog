@@ -21,6 +21,10 @@ const expected = [
   'client/client.js',
   'client/client.d.ts',
   'client/catalog-loader.js',
+  'client/search.js',
+  'client/search.d.ts',
+  'client/search-entry.js',
+  'client/search-entry.d.ts',
   'client/types.d.ts',
   'data/index.json',
   'data/selector.json',
@@ -49,6 +53,7 @@ try {
   const consumerSource = `
 import assert from 'node:assert/strict';
 import { createCatalogClient, type CatalogClientOptions, type FamilyEntry, type YearEntry } from ${JSON.stringify(name)};
+import { createVehicleSearch, type VehicleSearchOptions, type VehicleSearchResult } from ${JSON.stringify(name + '/search')};
 import selector from ${JSON.stringify(name + '/data/selector.json')} with { type: 'json' };
 const make: string = ${JSON.stringify(index.makes[0]?.name)};
 const expectedModels = ${JSON.stringify(index.makes[0]?.models)};
@@ -78,6 +83,32 @@ const familyName = families[0]?.name ?? choices[0];
 const [year] = await hybrid.years(hybridMake, familyName);
 const [variant] = await hybrid.variants(hybridMake, familyName, year.year);
 assert.ok((await hybrid.variant(hybridMake, variant, year.year))?.vehicles);
+
+for (const options of [{ selection: 'model' }, { selection: 'family' }, { selection: 'hybrid' }] satisfies VehicleSearchOptions[]) {
+  const catalog = createCatalogClient(options);
+  const search = createVehicleSearch({ ...options, limit: Number.MAX_SAFE_INTEGER });
+  const selectable = new Map<string, Set<string>>();
+  for (const { name } of selector) selectable.set(name, new Set(await catalog.models(name)));
+  const checked = new Set<string>();
+  const queries = new Set([...selectable].flatMap(([make, models]) => [...models].map((model) => make + ' ' + model)));
+  for (const query of queries) {
+    for (const { make, model } of search(query)) {
+      assert.ok(selectable.get(make)?.has(model), make + ' ' + model + ' is selectable in ' + options.selection + ' mode');
+      checked.add(JSON.stringify([make, model]));
+    }
+  }
+  assert.equal(checked.size, [...selectable.values()].reduce((total, models) => total + models.size, 0));
+}
+
+for (const [query, make, model] of [['skoda oct', 'Škoda', 'Octavia'], ['vw golf', 'Volkswagen', 'Golf'], ['toyota chr', 'Toyota', 'C-HR']]) {
+  const matches: VehicleSearchResult[] = createVehicleSearch()(query);
+  const choice = matches.find((entry) => entry.make === make && entry.model === model);
+  assert.ok(choice, query);
+  assert.ok((await client.years(choice.make, choice.model)).length);
+}
+const [grouped] = createVehicleSearch({ selection: 'hybrid', limit: 5 })('bmw 3 ser');
+assert.deepEqual(grouped, { make: 'BMW', model: '3 Series' });
+assert.ok((await hybrid.years(grouped.make, grouped.model)).length);
 `;
   writeFileSync(join(consumer, 'smoke.ts'), consumerSource);
   // Use the repository toolchain for checks but resolve the client from the isolated install.
