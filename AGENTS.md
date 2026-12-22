@@ -48,6 +48,8 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 ## Status
 
+- Spec 035 checks measurement bounds and sample counts, unique catalog choices, and family membership and totals in `npm run sanity`. The sanity summary counts each published model-year once.
+
 - Spec 034 adds the optional `/search` package entry point and keyboard-accessible demo autocomplete using the compact selector in all three selection modes.
 
 - Spec 033 adds an opt-in `data/selector.json` for make and model dropdowns. The file includes grouped choices where they differ and ships in the npm package and static site.

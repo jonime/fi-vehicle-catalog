@@ -2,7 +2,7 @@
 
 ## Status
 
-todo
+done
 
 ## Problem / motivation
 
@@ -21,10 +21,10 @@ A pooled median cannot generally be recovered from member medians. Check its bou
 
 ## Acceptance criteria
 
-- [ ] Tests in `test/sanity.test.ts` reject inverted ranges, out-of-range medians, excessive samples, duplicate names or years, broken membership, and incorrect family years, totals or ranges.
-- [ ] Valid fixtures cover equal bounds, partial measurements, members available in different years, explicit self-mapping and makes without families. Adding a valid family leaves catalog totals unchanged.
-- [ ] The CLI exits nonzero for invalid input and identifies the affected make, model or family, year and measurement where applicable.
-- [ ] A full catalog passes with unchanged model, vehicle and completeness totals for the same inputs.
+- [x] Tests in `test/sanity.test.ts` reject inverted ranges, out-of-range medians, excessive samples, duplicate names or years, broken membership, and incorrect family years, totals or ranges.
+- [x] Valid fixtures cover equal bounds, partial measurements, members available in different years, explicit self-mapping and makes without families. Adding a valid family leaves catalog totals unchanged.
+- [x] The CLI exits nonzero for invalid input and identifies the affected make, model or family, year and measurement where applicable.
+- [x] A full catalog passes with unchanged model, vehicle and completeness totals for the same inputs.
 
 ## Out of scope
 

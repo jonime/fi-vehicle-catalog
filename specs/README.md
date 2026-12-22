@@ -42,7 +42,7 @@ Pages deployments and catalog builds are serialized by their workflow concurrenc
 | 032 | [Optional model families and flexible vehicle selection](032-model-families.md) | done   | 018, 031           | –           |
 | 033 | [Compact make and model selector data](033-make-model-selector.md)              | done   | 031, 032           | –           |
 | 034 | [Vehicle search and autocomplete](034-vehicle-search.md)                        | done   | 033                | –           |
-| 035 | [Validate catalog measurements and family totals](035-catalog-integrity.md)     | todo   | 005, 032           | –           |
+| 035 | [Validate catalog measurements and family totals](035-catalog-integrity.md)     | done   | 005, 032           | –           |
 | 036 | [Run consumer checks for public API and demo changes](036-pr-checks.md)         | todo   | 012, 025, 034      | –           |
 | 037 | [Tighten TypeScript checks for the package](037-typescript-checks.md)           | todo   | 001, 034           | 036         |
 | 038 | [Test shared requests and recovery after failed loads](038-client-recovery.md)  | todo   | 026, 034           | 036         |
