@@ -45,6 +45,6 @@ writeFileSync(
     result.unmapped.map((u) => [u.make, u.model, u.vehicles, u.allCaps, u.key, u.catalogVehicles].map(csvEsc).join(',')).join('\n') +
     '\n',
 );
-writeFileSync(marker, JSON.stringify({ fingerprint: digest }) + '\n');
+writeFileSync(marker, JSON.stringify({ fingerprint: digest, sourcePassengerCars: result.stats.sourcePassengerCars }) + '\n');
 const models = result.makes.reduce((s, m) => s + m.models.length, 0);
 console.log(JSON.stringify({ ...result.stats, makes: result.makes.length, models, seconds: (Date.now() - t0) / 1000 }, null, 2));
