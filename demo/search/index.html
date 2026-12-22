@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Vehicle search demo · Finnish vehicle catalog</title>
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <nav aria-label="Vehicle demos"><a href="../">Dropdown demo</a> · <a href="./" aria-current="page">Search demo</a></nav>
+    <h1>Vehicle search demo</h1>
+    <p id="search-help" class="muted">
+      Try <strong>vw golf</strong> or <strong>skoda oct</strong>. Pick a suggestion, then choose the year of first use.
+    </p>
+    <label for="mode">Selection mode</label>
+    <select id="mode">
+      <option value="model">Individual models</option>
+      <option value="family">Model families</option>
+      <option value="hybrid">Families with variants</option>
+    </select>
+    <label for="search">Search make or model</label>
+    <input
+      id="search"
+      type="search"
+      role="combobox"
+      aria-autocomplete="list"
+      aria-expanded="false"
+      aria-controls="suggestions"
+      aria-describedby="search-help"
+      autocomplete="off"
+      disabled
+    />
+    <ul id="suggestions" role="listbox" aria-label="Vehicle matches" hidden></ul>
+    <div id="search-status" role="status" class="muted"></div>
+    <label for="year">Year</label>
+    <select id="year" disabled></select>
+    <div id="variant-field" hidden>
+      <label for="variant">Exact variant</label>
+      <select id="variant" disabled></select>
+    </div>
+    <div id="result" aria-live="polite"></div>
+    <button id="refine" type="button" hidden>Specify exact variant</button>
+    <p><small id="meta"></small></p>
+    <script type="module" src="../search.js"></script>
+  </body>
+</html>

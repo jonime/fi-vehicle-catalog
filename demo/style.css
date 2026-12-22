@@ -1,0 +1,67 @@
+body {
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+  max-width: 48rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+label {
+  display: block;
+  margin: 1rem 0 0.25rem;
+  font-weight: 600;
+}
+select,
+button,
+input {
+  font: inherit;
+  padding: 0.4rem;
+  max-width: 100%;
+}
+select {
+  min-width: min(16rem, 100%);
+}
+#search {
+  box-sizing: border-box;
+  width: min(24rem, 100%);
+}
+#suggestions {
+  border: 1px solid #aaa;
+  box-sizing: border-box;
+  list-style: none;
+  margin: 0;
+  max-height: 15rem;
+  overflow: auto;
+  padding: 0;
+  width: min(24rem, 100%);
+}
+#suggestions li {
+  cursor: pointer;
+  padding: 0.4rem 0.6rem;
+}
+#suggestions li:hover,
+#suggestions [aria-selected='true'] {
+  background: #e6effc;
+}
+#refine {
+  margin-top: 1rem;
+}
+table {
+  border-collapse: collapse;
+  margin-top: 1.5rem;
+  width: 100%;
+}
+th,
+td {
+  border-bottom: 1px solid #ddd;
+  padding: 0.4rem 0.6rem;
+  text-align: right;
+}
+th:first-child,
+td:first-child {
+  text-align: left;
+}
+small,
+.muted {
+  color: #666;
+}

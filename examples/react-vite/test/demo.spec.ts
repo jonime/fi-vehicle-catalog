@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 const demo = '/shop/demo/';
+const searchDemo = demo + 'search/';
 const data = demo + 'data/';
 
 test('selects a standalone model by keyboard and a hybrid family by pointer', async ({ page }) => {
@@ -9,9 +10,8 @@ test('selects a standalone model by keyboard and a hybrid family by pointer', as
     const path = new URL(request.url()).pathname;
     if (path.startsWith(data)) requests.push(path.slice(data.length));
   });
-  await page.goto(demo);
+  await page.goto(searchDemo);
   const search = page.getByRole('combobox', { name: 'Search make or model' });
-  const make = page.getByLabel('Make', { exact: true });
   const year = page.getByLabel('Year', { exact: true });
   const matches = page.getByRole('listbox', { name: 'Vehicle matches' });
   const option = (name: string) => matches.getByRole('option', { name, exact: true });
@@ -31,8 +31,7 @@ test('selects a standalone model by keyboard and a hybrid family by pointer', as
   await expect(option('Toyota C-HR')).toHaveAttribute('aria-selected', 'true');
   expect(requests).toEqual(['index.json', 'selector.json']);
   await search.press('Enter');
-  await expect(make).toHaveValue('Toyota');
-  await expect(page.getByLabel('Model', { exact: true })).toHaveValue('C-HR');
+  await expect(search).toHaveValue('Toyota C-HR');
   await year.selectOption('2018');
   await expect(page.getByRole('heading', { name: 'Vehicle dimensions' })).toBeVisible();
   expect(requests).toEqual(['index.json', 'selector.json', 'makes/toyota.json']);
@@ -49,8 +48,7 @@ test('selects a standalone model by keyboard and a hybrid family by pointer', as
   await expect(page.getByRole('status')).toBeEmpty();
   await search.fill('bmw 3 ser');
   await option('BMW 3 Series').click();
-  await expect(make).toHaveValue('BMW');
-  await expect(page.getByLabel('Model family')).toHaveValue('3 Series');
+  await expect(search).toHaveValue('BMW 3 Series');
   await year.selectOption('2018');
   const variant = page.getByLabel('Exact variant');
   await variant.selectOption('320d');
@@ -68,10 +66,8 @@ test('a late make response cannot overwrite a newer search selection', async ({ 
     await holdToyota;
     await route.continue();
   });
-  await page.goto(demo);
+  await page.goto(searchDemo);
   const search = page.getByRole('combobox', { name: 'Search make or model' });
-  const make = page.getByLabel('Make', { exact: true });
-  const model = page.getByLabel('Model', { exact: true });
   const year = page.getByLabel('Year', { exact: true });
   try {
     await search.fill('toyota chr');
@@ -85,21 +81,36 @@ test('a late make response cannot overwrite a newer search selection', async ({ 
     const late = page.waitForResponse(toyotaFile);
     releaseToyota();
     await (await late).finished();
-    await expect(make).toHaveValue('Volkswagen');
-    await expect(model).toHaveValue('Golf');
+    await expect(search).toHaveValue('Volkswagen Golf');
+    await expect(page.getByRole('heading', { name: 'Vehicle dimensions' })).toBeVisible();
     await expect(year).toHaveValue('2018');
   } finally {
     releaseToyota();
   }
 });
 
-test('dropdowns still work after a selector load failure', async ({ page }) => {
-  await page.route(data + 'selector.json', (route) => route.fulfill({ status: 503 }));
+test('the dropdown demo works independently of the search selector', async ({ page }) => {
   await page.goto(demo);
+  await expect(page.getByRole('heading', { name: 'Vehicle dropdown demo' })).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Search make or model' })).toHaveCount(0);
+  await page.route(data + 'selector.json', (route) => route.fulfill({ status: 503 }));
+  await page.getByRole('link', { name: 'Search demo' }).click();
+  await expect(page).toHaveURL(searchDemo);
+  await expect(page.getByLabel('Make', { exact: true })).toHaveCount(0);
+  await expect(page.getByLabel('Model', { exact: true })).toHaveCount(0);
   await page.getByRole('combobox', { name: 'Search make or model' }).fill('toyota chr');
   await expect(page.getByRole('status')).toContainText('Could not load search');
+
+  const requests: string[] = [];
+  page.on('request', (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith(data)) requests.push(path.slice(data.length));
+  });
+  await page.getByRole('link', { name: 'Dropdown demo' }).click();
+  await expect(page).toHaveURL(demo);
   await page.getByLabel('Make', { exact: true }).selectOption('Toyota');
   await page.getByLabel('Model', { exact: true }).selectOption('C-HR');
   await page.getByLabel('Year', { exact: true }).selectOption('2018');
   await expect(page.getByRole('heading', { name: 'Vehicle dimensions' })).toBeVisible();
+  expect(requests).toEqual(['index.json', 'makes/toyota.json']);
 });
