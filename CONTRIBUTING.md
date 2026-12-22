@@ -45,7 +45,9 @@ For a small, self-contained change, describe what changed, why, and how you veri
 
 Use a Conventional Commit PR title. Add `!` for a deliberate rename or removal of a published make, model, or make-file path. Include the before-and-after catalog results for data changes when available.
 
-GitHub Actions runs project checks on relevant pull requests. Changes to `src/` or `data/` also build and sanity-check the catalog when a Traficom cache is available. The job summary shows the curation report or a cache-miss notice. Same-repository PRs get an updated comment. PR reports show deltas when a saved catalog baseline matches the exact base commit, Traficom archive, build settings, and report format. Main builds save the baseline on pushes, scheduled runs, and manual runs on `main`.
+GitHub Actions runs project checks on relevant pull requests. Changes to the public client, search, shared types, demo, TypeScript configuration, packaging, package guide, React example, or catalog workflow run the full catalog build and packed Node.js and browser smoke checks. Other changes to `src/` or `data/` build and sanity-check the catalog when a Traficom cache is available. Test-only changes run project checks. Changes limited to `ROADMAP.md` and `specs/` skip the catalog workflow.
+
+The job summary shows the curation report or a cache-miss notice. Same-repository PRs get an updated comment. PR reports show deltas when a saved catalog baseline matches the exact base commit, Traficom archive, build settings, and report format. Main builds save the baseline on pushes, scheduled runs, and manual runs on `main`.
 
 Full catalog builds, Pages deployments, and npm releases share the Traficom archive cache. A HEAD request checks for new data and a matching snapshot skips the full download and cache upload. The catalog still builds and runs its sanity checks with the verified input.
 
