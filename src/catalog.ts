@@ -68,12 +68,13 @@ export async function buildCatalog(csv: Readable, opts: BuildOptions): Promise<R
   const maps = loadMappings(opts.mappingsDir);
   const makeRaw = new Map<string, Map<string, number>>();
   const groups = new Map<string, Group>();
-  const stats = { rows: 0, passenger: 0, noMake: 0, noModel: 0, noYear: 0 };
+  const stats = { rows: 0, sourcePassengerCars: 0, passenger: 0, noMake: 0, noModel: 0, noYear: 0 };
 
   const parser = csv.pipe(parse({ delimiter: ';', columns: true, relax_quotes: true, relax_column_count: true, skip_empty_lines: true }));
   for await (const r of parser as AsyncIterable<Record<string, string>>) {
     stats.rows++;
     if (!CLASSES.has(r.ajoneuvoluokka)) continue;
+    stats.sourcePassengerCars++;
     if (EXCLUDED_BODY_TYPES.has(r.korityyppi)) continue;
     stats.passenger++;
     const rawMake = r.merkkiSelvakielinen?.trim();
