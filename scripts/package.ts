@@ -53,6 +53,24 @@ export async function loadCatalogJson(file) {
 }
 `,
 );
+writeFileSync(
+  `${output}/client/search-entry.js`,
+  `import selector from '../data/selector.json' with { type: 'json' };
+import { createVehicleSearch as createSearch } from './search.js';
+
+export function createVehicleSearch(options) {
+  return createSearch(selector, options);
+}
+`,
+);
+writeFileSync(
+  `${output}/client/search-entry.d.ts`,
+  `import type { VehicleSearchOptions, VehicleSearchResult } from './search.js';
+
+export type { VehicleSearchOptions, VehicleSearchResult } from './search.js';
+export declare function createVehicleSearch(options?: VehicleSearchOptions): (query: string) => VehicleSearchResult[];
+`,
+);
 cpSync('LICENSE', `${output}/LICENSE`);
 writeJson('package.json', {
   name,
@@ -63,9 +81,23 @@ writeJson('package.json', {
   repository,
   type: 'module',
   types: './client/index.d.ts',
-  exports: { '.': { types: './client/index.d.ts', import: './client/index.js' }, './data/*': './data/*' },
+  exports: {
+    '.': { types: './client/index.d.ts', import: './client/index.js' },
+    './search': { types: './client/search-entry.d.ts', import: './client/search-entry.js' },
+    './data/*': './data/*',
+  },
   sideEffects: false,
-  files: ['client/index.js', 'client/client.js', 'client/catalog-loader.js', 'client/*.d.ts', 'data', 'data-manifest.json', 'ATTRIBUTION.md'],
+  files: [
+    'client/index.js',
+    'client/client.js',
+    'client/catalog-loader.js',
+    'client/search.js',
+    'client/search-entry.js',
+    'client/*.d.ts',
+    'data',
+    'data-manifest.json',
+    'ATTRIBUTION.md',
+  ],
 });
 writeJson('data-manifest.json', { version, sourceCommit, archiveSha256, source: index.source, snapshotDate, counts, dataHash });
 writeFileSync(

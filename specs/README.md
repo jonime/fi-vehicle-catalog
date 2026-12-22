@@ -41,15 +41,11 @@ Pages deployments and catalog builds are serialized by their workflow concurrenc
 | 031 | [Load bundled catalog data automatically](031-bundled-catalog-loader.md)        | done   | 025, 026           | –           |
 | 032 | [Optional model families and flexible vehicle selection](032-model-families.md) | done   | 018, 031           | –           |
 | 033 | [Compact make and model selector data](033-make-model-selector.md)              | done   | 031, 032           | –           |
-| 034 | [Vehicle search and autocomplete](034-vehicle-search.md)                        | todo   | 033                | –           |
+| 034 | [Vehicle search and autocomplete](034-vehicle-search.md)                        | done   | 033                | –           |
 
 The manual [0.1.0 bootstrap](../RELEASING.md#published-baseline) is complete. The owner controls automated publication under 020 through `NPM_RELEASE_ENABLED`.
 
 ## Suggested order
-
-Next up is [034 – Vehicle search and autocomplete](034-vehicle-search.md). Its required dependency is complete.
-
-### Completed work
 
 1. Foundations: 001, 002, 003, 004, 005, 006
 2. Tooling and CI: 007, 008, 009, 010, 011, 012

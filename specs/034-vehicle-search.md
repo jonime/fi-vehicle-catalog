@@ -2,7 +2,7 @@
 
 ## Status
 
-todo
+done
 
 ## Problem / motivation
 
@@ -47,11 +47,11 @@ Build search keys once per search instance. Preserve original display strings fo
 
 ## Acceptance criteria
 
-- [ ] Unit tests cover the examples above, model-only queries, mixed case, accents, punctuation, aliases, empty input, no matches, ranking, ties, duplicate matches and limits. Separate body styles remain separate results.
-- [ ] Tests cover all three modes, makes without a separate family list, and a family alongside standalone models. Every returned pair is selectable by the corresponding client on the same snapshot.
-- [ ] A packed Node.js consumer typechecks and runs the documented API. A production Vite fixture importing only search emits no catalog index or per-make data and sends no requests while typing. The existing client-only fixture still loads no selector.
-- [ ] The demo supports keyboard and pointer selection, clearing and changing modes. Verify a standalone model and a hybrid BMW selection through year and variant choice. A delayed response cannot overwrite a newer choice.
-- [ ] Report the raw and gzip sizes of the production search fixture alongside the selector-only fixture from the same build.
+- [x] Unit tests cover the examples above, model-only queries, mixed case, accents, punctuation, aliases, empty input, no matches, ranking, ties, duplicate matches and limits. Separate body styles remain separate results.
+- [x] Tests cover all three modes, makes without a separate family list, and a family alongside standalone models. Every returned pair is selectable by the corresponding client on the same snapshot.
+- [x] A packed Node.js consumer typechecks and runs the documented API. A production Vite fixture importing only search emits no catalog index or per-make data and sends no requests while typing. The existing client-only fixture still loads no selector.
+- [x] The demo supports keyboard and pointer selection, clearing and changing modes. Verify a standalone model and a hybrid BMW selection through year and variant choice. A delayed response cannot overwrite a newer choice.
+- [x] Report the raw and gzip sizes of the production search fixture alongside the selector-only fixture from the same build.
 
 ## Out of scope
 
@@ -71,6 +71,13 @@ npm run site
 ```
 
 Serve `site/` locally and check the demo flows above. Use the network panel to confirm that typing after the selector loads makes no requests and that selecting a result loads only the chosen make if uncached.
+
+The browser smoke tests also cover those flows and log the sizes of both production JavaScript bundles. The table shows the results for the 2026-09-30 Traficom snapshot and Vite 8.4.4.
+
+| Fixture       | Raw bytes | Gzip bytes |
+| ------------- | --------: | ---------: |
+| Selector only |    21,049 |      6,984 |
+| Search only   |    21,692 |      7,419 |
 
 ## Depends on
 

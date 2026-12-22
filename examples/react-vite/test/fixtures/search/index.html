@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Vehicle search fixture</title>
+  </head>
+  <body>
+    <label for="query">Search vehicles</label>
+    <input id="query" type="search" />
+    <ul id="results"></ul>
+
+    <script type="module">
+      import { createVehicleSearch } from 'fi-vehicle-catalog/search';
+
+      const search = createVehicleSearch();
+      const query = document.querySelector('#query');
+      const results = document.querySelector('#results');
+      query.addEventListener('input', () => {
+        results.replaceChildren(
+          ...search(query.value).map(({ make, model }) => {
+            const item = document.createElement('li');
+            item.textContent = `${make} ${model}`;
+            return item;
+          }),
+        );
+      });
+    </script>
+  </body>
+</html>

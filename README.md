@@ -76,6 +76,29 @@ Populate the make dropdown from `makes` and the model dropdown from `modelsFor(m
 
 For static hosting, copy `node_modules/fi-vehicle-catalog/data/selector.json` into your site's public files and load it once. Display the credit below where you use the data and retain the source details from the package's `ATTRIBUTION.md`.
 
+## Search by make or model
+
+With package versions that include vehicle search, import the optional `/search` entry point to suggest published names as someone types. It runs synchronously in Vite and Node.js 24+ and uses only the compact selector. Searches accept model names on their own or with a make prefix, including `vw` and `mercedes`. Matching ignores case, accents, punctuation, and spaces. Exact matches come first, followed by prefix matches.
+
+```js
+import { createCatalogClient } from 'fi-vehicle-catalog';
+import { createVehicleSearch } from 'fi-vehicle-catalog/search';
+
+const search = createVehicleSearch();
+const models = search('skoda oct'); // Includes Škoda Octavia
+
+const selection = 'hybrid'; // Use 'family' to look up family statistics.
+const groupedSearch = createVehicleSearch({ selection, limit: 5 });
+const families = groupedSearch('bmw 3 ser'); // Includes BMW 3 Series
+
+// Pass the result the user chooses to a client configured for the same mode.
+const picked = families[0];
+const catalog = createCatalogClient({ selection });
+const years = picked ? await catalog.years(picked.make, picked.model) : [];
+```
+
+Search defaults to individual models and returns up to 10 `{ make, model }` results. Set `limit` to a positive integer to change that maximum. Family and hybrid search include family names and standalone models. In hybrid mode, use the chosen year to list the available variants with `catalog.variants(picked.make, picked.model, year)`.
+
 ## How to read the data
 
 - **Year** means the year of first use recorded in the Finnish vehicle register. The catalog groups passenger cars (M1 and M1G) by make, model, and first-use year. Each published group has at least 10 vehicles.
