@@ -34,10 +34,12 @@ test('emits only the selector entry and switches makes and modes without further
   await make.selectOption(grouped.name);
   await expect(options).toHaveText(['Choose a model', ...grouped.models]);
   await model.selectOption(grouped.models[0]);
-  await mode.selectOption('family');
-  await expect(model).toHaveValue('');
-  await expect(options).toHaveText(['Choose a model', ...grouped.families]);
-  await model.selectOption(grouped.families[0]);
+  for (const selection of ['family', 'hybrid']) {
+    await mode.selectOption(selection);
+    await expect(model).toHaveValue('');
+    await expect(options).toHaveText(['Choose a model', ...grouped.families]);
+    await model.selectOption(grouped.families[0]);
+  }
   await make.selectOption(standalone.name);
   await expect(model).toHaveValue('');
   await expect(options).toHaveText(['Choose a model', ...standalone.models]);
