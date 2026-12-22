@@ -5,16 +5,13 @@
     <title>Make and model selector fixture</title>
   </head>
   <body>
-    <label
-      >Make
-      <select id="make"></select
-    ></label>
     <label for="make">Make</label>
     <select id="make"></select>
     <label for="selection">Selection</label>
     <select id="selection">
       <option value="model">Model</option>
       <option value="family">Family</option>
+      <option value="hybrid">Hybrid</option>
     </select>
     <label for="model">Model</label>
     <select id="model"></select>
@@ -29,7 +26,7 @@
 
       function updateModels() {
         const entry = selector.find(({ name }) => name === make.value);
-        const names = selection.value === 'family' ? (entry?.families ?? entry?.models) : entry?.models;
+        const names = selection.value === 'model' ? entry?.models : (entry?.families ?? entry?.models);
         model.replaceChildren(new Option('Choose a model', ''), ...(names ?? []).map((name) => new Option(name, name)));
       }
 

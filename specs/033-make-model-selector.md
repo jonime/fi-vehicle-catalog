@@ -36,11 +36,12 @@ const makes = selector.map(({ name }) => name);
 function modelsFor(make, selection = 'model') {
   const entry = selector.find(({ name }) => name === make);
   if (!entry) return [];
-  return selection === 'family' ? (entry.families ?? entry.models) : entry.models;
+  return selection === 'model' ? entry.models : (entry.families ?? entry.models);
 }
 
 modelsFor('BMW'); // Includes 320d xDrive
 modelsFor('BMW', 'family'); // Includes 3 Series
+modelsFor('BMW', 'hybrid'); // Includes 3 Series
 ```
 
 Clear the previous model when the make or selection mode changes. Document how to copy just this file for static hosting and retain the Traficom credit. The npm install still includes the full catalog.

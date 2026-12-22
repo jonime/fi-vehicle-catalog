@@ -60,11 +60,12 @@ const makes = selector.map(({ name }) => name);
 function modelsFor(make, selection = 'model') {
   const entry = selector.find(({ name }) => name === make);
   if (!entry) return [];
-  return selection === 'family' ? (entry.families ?? entry.models) : entry.models;
+  return selection === 'model' ? entry.models : (entry.families ?? entry.models);
 }
 
 modelsFor('BMW'); // Includes 320d xDrive
 modelsFor('BMW', 'family'); // Includes 3 Series
+modelsFor('BMW', 'hybrid'); // Includes 3 Series
 ```
 
 Populate the make dropdown from `makes` and the model dropdown from `modelsFor(make, selection)`. Clear the selected model whenever the make or selection mode changes. The npm install still includes the full catalog.
