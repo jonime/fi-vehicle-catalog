@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import type { createReport } from '../src/report.ts';
-import { catalogBuildSettings } from './build-info.ts';
+import { catalogBuildSettings, marker } from './build-info.ts';
 
 const reportPath = 'dist/catalog-baseline.json';
 // Bump when the reported metrics change meaning or the artifact format changes.
@@ -11,16 +11,18 @@ type Baseline = Pick<Report, 'catalog' | 'unmapped'> & {
   schema: number;
   commit: string;
   archiveSha256: string;
+  sourcePassengerCars?: number;
   settings: ReturnType<typeof catalogBuildSettings>;
 };
 
 const metrics = [
-  { label: 'Unmapped share of catalog vehicles', value: (report: Baseline) => report.unmapped.catalogVehicleShare, share: true },
-  { label: 'Unmapped worklist rows', value: (report: Baseline) => report.unmapped.rows },
+  { label: 'Vehicles in groups with complete measurements', value: (report: Baseline) => report.catalog.completeVehicleShare, share: true },
+  { label: 'Catalog vehicles', value: (report: Baseline) => report.catalog.vehicles },
   { label: 'Makes', value: (report: Baseline) => report.catalog.makes },
   { label: 'Models', value: (report: Baseline) => report.catalog.models },
   { label: 'Make/model/year combinations', value: (report: Baseline) => report.catalog.combinations },
-  { label: 'Complete vehicle share', value: (report: Baseline) => report.catalog.completeVehicleShare, share: true },
+  { label: 'Vehicles using automatic model naming', value: (report: Baseline) => report.unmapped.catalogVehicleShare, share: true },
+  { label: 'Model naming worklist rows', value: (report: Baseline) => report.unmapped.rows },
 ];
 
 function readBaseline(path: string, commit: string, proposed: Baseline): Baseline | string {
@@ -67,25 +69,54 @@ function formatDelta(base: number | null, proposed: number | null, share?: boole
 
 export function renderCatalogSummary(proposed: Baseline, baselinePath: string, baseCommit: string): string {
   const title = '### Traficom catalog\n\n';
+  const notes =
+    '\n\nPassenger-car coverage is the share of all M1/M1G vehicles in the Traficom snapshot included in the catalog. ' +
+    'Automatic model naming counts published vehicles whose model name has no manual override.';
+  // Both reports use the same archive, so older baselines can use the current build's source count.
+  const sourceCount = proposed.sourcePassengerCars ?? 0;
+  const displayMetrics = [
+    {
+      label: 'Passenger-car coverage',
+      value: (report: Baseline) =>
+        Number.isSafeInteger(sourceCount) && sourceCount > 0 && report.catalog.vehicles <= sourceCount ? report.catalog.vehicles / sourceCount : null,
+      share: true,
+    },
+    ...metrics,
+  ];
   const base = readBaseline(baselinePath, baseCommit, proposed);
   if (typeof base === 'string') {
-    return title + metrics.map(({ label, value, share }) => '- ' + label + ': ' + formatValue(value(proposed), share)).join('\n') + '\n\n' + base;
+    return (
+      title +
+      displayMetrics.map(({ label, value, share }) => '- ' + label + ': ' + formatValue(value(proposed), share)).join('\n') +
+      notes +
+      '\n\n' +
+      base
+    );
   }
 
   const table = ['| Metric | Base | PR | Change |', '| --- | ---: | ---: | ---: |'];
-  for (const { label, value, share } of metrics) {
+  for (const { label, value, share } of displayMetrics) {
     const before = value(base);
     const after = value(proposed);
     table.push('| ' + [label, formatValue(before, share), formatValue(after, share), formatDelta(before, after, share)].join(' | ') + ' |');
   }
-  return title + table.join('\n');
+  return title + table.join('\n') + notes;
 }
 
 if (import.meta.main) {
   const [command, first, second] = process.argv.slice(2);
   if (command === 'write' && first && second) {
     const { catalog, unmapped } = JSON.parse(readFileSync(0, 'utf8')) as Report;
-    const baseline: Baseline = { schema, commit: first, archiveSha256: second, settings: catalogBuildSettings(), catalog, unmapped };
+    const { sourcePassengerCars } = JSON.parse(readFileSync(marker, 'utf8')) as Pick<Baseline, 'sourcePassengerCars'>;
+    const baseline: Baseline = {
+      schema,
+      commit: first,
+      archiveSha256: second,
+      settings: catalogBuildSettings(),
+      catalog,
+      unmapped,
+      sourcePassengerCars,
+    };
     writeFileSync(reportPath, JSON.stringify(baseline) + '\n');
   } else if (command === 'summary' && first && second) {
     const proposed = JSON.parse(readFileSync(reportPath, 'utf8')) as Baseline;

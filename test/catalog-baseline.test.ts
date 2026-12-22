@@ -18,15 +18,26 @@ test('catalog summary compares only compatible reports for the exact PR base', (
     catalog: { makes: 64, models: 1526, combinations: 9904, vehicles: 10000, completeVehicleShare: 0.9989 },
     unmapped: { rows: 16544, autoPrettifiedRows: 100, worklistVehicles: 9023, catalogVehicles: 9023, catalogVehicleShare: 0.9023 },
   };
-  const proposed = { ...base, commit: 'proposed', unmapped: { ...base.unmapped, rows: 16416, catalogVehicleShare: 0.889 } };
+  const proposed = {
+    ...base,
+    commit: 'proposed',
+    sourcePassengerCars: 11000,
+    catalog: { ...base.catalog, vehicles: 10100 },
+    unmapped: { ...base.unmapped, rows: 16416, catalogVehicleShare: 0.889 },
+  };
 
   assert.match(renderCatalogSummary(proposed, path, base.commit), /No catalog baseline artifact/);
 
   writeFileSync(path, JSON.stringify(base));
   const summary = renderCatalogSummary(proposed, path, base.commit);
-  assert.match(summary, /Unmapped share of catalog vehicles \| 90\.23% \| 88\.90% \| -1\.33 pp/);
-  assert.match(summary, /Unmapped worklist rows \| 16544 \| 16416 \| -128/);
-  assert.match(summary, /Complete vehicle share \| 99\.89% \| 99\.89% \| 0\.00 pp/);
+  assert.match(summary, /Passenger-car coverage \| 90\.91% \| 91\.82% \| \+0\.91 pp/);
+  assert.match(summary, /Vehicles in groups with complete measurements \| 99\.89% \| 99\.89% \| 0\.00 pp/);
+  assert.match(summary, /Vehicles using automatic model naming \| 90\.23% \| 88\.90% \| -1\.33 pp/);
+  assert.match(summary, /Model naming worklist rows \| 16544 \| 16416 \| -128/);
+  assert.match(
+    renderCatalogSummary({ ...proposed, sourcePassengerCars: 0 }, path, base.commit),
+    /Passenger-car coverage \| unavailable \| unavailable/,
+  );
 
   for (const [artifact, message] of [
     [{ ...base, commit: 'other' }, /PR base commit and Traficom snapshot/],
@@ -38,7 +49,8 @@ test('catalog summary compares only compatible reports for the exact PR base', (
     writeFileSync(path, JSON.stringify(artifact));
     const fallback = renderCatalogSummary(proposed, path, base.commit);
     assert.match(fallback, message);
-    assert.match(fallback, /Unmapped share of catalog vehicles: 88\.90%/);
+    assert.match(fallback, /Passenger-car coverage: 91\.82%/);
+    assert.match(fallback, /Vehicles using automatic model naming: 88\.90%/);
     assert.doesNotMatch(fallback, /\| Base \| PR \| Change \|/);
   }
 });
