@@ -41,7 +41,7 @@ try {
     cwd: consumer,
     stdio: 'inherit',
   });
-  assert.deepEqual(readFileSync(join(consumer, 'node_modules', name, 'data/selector.json')), readFileSync('dist/data/selector.json'));
+  assert.deepEqual(readFileSync(join(consumer, 'node_modules', name, 'data/selector.json')), readFileSync(join(stage, 'data/selector.json')));
   const readme = readFileSync(join(consumer, 'node_modules', name, 'README.md'), 'utf8');
   assert.ok(readme.includes(`npm install ${name}@${version}`));
   assert.ok(readme.includes('createCatalogClient()'));
