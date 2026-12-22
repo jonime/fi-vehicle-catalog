@@ -3,99 +3,19 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>fi-vehicle-catalog demo</title>
-    <style>
-      body {
-        font:
-          16px/1.5 system-ui,
-          sans-serif;
-        max-width: 48rem;
-        margin: 2rem auto;
-        padding: 0 1rem;
-      }
-      label {
-        display: block;
-        margin: 1rem 0 0.25rem;
-        font-weight: 600;
-      }
-      select,
-      button,
-      input {
-        font: inherit;
-        padding: 0.4rem;
-        max-width: 100%;
-      }
-      select {
-        min-width: min(16rem, 100%);
-      }
-      #search {
-        box-sizing: border-box;
-        width: min(24rem, 100%);
-      }
-      #suggestions {
-        border: 1px solid #aaa;
-        box-sizing: border-box;
-        list-style: none;
-        margin: 0;
-        max-height: 15rem;
-        overflow: auto;
-        padding: 0;
-        width: min(24rem, 100%);
-      }
-      #suggestions li {
-        cursor: pointer;
-        padding: 0.4rem 0.6rem;
-      }
-      #suggestions li:hover,
-      #suggestions [aria-selected='true'] {
-        background: #e6effc;
-      }
-      #refine {
-        margin-top: 1rem;
-      }
-      table {
-        border-collapse: collapse;
-        margin-top: 1.5rem;
-        width: 100%;
-      }
-      th,
-      td {
-        border-bottom: 1px solid #ddd;
-        padding: 0.4rem 0.6rem;
-        text-align: right;
-      }
-      th:first-child,
-      td:first-child {
-        text-align: left;
-      }
-      small,
-      .muted {
-        color: #666;
-      }
-    </style>
+    <title>Vehicle dropdown demo · Finnish vehicle catalog</title>
+    <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <h1>Finnish vehicle catalog</h1>
-    <p class="muted">Passenger car dimensions by make, model and year of first use.</p>
+    <nav aria-label="Vehicle demos"><a href="./" aria-current="page">Dropdown demo</a> · <a href="search/">Search demo</a></nav>
+    <h1>Vehicle dropdown demo</h1>
+    <p class="muted">Choose a make, model, and year of first use to see vehicle dimensions.</p>
     <label for="mode">Selection mode</label>
     <select id="mode">
       <option value="model">Individual models</option>
       <option value="family">Model families</option>
       <option value="hybrid">Families with variants</option>
     </select>
-    <label for="search">Search make or model</label>
-    <input
-      id="search"
-      type="search"
-      role="combobox"
-      aria-autocomplete="list"
-      aria-expanded="false"
-      aria-controls="suggestions"
-      autocomplete="off"
-      disabled
-    />
-    <ul id="suggestions" role="listbox" aria-label="Vehicle matches" hidden></ul>
-    <div id="search-status" role="status" class="muted"></div>
     <label for="make">Make</label>
     <select id="make" disabled>
       <option>Loading…</option>

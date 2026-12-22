@@ -13,7 +13,7 @@
     "build": "node scripts/build.ts",
     "build:if-stale": "node scripts/build.ts --if-stale",
     "split": "node scripts/split.ts",
-    "site": "npm run split && rm -rf site && mkdir -p site && cp demo/index.html site/ && cp -r dist/data site/data && esbuild demo/main.ts --bundle --format=esm --target=es2022 --minify --outfile=site/main.js",
+    "site": "npm run split && rm -rf site && mkdir -p site && cp -r demo/index.html demo/search demo/style.css site/ && cp -r dist/data site/data && esbuild demo/main.ts demo/search.ts --bundle --splitting --format=esm --target=es2022 --minify --outdir=site",
     "demo": "npm run site && npx --yes serve site",
     "report": "node scripts/report.ts",
     "sanity": "node scripts/sanity.ts",
