@@ -13,6 +13,8 @@ npm run check
 
 `npm run check` runs the formatting check, typecheck, and tests, including mapping-table validation. Use `npm run format` to apply Prettier.
 
+`npm run typecheck` checks the repository with `tsconfig.json`, then checks the published TypeScript source with `tsconfig.package.json`. Both checks run without generated files or compiler output. The package check adds stricter rules for indexed access and optional properties. Applying those rules to scripts, tests, and the demo is follow-up work.
+
 `npm run hooks:install` enables the optional pre-commit hook. It runs `npm run check` against the working tree, including unstaged changes. The Git setting is shared by linked worktrees and each uses its own checkout's hook script. Use `SKIP_HOOKS=1 git commit` to bypass it for one commit.
 
 ## Build and preview the catalog

@@ -54,6 +54,7 @@ function cachedSnapshot(file: string, source: string): Snapshot | undefined {
   } catch (error) {
     if (!(error instanceof SyntaxError) && (error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
   }
+  return undefined;
 }
 
 export async function downloadRegister(root = '.') {

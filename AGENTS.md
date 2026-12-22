@@ -48,6 +48,8 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 ## Status
 
+- Spec 037 adds unused-code and control-flow checks to the root TypeScript configuration and checks indexed access and optional properties in the published TypeScript source. `npm run check` runs both configurations.
+
 - Spec 036 runs the packed Node.js and browser smoke checks for pull requests that touch the public API, demo, package integration, or TypeScript configuration. Other catalog source and data changes still use the cached PR build.
 
 - Spec 035 checks measurement bounds and sample counts, unique catalog choices, and family membership and totals in `npm run sanity`. The sanity summary counts each published model-year once.

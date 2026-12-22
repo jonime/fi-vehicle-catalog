@@ -160,5 +160,6 @@ export async function loadIndex() {
     return index;
   } catch {
     result.textContent = 'Could not load the catalog. Reload the page to try again.';
+    return undefined;
   }
 }
