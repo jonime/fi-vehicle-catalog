@@ -1,6 +1,6 @@
 # Contributing to fi-vehicle-catalog
 
-Read the [project decisions and conventions](AGENTS.md) before changing catalog behavior or mapping rules. The [specs index](specs/README.md) tracks planned work. The [data findings](FINDINGS.md) document source fields, coverage, and measurement gaps.
+Read the [project decisions and conventions](AGENTS.md) before changing catalog behavior or mapping rules. The [roadmap](ROADMAP.md) explains priorities and the [specs index](specs/README.md) tracks status and dependencies. The [data findings](FINDINGS.md) document source fields, coverage, and measurement gaps.
 
 ## Set up the repository
 

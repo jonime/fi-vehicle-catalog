@@ -42,17 +42,19 @@ Pages deployments and catalog builds are serialized by their workflow concurrenc
 | 032 | [Optional model families and flexible vehicle selection](032-model-families.md) | done   | 018, 031           | –           |
 | 033 | [Compact make and model selector data](033-make-model-selector.md)              | done   | 031, 032           | –           |
 | 034 | [Vehicle search and autocomplete](034-vehicle-search.md)                        | done   | 033                | –           |
+| 035 | [Validate catalog measurements and family totals](035-catalog-integrity.md)     | todo   | 005, 032           | –           |
+| 036 | [Run consumer checks for public API and demo changes](036-pr-checks.md)         | todo   | 012, 025, 034      | –           |
+| 037 | [Tighten TypeScript checks for the package](037-typescript-checks.md)           | todo   | 001, 034           | 036         |
+| 038 | [Test shared requests and recovery after failed loads](038-client-recovery.md)  | todo   | 026, 034           | 036         |
+| 039 | [Measure search quality with sample queries](039-search-quality.md)             | todo   | 033, 034           | –           |
+| 040 | [Extract the demo autocomplete](040-demo-autocomplete.md)                       | todo   | 034                | 038         |
+| 041 | [Compile the public search entry point from TypeScript](041-search-entry.md)    | todo   | 034                | 036, 037    |
 
 The manual [0.1.0 bootstrap](../RELEASING.md#published-baseline) is complete. The owner controls automated publication under 020 through `NPM_RELEASE_ENABLED`.
 
 ## Suggested order
 
-1. Foundations: 001, 002, 003, 004, 005, 006
-2. Tooling and CI: 007, 008, 009, 010, 011, 012
-3. Data curation (needs 003 and 004 so progress can be measured): 013 → 014 → 015, 016
-4. Data quality decision: 017
-5. Package: 018, then 019 and 020 (publishing needs the owner's approval)
-6. Package follow-ups: 025 for onboarding and 026 for client error recovery. Both can start independently.
+See the [roadmap](../ROADMAP.md) for priorities, the reasoning behind them and when to revisit the optional refactors.
 
 ## Workflow
 

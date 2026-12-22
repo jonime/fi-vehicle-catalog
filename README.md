@@ -114,4 +114,4 @@ The code is [MIT-licensed](LICENSE). The data comes from Traficom vehicle regist
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) to build the catalog, run checks, or correct data. See [FINDINGS.md](FINDINGS.md) for the source data analysis.
+See the [roadmap](ROADMAP.md) for planned improvements and [CONTRIBUTING.md](CONTRIBUTING.md) to build the catalog, run checks, or correct data. See [FINDINGS.md](FINDINGS.md) for the source data analysis.
