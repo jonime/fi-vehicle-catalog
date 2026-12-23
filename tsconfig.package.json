@@ -2,6 +2,8 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "noEmit": false,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
     "rewriteRelativeImportExtensions": true,
     "declaration": true,
     "outDir": "dist-pkg/client",

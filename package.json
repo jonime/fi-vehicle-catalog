@@ -20,7 +20,7 @@
     "hooks:install": "git config core.hooksPath .githooks",
     "check": "npm run format:check && npm run typecheck && npm test",
     "test": "node --test \"test/**/*.test.ts\"",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.package.json --noEmit",
     "format": "prettier --write --ignore-unknown .",
     "format:check": "prettier --check --ignore-unknown .",
     "package:stage": "npm run split && node -e \"require('node:fs').rmSync('dist-pkg', {recursive:true,force:true})\" && tsc -p tsconfig.package.json && node scripts/package.ts",

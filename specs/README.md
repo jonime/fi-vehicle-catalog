@@ -44,7 +44,7 @@ Pages deployments and catalog builds are serialized by their workflow concurrenc
 | 034 | [Vehicle search and autocomplete](034-vehicle-search.md)                        | done   | 033                | –           |
 | 035 | [Validate catalog measurements and family totals](035-catalog-integrity.md)     | done   | 005, 032           | –           |
 | 036 | [Run consumer checks for public API and demo changes](036-pr-checks.md)         | done   | 012, 025, 034      | –           |
-| 037 | [Tighten TypeScript checks for the package](037-typescript-checks.md)           | todo   | 001, 034           | 036         |
+| 037 | [Tighten TypeScript checks for the package](037-typescript-checks.md)           | done   | 001, 034           | 036         |
 | 038 | [Test shared requests and recovery after failed loads](038-client-recovery.md)  | todo   | 026, 034           | 036         |
 | 039 | [Measure search quality with sample queries](039-search-quality.md)             | todo   | 033, 034           | –           |
 | 040 | [Extract the demo autocomplete](040-demo-autocomplete.md)                       | todo   | 034                | 038         |
