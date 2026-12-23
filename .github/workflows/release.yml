@@ -68,7 +68,7 @@ jobs:
           PACKAGE_NAME: ${{ vars.NPM_PACKAGE_NAME || 'fi-vehicle-catalog' }}
         run: |
           npm run package:stage
-          npm run package:smoke:browser -- --with-deps
+          npm run package:smoke:browser -- --docker
       - name: Verify the release baseline and calculate the version
         id: plan
         env:

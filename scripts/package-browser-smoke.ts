@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 const { name } = JSON.parse(readFileSync('dist-pkg/package.json', 'utf8')) as { name: string };
@@ -48,11 +48,49 @@ try {
   }
   execFileSync(npm, ['run', 'site'], { stdio: 'inherit' });
   cpSync('site', join(consumer, 'dist', 'demo'), { recursive: true });
-  if (!process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE) {
-    const systemDeps = process.argv.includes('--with-deps') ? ['--with-deps'] : [];
-    run('exec', '--', 'playwright', 'install', ...systemDeps, '--only-shell', 'chromium');
+  if (process.argv.includes('--docker')) {
+    const examplePackage = JSON.parse(readFileSync(join(consumer, 'package.json'), 'utf8')) as {
+      devDependencies: { '@playwright/test': string };
+    };
+    const version = examplePackage.devDependencies['@playwright/test'];
+    assert.match(version, /^\d+\.\d+\.\d+$/, 'Pin @playwright/test to the exact version of the Docker image');
+    assert.ok(process.getuid && process.getgid, 'Docker smoke checks require a Unix runner');
+
+    // Keep using the runner's selected Node version for Vite and the browser tests.
+    const nodeDirectory = dirname(dirname(process.execPath));
+    execFileSync(
+      'docker',
+      [
+        'run',
+        '--rm',
+        '--init',
+        '--shm-size=1g',
+        '--user',
+        `${process.getuid()}:${process.getgid()}`,
+        '--env',
+        'CI',
+        '--env',
+        'HOME=/tmp',
+        '--mount',
+        `type=bind,source=${consumer},target=/example`,
+        '--mount',
+        `type=bind,source=${nodeDirectory},target=/opt/smoke-node,readonly`,
+        '--workdir',
+        '/example',
+        `mcr.microsoft.com/playwright:v${version}-noble`,
+        'sh',
+        '-c',
+        'export PATH="/opt/smoke-node/bin:$PATH"; exec npm run test:browser',
+      ],
+      { stdio: 'inherit' },
+    );
+  } else {
+    if (!process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE) {
+      const systemDeps = process.argv.includes('--with-deps') ? ['--with-deps'] : [];
+      run('exec', '--', 'playwright', 'install', ...systemDeps, '--only-shell', 'chromium');
+    }
+    run('run', 'test:browser');
   }
-  run('run', 'test:browser');
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }

@@ -63,7 +63,7 @@ jobs:
         run: |
           npm run package:stage
           npm pack --dry-run ./dist-pkg
-          npm run package:smoke:browser -- --with-deps
+          npm run package:smoke:browser -- --docker
       - name: Create catalog report
         id: report
         if: steps.catalog.outputs.sanity == 'success' && (github.ref == 'refs/heads/main' || github.event_name == 'pull_request')
