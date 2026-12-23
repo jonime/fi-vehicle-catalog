@@ -2,7 +2,7 @@
 
 ## Status
 
-todo
+done
 
 ## Problem / motivation
 
@@ -16,11 +16,11 @@ Extend [the demo Playwright tests](../examples/react-vite/test/demo.spec.ts) wit
 
 ## Acceptance criteria
 
-- [ ] Concurrent `models()`, `years()` and `make()` calls for the same make on one client share a single pending request. A successful response is reused.
-- [ ] When that request rejects, all waiting callers receive the error. A subsequent lookup retries once and succeeds. The loaded index and another successfully cached make remain available.
-- [ ] In model, family and hybrid modes, unknown makes, choices and years return the documented empty arrays or `undefined` as appropriate. Unknown makes trigger no make-file request. Reuse existing coverage in `test/model-families.test.ts`.
-- [ ] After a selector error, the next nonempty input retries, clears the error and shows suggestions. Selecting a result loads its years. Subsequent typing reuses the successful selector response.
-- [ ] The existing dropdown fallback and late-response tests continue to pass.
+- [x] Concurrent `models()`, `years()` and `make()` calls for the same make on one client share a single pending request. A successful response is reused.
+- [x] When that request rejects, all waiting callers receive the error. A subsequent lookup retries once and succeeds. The loaded index and another successfully cached make remain available.
+- [x] In model, family and hybrid modes, unknown makes, choices and years return the documented empty arrays or `undefined` as appropriate. Unknown makes trigger no make-file request. Reuse existing coverage in `test/model-families.test.ts`.
+- [x] After a selector error, the next nonempty input retries, clears the error and shows suggestions. Selecting a result loads its years. Subsequent typing reuses the successful selector response.
+- [x] The existing dropdown fallback and late-response tests continue to pass.
 
 ## Out of scope
 

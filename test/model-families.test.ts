@@ -59,22 +59,42 @@ test('builds families from published variant measurements and serves all selecti
   assert.deepEqual(await models.years('Acme', 'Runner'), []);
 
   for (const selection of ['model', 'family', 'hybrid'] satisfies SelectionMode[]) {
-    const client = createClient(loader, { selection });
+    const requests: string[] = [];
+    const client = createClient(
+      (file) => {
+        requests.push(file);
+        return loader(file);
+      },
+      { selection },
+    );
+    await t.test(`${selection} lookups handle unknown makes, choices and years`, async () => {
+      assert.equal(await client.make('Unknown'), undefined);
+      assert.deepEqual(await client.models('Unknown'), []);
+      assert.deepEqual(await client.years('Unknown', 'Runner'), []);
+      assert.equal(await client.vehicle('Unknown', 'Runner', 2018), undefined);
+      assert.deepEqual(await client.families('Unknown'), []);
+      assert.deepEqual(await client.variants('Unknown', 'Runner'), []);
+      assert.equal(await client.variant('Unknown', 'Runner 1', 2018), undefined);
+      assert.deepEqual(requests, ['index.json']);
+
+      assert.deepEqual(await client.years('Acme', 'Unknown'), []);
+      assert.equal(await client.vehicle('Acme', 'Unknown', 2018), undefined);
+      assert.deepEqual(await client.variants('Acme', 'Unknown'), []);
+      assert.equal(await client.variant('Acme', 'Unknown', 2018), undefined);
+
+      const choice = selection === 'model' ? 'Runner 1' : 'Runner';
+      assert.equal(await client.vehicle('Acme', choice, 2020), undefined);
+      assert.deepEqual(await client.variants('Acme', 'Runner', 2020), []);
+      assert.equal(await client.variant('Acme', 'Runner Two', 2019), undefined);
+    });
     assert.deepEqual(await client.families('Acme'), ['Runner', 'Solo']);
     assert.deepEqual(await client.variants('Acme', 'Runner'), ['Runner 1', 'Runner Two']);
     assert.deepEqual(await client.variants('Acme', 'Runner', 2019), ['Runner 1']);
-    assert.deepEqual(await client.variants('Acme', 'Runner', 2020), []);
     assert.deepEqual(await client.variants('Acme', 'Runner Two'), []);
-    assert.equal(await client.variant('Acme', 'Runner Two', 2019), undefined);
     assert.equal((await client.variant('Acme', 'Runner Two', 2018))?.vehicles, 2);
     assert.deepEqual(await client.models('Other'), ['Solo']);
     assert.deepEqual(await client.variants('Other', 'Solo', 2018), ['Solo']);
     assert.equal(await client.vehicle('Other', 'Solo', 2018), other.models[0].years[0]);
-    assert.deepEqual(await client.families('Unknown'), []);
-    assert.deepEqual(await client.variants('Unknown', 'Runner'), []);
-    assert.deepEqual(await client.years('Acme', 'Unknown'), []);
-    assert.equal(await client.variant('Unknown', 'Runner 1', 2018), undefined);
-    assert.equal(await client.vehicle('Acme', 'Unknown', 2018), undefined);
     if (selection === 'model') continue;
     assert.deepEqual(await client.models('Acme'), ['Runner', 'Solo']);
     assert.equal(await client.vehicle('Acme', 'Runner', 2018), runner.years[0]);

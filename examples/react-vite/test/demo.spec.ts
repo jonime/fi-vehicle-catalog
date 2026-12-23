@@ -56,6 +56,44 @@ test('selects a standalone model by keyboard and a hybrid family by pointer', as
   expect(requests).toEqual(['index.json', 'selector.json', 'makes/toyota.json', 'makes/bmw.json']);
 });
 
+test('retries a failed selector request on the next search and caches the response', async ({ page }) => {
+  const selectorFile = data + 'selector.json';
+  const requests: string[] = [];
+  page.on('request', (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith(data)) requests.push(path.slice(data.length));
+  });
+  await page.route(selectorFile, (route) => route.fulfill({ status: 503 }), { times: 1 });
+  await page.goto(searchDemo);
+
+  const search = page.getByRole('combobox', { name: 'Search make or model' });
+  const status = page.getByRole('status');
+  const matches = page.getByRole('listbox', { name: 'Vehicle matches' });
+  const toyota = matches.getByRole('option', { name: 'Toyota C-HR', exact: true });
+
+  await search.fill('toyota ch');
+  await expect(status).toHaveText('Could not load search. Try typing again.');
+  await expect(matches).toBeHidden();
+  expect(requests).toEqual(['index.json', 'selector.json']);
+
+  const retried = page.waitForResponse(selectorFile);
+  await search.press('r');
+  expect((await retried).ok()).toBe(true);
+  await expect(toyota).toBeVisible();
+  await expect(status).toHaveText(/match(es)? shown\./);
+  expect(requests).toEqual(['index.json', 'selector.json', 'selector.json']);
+
+  await toyota.click();
+  await expect(search).toHaveValue('Toyota C-HR');
+  const year = page.getByLabel('Year', { exact: true });
+  await expect(year).toBeEnabled();
+  await expect(year.getByRole('option', { name: '2018', exact: true })).toHaveCount(1);
+
+  await search.fill('vw golf');
+  await expect(matches.getByRole('option', { name: 'Volkswagen Golf', exact: true })).toBeVisible();
+  expect(requests).toEqual(['index.json', 'selector.json', 'selector.json', 'makes/toyota.json']);
+});
+
 test('a late make response cannot overwrite a newer search selection', async ({ page }) => {
   let releaseToyota!: () => void;
   const holdToyota = new Promise<void>((resolve) => {
