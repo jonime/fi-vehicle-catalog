@@ -49,16 +49,24 @@ Pages deployments and catalog builds are serialized by their workflow concurrenc
 | 039 | [Measure search quality with sample queries](039-search-quality.md)             | done   | 033, 034           | –           |
 | 040 | [Extract the demo autocomplete](040-demo-autocomplete.md)                       | done   | 034                | 038         |
 | 041 | [Compile the public search entry point from TypeScript](041-search-entry.md)    | done   | 034                | 036, 037    |
+| 042 | [Expand search coverage for Finnish shoppers](042-search-coverage.md)           | todo   | 039                | –           |
+| 043 | [Add shopper aliases supported by search misses](043-search-aliases.md)         | todo   | 034, 042           | 041         |
+| 044 | [Audit remaining model names and normalization gaps](044-model-name-audit.md)   | todo   | 004, 014, 015, 032 | 035         |
+| 045 | [Extend strict checks to scripts and parsers](045-strict-tooling.md)            | todo   | 036, 037           | –           |
+| 046 | [Separate release planning from publishing](046-release-modules.md)             | todo   | 030, 047, 048      | 045         |
+| 047 | [Schedule weekly and manual npm releases](047-release-schedule.md)              | todo   | 020, 028, 029      | –           |
+| 048 | [Check publishable package changes before releasing](048-package-changes.md)    | todo   | 018, 020, 047      | –           |
+| 049 | [Preview pending npm releases](049-release-preview.md)                          | todo   | 030, 047, 048      | –           |
 
 The manual [0.1.0 bootstrap](../RELEASING.md#published-baseline) is complete. The owner controls automated publication under 020 through `NPM_RELEASE_ENABLED`.
 
 ## Suggested order
 
-See the [roadmap](../ROADMAP.md) for priorities, the reasoning behind them and when to revisit the optional refactors.
+Start 042, 044 and 047 independently. For releases, follow 047 with 048 and then 049. Revisit 046 only after 047 and 048. See the [roadmap](../ROADMAP.md) for priorities and start conditions.
 
 ## Workflow
 
-- Pick a spec with status `todo` whose required dependencies are `done`. Recommended specs can land later.
+- Pick a spec with status `todo` whose required dependencies are `done` and whose start conditions are met. Recommended specs can land later.
 - Implement it in its **own worktree and PR**. Keep the PR within the spec's scope. Use the [spec policy](../AGENTS.md#specs-backlog) for follow-up changes.
 - The same PR sets the spec's Status to `done` when implementation and verification are complete, updates the index table above to match, and updates `AGENTS.md` Status and the docs the spec names. Use `in-progress` only while work remains; check both status fields before marking the PR ready for review so `in-progress` is not merged accidentally.
 - Run the commands in the spec's "How to verify" before finishing (at least `npm run typecheck && npm test`, or `npm run check` once spec 001 is done).
