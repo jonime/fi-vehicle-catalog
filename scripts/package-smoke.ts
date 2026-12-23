@@ -25,6 +25,7 @@ const expected = [
   'client/search.d.ts',
   'client/search-entry.js',
   'client/search-entry.d.ts',
+  'client/selector-loader.js',
   'client/types.d.ts',
   'data/index.json',
   'data/selector.json',

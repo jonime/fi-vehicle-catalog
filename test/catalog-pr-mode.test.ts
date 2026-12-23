@@ -11,6 +11,8 @@ const fullPaths = [
   'demo/main.ts',
   'demo/search/index.html',
   'src/search.ts',
+  'src/search-entry.ts',
+  'src/selector-loader.d.ts',
   'src/client.ts',
   'src/types.ts',
   'src/catalog-loader.d.ts',
