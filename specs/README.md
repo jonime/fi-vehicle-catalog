@@ -47,7 +47,7 @@ Pages deployments and catalog builds are serialized by their workflow concurrenc
 | 037 | [Tighten TypeScript checks for the package](037-typescript-checks.md)           | done   | 001, 034           | 036         |
 | 038 | [Test shared requests and recovery after failed loads](038-client-recovery.md)  | done   | 026, 034           | 036         |
 | 039 | [Measure search quality with sample queries](039-search-quality.md)             | done   | 033, 034           | –           |
-| 040 | [Extract the demo autocomplete](040-demo-autocomplete.md)                       | todo   | 034                | 038         |
+| 040 | [Extract the demo autocomplete](040-demo-autocomplete.md)                       | done   | 034                | 038         |
 | 041 | [Compile the public search entry point from TypeScript](041-search-entry.md)    | todo   | 034                | 036, 037    |
 
 The manual [0.1.0 bootstrap](../RELEASING.md#published-baseline) is complete. The owner controls automated publication under 020 through `NPM_RELEASE_ENABLED`.

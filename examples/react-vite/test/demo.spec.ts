@@ -32,6 +32,7 @@ test('selects a standalone model by keyboard and a hybrid family by pointer', as
   expect(requests).toEqual(['index.json', 'selector.json']);
   await search.press('Enter');
   await expect(search).toHaveValue('Toyota C-HR');
+  await expect(search).toBeFocused();
   await year.selectOption('2018');
   await expect(page.getByRole('heading', { name: 'Vehicle dimensions' })).toBeVisible();
   expect(requests).toEqual(['index.json', 'selector.json', 'makes/toyota.json']);
@@ -49,11 +50,60 @@ test('selects a standalone model by keyboard and a hybrid family by pointer', as
   await search.fill('bmw 3 ser');
   await option('BMW 3 Series').click();
   await expect(search).toHaveValue('BMW 3 Series');
+  await expect(search).toBeFocused();
   await year.selectOption('2018');
   const variant = page.getByLabel('Exact variant');
   await variant.selectOption('320d');
   await expect(page.getByRole('heading', { name: '320d dimensions' })).toBeVisible();
   expect(requests).toEqual(['index.json', 'selector.json', 'makes/toyota.json', 'makes/bmw.json']);
+});
+
+test('a late selector response cannot reopen suggestions after a mode change', async ({ page }) => {
+  const selectorFile = data + 'selector.json';
+  let releaseSelector!: () => void;
+  const holdSelector = new Promise<void>((resolve) => {
+    releaseSelector = resolve;
+  });
+  const selectorRequests: string[] = [];
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname === selectorFile) selectorRequests.push(request.url());
+  });
+  await page.route(selectorFile, async (route) => {
+    await holdSelector;
+    await route.continue();
+  });
+  await page.goto(searchDemo);
+
+  const search = page.getByRole('combobox', { name: 'Search make or model' });
+  const matches = page.getByRole('listbox', { name: 'Vehicle matches' });
+  const status = page.getByRole('status');
+  try {
+    const started = page.waitForRequest(selectorFile);
+    await search.fill('bmw 320d');
+    await started;
+    await page.getByLabel('Selection mode').selectOption('hybrid');
+    await expect(search).toHaveValue('');
+
+    const response = page.waitForResponse(selectorFile);
+    releaseSelector();
+    const selector = await response;
+    expect(await selector.finished()).toBeNull();
+    expect(selector.ok()).toBe(true);
+    // Let the page process the response before checking that the list stayed closed.
+    await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+    await expect(matches).toBeHidden();
+    await expect(search).toHaveAttribute('aria-expanded', 'false');
+    await expect(status).toBeEmpty();
+
+    await search.fill('bmw 3 ser');
+    await expect(matches.getByRole('option', { name: 'BMW 3 Series', exact: true })).toBeVisible();
+    await search.press('Tab');
+    await expect(matches).toBeHidden();
+    await expect(status).toBeEmpty();
+    expect(selectorRequests).toHaveLength(1);
+  } finally {
+    releaseSelector();
+  }
 });
 
 test('retries a failed selector request on the next search and caches the response', async ({ page }) => {
