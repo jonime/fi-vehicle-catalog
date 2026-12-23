@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import type { SearchQueryFixture } from '../scripts/search-report.ts';
 import { createVehicleSearch } from '../src/search.ts';
+import queryFixture from './fixtures/search-queries.json' with { type: 'json' };
 
 const selector = [
   { name: 'BMW', models: ['320d xDrive', '320d', 'i3', '320d'], families: ['3 Series', 'i3'] },
@@ -9,6 +11,20 @@ const selector = [
   { name: 'Toyota', models: ['C-HR', 'Corolla'] },
   { name: 'Volkswagen', models: ['Golf Variant', 'Golf'] },
 ];
+
+test('preserves the documented search examples from the query fixture', () => {
+  const { positive, negative } = queryFixture as SearchQueryFixture;
+  for (const { query, selection, expected } of positive.filter(({ category }) => category === 'documented')) {
+    const results = createVehicleSearch(selector, { selection })(query);
+    assert.ok(
+      results.some(({ make, model }) => make === expected.make && model === expected.model),
+      `${selection}: ${query}`,
+    );
+  }
+  for (const { query, selection } of negative.filter(({ category }) => category === 'documented')) {
+    assert.deepEqual(createVehicleSearch(selector, { selection })(query), [], `${selection}: ${query}`);
+  }
+});
 
 test('matches canonical names using accents, case, punctuation and shopper aliases', () => {
   const search = createVehicleSearch(selector);

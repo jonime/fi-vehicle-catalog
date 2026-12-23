@@ -41,6 +41,31 @@ Each worklist row represents one unmapped canonical key. The columns `make,model
 
 `npm run report -- --top=10` limits the rankings to 10 results (default 20). `npm run --silent report -- --json` emits one JSON object. Its shares are fractions, or `null` for an empty catalog. `perMake` includes `catalogVehicles`, `unmappedCatalogVehicles`, and `worklistVehicles`. `topMakes` and `topModels` rank by pre-filter worklist vehicles.
 
+## Measure search quality
+
+With a cached register, build and split the catalog, then run the report offline.
+
+```sh
+npm run build:if-stale
+npm run split
+npm run search:report
+```
+
+The report uses the default search limit of 10 and the [hand-written query fixture](test/fixtures/search-queries.json). It shows the source metadata from the split index and SHA-256 digests of the selector and fixture. Compare ranking changes using the same two digests. Positive targets absent from the selector for their mode are counted as unavailable and excluded from the hit rates. Expected empty results are counted separately.
+
+The initial baseline uses the **2026-09-30** Traficom snapshot (archive last modified 2026-10-14 at 09:42:59 UTC) and the default build settings. It covers 12 positive cases and four expected empty results. All positive targets were available, all six documented positive examples ranked first, and all four expected empty results passed.
+
+| Selection mode |  First place |     Top three |
+| -------------- | -----------: | ------------: |
+| Overall        | 9/12 (75.0%) | 11/12 (91.7%) |
+| Model          |  7/9 (77.8%) |  9/9 (100.0%) |
+| Family         | 1/1 (100.0%) |  1/1 (100.0%) |
+| Hybrid         |  1/2 (50.0%) |   1/2 (50.0%) |
+
+The exploratory query `vw golf` placed Golf Sportsvan third, after Golf and Golf Plus. `bmw 32` placed 320d xDrive third, after 320Ci and 320d. Both prefixes match several plausible choices. `mercedes c diesel` returned no suggestions for C-Class in hybrid mode because the normalized query is neither an exact match nor a prefix of a visible family name.
+
+These hand-written cases cover specific search behaviors and give family and hybrid modes only a few examples. The scores describe this fixture and snapshot. Review the returned choices and the intended match for each miss before proposing a ranking change. Add a fixture case and a regression assertion when adding a shopper alias.
+
 ## Submit a pull request
 
 For a small, self-contained change, describe what changed, why, and how you verified it in the PR description. See [when to write a spec](AGENTS.md#specs-backlog) for work that needs a plan in advance.
