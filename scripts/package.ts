@@ -54,21 +54,10 @@ export async function loadCatalogJson(file) {
 `,
 );
 writeFileSync(
-  `${output}/client/search-entry.js`,
+  `${output}/client/selector-loader.js`,
   `import selector from '../data/selector.json' with { type: 'json' };
-import { createVehicleSearch as createSearch } from './search.js';
 
-export function createVehicleSearch(options) {
-  return createSearch(selector, options);
-}
-`,
-);
-writeFileSync(
-  `${output}/client/search-entry.d.ts`,
-  `import type { VehicleSearchOptions, VehicleSearchResult } from './search.js';
-
-export type { VehicleSearchOptions, VehicleSearchResult } from './search.js';
-export declare function createVehicleSearch(options?: VehicleSearchOptions): (query: string) => VehicleSearchResult[];
+export default selector;
 `,
 );
 cpSync('LICENSE', `${output}/LICENSE`);
@@ -93,6 +82,7 @@ writeJson('package.json', {
     'client/catalog-loader.js',
     'client/search.js',
     'client/search-entry.js',
+    'client/selector-loader.js',
     'client/*.d.ts',
     'data',
     'data-manifest.json',

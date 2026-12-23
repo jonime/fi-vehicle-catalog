@@ -9,5 +9,5 @@
     "outDir": "dist-pkg/client",
     "rootDir": "src"
   },
-  "include": ["src/index.ts", "src/search.ts", "src/types.ts"]
+  "include": ["src/index.ts", "src/search-entry.ts", "src/types.ts"]
 }

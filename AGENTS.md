@@ -48,6 +48,8 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 ## Status
 
+- Spec 041 compiles the public search entry point and its declaration from TypeScript. Package staging generates the private module that imports the selector.
+
 - Spec 040 moves autocomplete state and interactions into `demo/autocomplete.ts`. The search demo still loads the selector on first input and ignores responses for suggestions cleared by a mode change.
 
 - Spec 039 adds an offline search quality report that uses the split selector, with a hand-written query fixture and baseline results in `CONTRIBUTING.md`.
