@@ -1,0 +1,114 @@
+{
+  "positive": [
+    {
+      "query": "skoda oct",
+      "selection": "model",
+      "category": "documented",
+      "expected": { "make": "Škoda", "model": "Octavia" },
+      "reason": "Accent-free prefix"
+    },
+    {
+      "query": "vw golf",
+      "selection": "model",
+      "category": "documented",
+      "expected": { "make": "Volkswagen", "model": "Golf" },
+      "reason": "Shopper alias and exact match"
+    },
+    {
+      "query": "toyota chr",
+      "selection": "model",
+      "category": "documented",
+      "expected": { "make": "Toyota", "model": "C-HR" },
+      "reason": "Omitted punctuation"
+    },
+    {
+      "query": "bmw 3 ser",
+      "selection": "hybrid",
+      "category": "documented",
+      "expected": { "make": "BMW", "model": "3 Series" },
+      "reason": "Family selection by prefix"
+    },
+    {
+      "query": "bmw 320d",
+      "selection": "model",
+      "category": "documented",
+      "expected": { "make": "BMW", "model": "320d" },
+      "reason": "Exact variant ahead of longer prefixes"
+    },
+    {
+      "query": "mercedes c200",
+      "selection": "model",
+      "category": "documented",
+      "expected": { "make": "Mercedes-Benz", "model": "C 200" },
+      "reason": "Shopper alias and omitted model whitespace"
+    },
+    {
+      "query": "octavia",
+      "selection": "model",
+      "category": "exploratory",
+      "expected": { "make": "Škoda", "model": "Octavia" },
+      "reason": "Model-only exact match"
+    },
+    {
+      "query": "a4 av",
+      "selection": "model",
+      "category": "exploratory",
+      "expected": { "make": "Audi", "model": "A4 Avant" },
+      "reason": "Model-only prefix for a specific body style"
+    },
+    {
+      "query": "vw golf",
+      "selection": "model",
+      "category": "exploratory",
+      "expected": { "make": "Volkswagen", "model": "Golf Sportsvan" },
+      "reason": "Same input with intent to select a different body style"
+    },
+    {
+      "query": "bmw 32",
+      "selection": "model",
+      "category": "exploratory",
+      "expected": { "make": "BMW", "model": "320d xDrive" },
+      "reason": "Ambiguous prefix across several individual variants"
+    },
+    {
+      "query": "mercedes e",
+      "selection": "family",
+      "category": "exploratory",
+      "expected": { "make": "Mercedes-Benz", "model": "E-Class" },
+      "reason": "Short family prefix also matches other model names"
+    },
+    {
+      "query": "mercedes c diesel",
+      "selection": "hybrid",
+      "category": "exploratory",
+      "expected": { "make": "Mercedes-Benz", "model": "C-Class" },
+      "reason": "Shopper describes a powertrain while choosing a family"
+    }
+  ],
+  "negative": [
+    {
+      "query": "bmw 320d",
+      "selection": "family",
+      "category": "documented",
+      "reason": "An individual variant is hidden in this mode"
+    },
+    {
+      "query": "bmw 320d",
+      "selection": "hybrid",
+      "category": "documented",
+      "reason": "An individual variant does not imply a family"
+    },
+    {
+      "query": " ! ",
+      "selection": "model",
+      "category": "documented",
+      "reason": "Normalizes to an empty query"
+    },
+    {
+      "query": "octavia skoda",
+      "selection": "model",
+      "category": "exploratory",
+      "reason": "Model and make appear in reverse order"
+    }
+  ]
+}

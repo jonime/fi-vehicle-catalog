@@ -16,6 +16,7 @@
     "site": "npm run split && rm -rf site && mkdir -p site && cp -r demo/index.html demo/search demo/style.css site/ && cp -r dist/data site/data && esbuild demo/main.ts demo/search.ts --bundle --splitting --format=esm --target=es2022 --minify --outdir=site",
     "demo": "npm run site && npx --yes serve site",
     "report": "node scripts/report.ts",
+    "search:report": "node scripts/search-report.ts",
     "sanity": "node scripts/sanity.ts",
     "hooks:install": "git config core.hooksPath .githooks",
     "check": "npm run format:check && npm run typecheck && npm test",

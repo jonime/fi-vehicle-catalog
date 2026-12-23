@@ -2,7 +2,7 @@
 
 ## Status
 
-todo
+done
 
 ## Problem / motivation
 
@@ -28,10 +28,10 @@ When the expected pair is absent from that mode's selector, report it as unavail
 
 ## Acceptance criteria
 
-- [ ] A deterministic unit test using a tiny selector covers ranks 1, 3 and 4, a miss, an unavailable target, an empty denominator and a failed negative case.
-- [ ] Each documented search example has a regression assertion. Adding a shopper alias includes a query case and a matching test.
-- [ ] The report runs locally without network access after splitting. Missing input produces an actionable error. Repeated runs with the same inputs produce identical results.
-- [ ] Document the command and initial results in `CONTRIBUTING.md` or a linked report, including sample size, snapshot and limitations. Review misses before proposing a ranking change.
+- [x] A deterministic unit test using a tiny selector covers ranks 1, 3 and 4, a miss, an unavailable target, an empty denominator and a failed negative case.
+- [x] Each documented search example has a regression assertion. Adding a shopper alias includes a query case and a matching test.
+- [x] The report runs locally without network access after splitting. Missing input produces an actionable error. Repeated runs with the same inputs produce identical results.
+- [x] Document the command and initial results in [`CONTRIBUTING.md`](../CONTRIBUTING.md#measure-search-quality), including sample size, snapshot and limitations. Review misses before proposing a ranking change.
 
 ## Out of scope
 

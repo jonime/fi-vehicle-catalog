@@ -48,6 +48,8 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 ## Status
 
+- Spec 039 adds an offline search quality report that uses the split selector, with a hand-written query fixture and baseline results in `CONTRIBUTING.md`.
+
 - Spec 038 tests shared make-file requests, retries after a request fails, and same-page search recovery after a selector load fails.
 
 - Spec 037 adds unused-code and control-flow checks to the root TypeScript configuration and checks indexed access and optional properties in the published TypeScript source. `npm run check` runs both configurations.
