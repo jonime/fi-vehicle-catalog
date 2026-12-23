@@ -8,7 +8,7 @@ todo
 
 `scripts/release.ts` combines commit parsing and version decisions with npm, Git and GitHub operations. When planning rules and publishing operations need independent changes, reviewers should be able to check either in isolation.
 
-**Start when** an upcoming change to planning or publishing would benefit from that separation. Record the motivating change in the PR and implement it separately. Until then, leave this refactor queued.
+Complete [047](047-release-schedule.md) and [048](048-package-changes.md) first. **Start when** a subsequent change to planning or publishing would benefit from that separation. Record the motivating change in the PR and implement it separately. Until then, leave this refactor queued.
 
 ## Scope and approach
 
@@ -20,7 +20,7 @@ todo
 
 ## Acceptance criteria
 
-- [ ] The same inputs produce identical bump, version, reason and release notes for no change, data-only changes, mixed commits and breaking changes before and after 1.0.
+- [ ] The same inputs preserve the schedule and manual gates from 047, the package comparison from 048 and any existing preview output. They produce identical bump, version, reason and release notes for no change, data-only changes, mixed commits and breaking changes before and after 1.0.
 - [ ] The CLI preserves `--dry-run`, `--dry-run --fixture` and `--publish`, existing environment names, exit behavior and the `actionable=true` output for a release or metadata repair. A dry run performs no publication or metadata writes.
 - [ ] Tests with fake services cover invalid baselines, a stale main commit, a disabled release, successful publication of the smoke-tested tarball, delayed registry visibility, timeout and repair without republication. Keep the 20-minute verification window and owner-controlled publication gate.
 - [ ] A change confined to a nested release module triggers the release PR checks. The workflow retains its existing permissions, CLI invocations and publish conditions.
@@ -45,4 +45,4 @@ Confirm the fixture feature moves the bootstrap version from `0.1.0` to `0.2.0`.
 
 ## Depends on
 
-Required 020, 028, 029 and 030. Recommended 045.
+Required 030, 047 and 048. Recommended 045.

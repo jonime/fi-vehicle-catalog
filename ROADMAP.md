@@ -18,11 +18,23 @@ Start 043 only if 042 shows repeated misses for an unambiguous abbreviation and 
 
 Use 044 to separate display issues from possible changes to how vehicles are grouped. Review proposed corrections in focused follow-ups. When a new snapshot changes popular labels, repeat the [curation report](CONTRIBUTING.md#curate-make-and-model-names) to reassess priorities.
 
+## npm releases
+
+The [current workflow](RELEASING.md#automated-releases) checks for a release on every push to `main`. The proposed changes below would batch updates weekly and let maintainers ship urgent fixes sooner. Start 047 independently of search and curation.
+
+| Priority          | Work                                                                       | Outcome                                                                                                                                       |
+| ----------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| High              | [047 · Schedule weekly and manual releases](specs/047-release-schedule.md) | Keep merge checks. Publish eligible changes on Mondays at 07:00 UTC or by explicit request on current `main`. Manual runs default to preview. |
+| High, after 047   | [048 · Compare package contents](specs/048-package-changes.md)             | Check what consumers would receive before choosing a version. Skip demo-only changes and retain snapshot patches.                             |
+| Medium, after 048 | [049 · Preview pending releases](specs/049-release-preview.md)             | Show pending changes, the proposed version and the reasons for publishing, skipping, repairing metadata or stopping for review.               |
+
+An immediate release includes all eligible changes since the last published version. The next weekly run uses that new baseline, so an unchanged package and snapshot produce no additional release.
+
 ## Maintenance
 
-| Priority         | Work                                                                            | When to start                                                                                                                                    |
-| ---------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Medium           | [045 · Extend strict TypeScript checks](specs/045-strict-tooling.md)            | When revisiting scripts or parsers, extend the package checks to catch missing inputs before they affect a build.                                |
-| Low, conditional | [046 · Separate release planning from publishing](specs/046-release-modules.md) | When release decisions and publishing operations need independent changes, isolate them while keeping the CLI and publication safeguards intact. |
+| Priority         | Work                                                                            | When to start                                                                                                                      |
+| ---------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Medium           | [045 · Extend strict TypeScript checks](specs/045-strict-tooling.md)            | When revisiting scripts or parsers, extend the package checks to catch missing inputs before they affect a build.                  |
+| Low, conditional | [046 · Separate release planning from publishing](specs/046-release-modules.md) | After 047 and 048, separate planning and publishing if they need independent changes. Preserve the CLI and publication safeguards. |
 
 Neither maintenance item blocks search or curation. Follow the [spec workflow](specs/README.md#workflow) for implementation. Keep completed work in the index and update this order as the reports and priorities change.
