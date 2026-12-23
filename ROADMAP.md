@@ -1,34 +1,28 @@
 # Roadmap
 
-[Catalog integrity checks](specs/035-catalog-integrity.md) now verify the measurements a shopper sees after choosing a [vehicle search](specs/034-vehicle-search.md) result. The next priority is to test changes to search and the catalog client in the same form that consumers install.
+The next priority is to find where Finnish shoppers struggle to select the right vehicle. Start with **042** to measure search results and **044** to review the names shoppers see. Both can proceed independently on the same Traficom snapshot.
 
-This is a proposed order. The [specs index](specs/README.md) tracks status and dependencies. Each spec describes a separate change with its own acceptance criteria.
+The [specs index](specs/README.md) tracks status, dependencies and completed work through 041.
 
-## Next steps
+## Search and catalog quality
 
-| Order | Work                                                               | What we gain                                                                                           |
-| ----- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| 1     | [036 · Pull request checks](specs/036-pr-checks.md)                | Exercise the packed client, search and demo when their source changes. Keep unrelated checks fast.     |
-| 2     | [037 · Stricter TypeScript checks](specs/037-typescript-checks.md) | Check package code for missing values on every local run, then expand coverage incrementally.          |
-| 3     | [038 · Client and demo recovery](specs/038-client-recovery.md)     | Verify that concurrent requests share work and shoppers can retry a failed lookup without reloading.   |
-| 4     | [039 · Search quality](specs/039-search-quality.md)                | Measure how often representative queries put the intended vehicle first or in the first three results. |
+| Priority        | Work                                                                        | Outcome                                                                                                                  |
+| --------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| High            | [042 · Expand search coverage](specs/042-search-coverage.md)                | Test Finnish shorthand, similar body styles and family names across all three selection modes. Identify repeated misses. |
+| High, after 042 | [043 · Add search aliases for repeated misses](specs/043-search-aliases.md) | Help shoppers find a visible choice by a familiar make abbreviation while preserving existing matches.                   |
+| Medium          | [044 · Audit model names](specs/044-model-name-audit.md)                    | Review 156 keys outside the top 30 makes on the current baseline. Prioritize corrections by published vehicle count.     |
 
-The CI and client tests can proceed independently. Establish the search baseline before changing ranking or adding shopper aliases so reviewers can compare the same queries on the same catalog.
+The [initial search report](CONTRIBUTING.md#measure-search-quality) put 9 of 12 targets first and 11 in the top three. Only three targets covered family or hybrid mode. The hand-written examples identify gaps in coverage but cannot tell us how often shoppers encounter them.
 
-## Optional refactors
+Start 043 only if 042 shows repeated misses for an unambiguous abbreviation and the full make retrieves the intended choices. Compare the same queries on the same selector before and after the change. If no alias qualifies, keep the findings and leave 043 queued.
 
-Keep the existing package and directory layout. Two focused changes would make the next round of work easier.
+Use 044 to separate display issues from possible changes to how vehicles are grouped. Review proposed corrections in focused follow-ups. When a new snapshot changes popular labels, repeat the [curation report](CONTRIBUTING.md#curate-make-and-model-names) to reassess priorities.
 
-- [040 · Extract the demo autocomplete](specs/040-demo-autocomplete.md) before extending keyboard controls or suggestion loading. The recovery tests in 038 cover the interactions most likely to break.
-- [041 · Compile the search entry point](specs/041-search-entry.md) before extending the search API. TypeScript can then generate the public declaration directly from the implementation.
+## Maintenance
 
-## Ideas to revisit
+| Priority         | Work                                                                            | When to start                                                                                                                                    |
+| ---------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Medium           | [045 · Extend strict TypeScript checks](specs/045-strict-tooling.md)            | When revisiting scripts or parsers, extend the package checks to catch missing inputs before they affect a build.                                |
+| Low, conditional | [046 · Separate release planning from publishing](specs/046-release-modules.md) | When release decisions and publishing operations need independent changes, isolate them while keeping the CLI and publication safeguards intact. |
 
-| Signal                                                                        | Possible follow-up                                                                                                                                   |
-| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The query report shows repeated misses for a common spelling or abbreviation. | Add a focused shopper alias with a regression case. Consider broader matching only after reviewing false positives across body styles and families.  |
-| A new snapshot changes popular labels or leaves many vehicles unmapped.       | Use the [curation report](CONTRIBUTING.md#curate-make-and-model-names) to prioritize corrections and compare published counts before and after.      |
-| A script or data parser is already being revised.                             | Check its indexed access and optional properties. Extend the stricter compiler settings once the remaining callers handle missing values explicitly. |
-| Release planning and publishing start changing independently.                 | Separate pure planning logic from registry and GitHub operations under `scripts/release/`. Preserve the existing CLI and workflow entry points.      |
-
-When priorities change, update this order and link any new [spec](specs/README.md#workflow). Keep completed work in the index.
+Neither maintenance item blocks search or curation. Follow the [spec workflow](specs/README.md#workflow) for implementation. Keep completed work in the index and update this order as the reports and priorities change.
