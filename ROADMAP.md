@@ -1,20 +1,18 @@
 # Roadmap
 
-The next priority is to find where Finnish shoppers struggle to select the right vehicle. Start with **042** to measure search results and **044** to review the names shoppers see. Both can proceed independently on the same Traficom snapshot.
+The next search priority is **043**, which follows up on two Mercedes-Benz abbreviation misses measured in **042**. The **044** review of model names can proceed independently.
 
-The [specs index](specs/README.md) tracks status, dependencies and completed work through 041.
+The [specs index](specs/README.md) tracks status, dependencies and completed work through 042.
 
 ## Search and catalog quality
 
-| Priority        | Work                                                                        | Outcome                                                                                                                  |
-| --------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| High            | [042 · Expand search coverage](specs/042-search-coverage.md)                | Test Finnish shorthand, similar body styles and family names across all three selection modes. Identify repeated misses. |
-| High, after 042 | [043 · Add search aliases for repeated misses](specs/043-search-aliases.md) | Help shoppers find a visible choice by a familiar make abbreviation while preserving existing matches.                   |
-| Medium          | [044 · Audit model names](specs/044-model-name-audit.md)                    | Review 156 keys outside the top 30 makes on the current baseline. Prioritize corrections by published vehicle count.     |
+| Priority | Work                                                                        | Outcome                                                                                                              |
+| -------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Complete | [042 · Expand search coverage](specs/042-search-coverage.md)                | Measured Finnish shorthand, body styles and family names across all three selection modes.                           |
+| High     | [043 · Add search aliases for repeated misses](specs/043-search-aliases.md) | Test `mb` as a search alias for Mercedes-Benz while preserving existing matches.                                     |
+| Medium   | [044 · Audit model names](specs/044-model-name-audit.md)                    | Review 156 keys outside the top 30 makes on the current baseline. Prioritize corrections by published vehicle count. |
 
-The [initial search report](CONTRIBUTING.md#measure-search-quality) put 9 of 12 targets first and 11 in the top three. Only three targets covered family or hybrid mode. The hand-written examples identify gaps in coverage but cannot tell us how often shoppers encounter them.
-
-Start 043 only if 042 shows repeated misses for an unambiguous abbreviation and the full make retrieves the intended choices. Compare the same queries on the same selector before and after the change. If no alias qualifies, keep the findings and leave 043 queued.
+The [expanded search report](CONTRIBUTING.md#expanded-coverage-spec-042) found that `mb c200` and `mb e220 d` returned no suggestions and that substituting `Mercedes-Benz` ranked each intended choice first. Compare the same queries on the same selector before and after changing search. The hand-written examples cannot estimate shopper traffic.
 
 Use 044 to separate display issues from possible changes to how vehicles are grouped. Review proposed corrections in focused follow-ups. When a new snapshot changes popular labels, repeat the [curation report](CONTRIBUTING.md#curate-make-and-model-names) to reassess priorities.
 

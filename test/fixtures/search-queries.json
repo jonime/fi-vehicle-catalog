@@ -4,85 +4,391 @@
       "query": "skoda oct",
       "selection": "model",
       "category": "documented",
-      "expected": { "make": "Škoda", "model": "Octavia" },
+      "expected": {
+        "make": "Škoda",
+        "model": "Octavia"
+      },
       "reason": "Accent-free prefix"
     },
     {
       "query": "vw golf",
       "selection": "model",
       "category": "documented",
-      "expected": { "make": "Volkswagen", "model": "Golf" },
+      "expected": {
+        "make": "Volkswagen",
+        "model": "Golf"
+      },
       "reason": "Shopper alias and exact match"
     },
     {
       "query": "toyota chr",
       "selection": "model",
       "category": "documented",
-      "expected": { "make": "Toyota", "model": "C-HR" },
+      "expected": {
+        "make": "Toyota",
+        "model": "C-HR"
+      },
       "reason": "Omitted punctuation"
     },
     {
       "query": "bmw 3 ser",
       "selection": "hybrid",
       "category": "documented",
-      "expected": { "make": "BMW", "model": "3 Series" },
+      "expected": {
+        "make": "BMW",
+        "model": "3 Series"
+      },
       "reason": "Family selection by prefix"
     },
     {
       "query": "bmw 320d",
       "selection": "model",
       "category": "documented",
-      "expected": { "make": "BMW", "model": "320d" },
+      "expected": {
+        "make": "BMW",
+        "model": "320d"
+      },
       "reason": "Exact variant ahead of longer prefixes"
     },
     {
       "query": "mercedes c200",
       "selection": "model",
       "category": "documented",
-      "expected": { "make": "Mercedes-Benz", "model": "C 200" },
+      "expected": {
+        "make": "Mercedes-Benz",
+        "model": "C 200"
+      },
       "reason": "Shopper alias and omitted model whitespace"
     },
     {
       "query": "octavia",
       "selection": "model",
       "category": "exploratory",
-      "expected": { "make": "Škoda", "model": "Octavia" },
+      "expected": {
+        "make": "Škoda",
+        "model": "Octavia"
+      },
       "reason": "Model-only exact match"
     },
     {
       "query": "a4 av",
       "selection": "model",
       "category": "exploratory",
-      "expected": { "make": "Audi", "model": "A4 Avant" },
+      "expected": {
+        "make": "Audi",
+        "model": "A4 Avant"
+      },
       "reason": "Model-only prefix for a specific body style"
     },
     {
       "query": "vw golf",
       "selection": "model",
       "category": "exploratory",
-      "expected": { "make": "Volkswagen", "model": "Golf Sportsvan" },
+      "expected": {
+        "make": "Volkswagen",
+        "model": "Golf Sportsvan"
+      },
       "reason": "Same input with intent to select a different body style"
     },
     {
       "query": "bmw 32",
       "selection": "model",
       "category": "exploratory",
-      "expected": { "make": "BMW", "model": "320d xDrive" },
+      "expected": {
+        "make": "BMW",
+        "model": "320d xDrive"
+      },
       "reason": "Ambiguous prefix across several individual variants"
     },
     {
       "query": "mercedes e",
       "selection": "family",
       "category": "exploratory",
-      "expected": { "make": "Mercedes-Benz", "model": "E-Class" },
+      "expected": {
+        "make": "Mercedes-Benz",
+        "model": "E-Class"
+      },
       "reason": "Short family prefix also matches other model names"
     },
     {
       "query": "mercedes c diesel",
       "selection": "hybrid",
       "category": "exploratory",
-      "expected": { "make": "Mercedes-Benz", "model": "C-Class" },
+      "expected": {
+        "make": "Mercedes-Benz",
+        "model": "C-Class"
+      },
       "reason": "Shopper describes a powertrain while choosing a family"
+    },
+    {
+      "query": "mb c200",
+      "selection": "model",
+      "category": "exploratory",
+      "expected": {
+        "make": "Mercedes-Benz",
+        "model": "C 200"
+      },
+      "reason": "Finnish make abbreviation with a C-Class variant"
+    },
+    {
+      "query": "mercedes-benz c200",
+      "selection": "model",
+      "category": "exploratory",
+      "expected": {
+        "make": "Mercedes-Benz",
+        "model": "C 200"
+      },
+      "reason": "Full-make control for mb c200"
+    },
+    {
+      "query": "mb e220 d",
+      "selection": "model",
+      "category": "exploratory",
+      "expected": {
+        "make": "Mercedes-Benz",
+        "model": "E 220 d"
+      },
+      "reason": "Same abbreviation with a distinct E-Class variant"
+    },
+    {
+      "query": "mercedes-benz e220 d",
+      "selection": "model",
+      "category": "exploratory",
+      "expected": {
+        "make": "Mercedes-Benz",
+        "model": "E 220 d"
+      },
+      "reason": "Full-make control for mb e220 d"
+    },
+    {
+      "query": "audi a4 limousine",
+      "selection": "model",
+      "category": "exploratory",
+      "expected": {
+        "make": "Audi",
+        "model": "A4 Limousine"
+      },
+      "reason": "Explicit saloon body style alongside the existing Avant case"
+    },
+    {
+      "query": "bmw 3 series",
+      "selection": "family",
+      "category": "documented",
+      "expected": {
+        "make": "BMW",
+        "model": "3 Series"
+      },
+      "reason": "Canonical family wording for comparison with the Finnish term"
+    },
+    {
+      "query": "bmw 3 sarja",
+      "selection": "family",
+      "category": "exploratory",
+      "expected": {
+        "make": "BMW",
+        "model": "3 Series"
+      },
+      "reason": "Finnish wording for a BMW family"
+    },
+    {
+      "query": "bmw 5 series",
+      "selection": "family",
+      "category": "exploratory",
+      "expected": {
+        "make": "BMW",
+        "model": "5 Series"
+      },
+      "reason": "Full name of a different BMW family"
+    },
+    {
+      "query": "bmw x3",
+      "selection": "family",
+      "category": "exploratory",
+      "expected": {
+        "make": "BMW",
+        "model": "X3"
+      },
+      "reason": "Compact BMW SUV family name"
+    },
+    {
+      "query": "mercedes c-class",
+      "selection": "family",
+      "category": "exploratory",
+      "expected": {
+        "make": "Mercedes-Benz",
+        "model": "C-Class"
+      },
+      "reason": "Supported make alias followed by the full family name"
+    },
+    {
+      "query": "mercedes glc",
+      "selection": "family",
+      "category": "exploratory",
+      "expected": {
+        "make": "Mercedes-Benz",
+        "model": "GLC"
+      },
+      "reason": "SUV choice with a short model name in family mode"
+    },
+    {
+      "query": "toyota chr",
+      "selection": "family",
+      "category": "documented",
+      "expected": {
+        "make": "Toyota",
+        "model": "C-HR"
+      },
+      "reason": "Standalone model with punctuation omitted in family mode"
+    },
+    {
+      "query": "skoda octavia",
+      "selection": "family",
+      "category": "documented",
+      "expected": {
+        "make": "Škoda",
+        "model": "Octavia"
+      },
+      "reason": "Accent-free make and a standalone model in family mode"
+    },
+    {
+      "query": "vw golf",
+      "selection": "family",
+      "category": "documented",
+      "expected": {
+        "make": "Volkswagen",
+        "model": "Golf"
+      },
+      "reason": "Supported make alias and an exact standalone model in family mode"
+    },
+    {
+      "query": "audi a4 avant",
+      "selection": "family",
+      "category": "exploratory",
+      "expected": {
+        "make": "Audi",
+        "model": "A4 Avant"
+      },
+      "reason": "Distinct estate choice for a make without family mappings"
+    },
+    {
+      "query": "mersu c-sarja",
+      "selection": "hybrid",
+      "category": "exploratory",
+      "expected": {
+        "make": "Mercedes-Benz",
+        "model": "C-Class"
+      },
+      "reason": "Finnish make nickname combined with Finnish family wording"
+    },
+    {
+      "query": "mercedes-benz c-sarja",
+      "selection": "hybrid",
+      "category": "exploratory",
+      "expected": {
+        "make": "Mercedes-Benz",
+        "model": "C-Class"
+      },
+      "reason": "Full-make control that keeps the Finnish family wording"
+    },
+    {
+      "query": "mersu c-class",
+      "selection": "hybrid",
+      "category": "exploratory",
+      "expected": {
+        "make": "Mercedes-Benz",
+        "model": "C-Class"
+      },
+      "reason": "Finnish nickname with the canonical family name"
+    },
+    {
+      "query": "mercedes-benz c-class",
+      "selection": "hybrid",
+      "category": "exploratory",
+      "expected": {
+        "make": "Mercedes-Benz",
+        "model": "C-Class"
+      },
+      "reason": "Full-make control with the canonical family name"
+    },
+    {
+      "query": "bmw 5 series",
+      "selection": "hybrid",
+      "category": "exploratory",
+      "expected": {
+        "make": "BMW",
+        "model": "5 Series"
+      },
+      "reason": "Explicit family for a hybrid variant selection"
+    },
+    {
+      "query": "bmw x5",
+      "selection": "hybrid",
+      "category": "exploratory",
+      "expected": {
+        "make": "BMW",
+        "model": "X5"
+      },
+      "reason": "Short BMW SUV family name"
+    },
+    {
+      "query": "vw golf plus",
+      "selection": "hybrid",
+      "category": "exploratory",
+      "expected": {
+        "make": "Volkswagen",
+        "model": "Golf Plus"
+      },
+      "reason": "Short make alias with an explicit related Golf model in hybrid mode"
+    },
+    {
+      "query": "audi a4 avant",
+      "selection": "hybrid",
+      "category": "exploratory",
+      "expected": {
+        "make": "Audi",
+        "model": "A4 Avant"
+      },
+      "reason": "Audi estate remains a visible standalone choice"
+    },
+    {
+      "query": "skoda octavia",
+      "selection": "hybrid",
+      "category": "documented",
+      "expected": {
+        "make": "Škoda",
+        "model": "Octavia"
+      },
+      "reason": "Accent-free make and a standalone model in hybrid mode"
+    },
+    {
+      "query": "toyota chr",
+      "selection": "hybrid",
+      "category": "documented",
+      "expected": {
+        "make": "Toyota",
+        "model": "C-HR"
+      },
+      "reason": "Standalone Toyota model with punctuation omitted in hybrid mode"
+    },
+    {
+      "query": "bmw x",
+      "selection": "hybrid",
+      "category": "exploratory",
+      "expected": {
+        "make": "BMW",
+        "model": "X3"
+      },
+      "reason": "Short BMW SUV prefix with intent to select X3"
+    },
+    {
+      "query": "bmw x",
+      "selection": "hybrid",
+      "category": "exploratory",
+      "expected": {
+        "make": "BMW",
+        "model": "X5"
+      },
+      "reason": "Same short BMW SUV prefix with intent to select X5"
     }
   ],
   "negative": [
@@ -109,6 +415,36 @@
       "selection": "model",
       "category": "exploratory",
       "reason": "Model and make appear in reverse order"
+    },
+    {
+      "query": "bmw 3 series",
+      "selection": "model",
+      "category": "documented",
+      "reason": "A family-only name is hidden in model mode"
+    },
+    {
+      "query": "mercedes c200",
+      "selection": "family",
+      "category": "exploratory",
+      "reason": "An individual Mercedes-Benz variant is hidden in family mode"
+    },
+    {
+      "query": "toyota octavia",
+      "selection": "family",
+      "category": "exploratory",
+      "reason": "The model does not belong to the named make"
+    },
+    {
+      "query": "mercedes e220 d",
+      "selection": "hybrid",
+      "category": "exploratory",
+      "reason": "An individual Mercedes-Benz variant cannot select a hybrid family"
+    },
+    {
+      "query": "!!!",
+      "selection": "hybrid",
+      "category": "documented",
+      "reason": "Punctuation alone normalizes to an empty query"
     }
   ]
 }

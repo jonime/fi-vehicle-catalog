@@ -53,7 +53,11 @@ npm run search:report
 
 The report uses the default search limit of 10 and the [hand-written query fixture](test/fixtures/search-queries.json). It shows the source metadata from the split index and SHA-256 digests of the selector and fixture. Compare ranking changes using the same two digests. Positive targets absent from the selector for their mode are counted as unavailable and excluded from the hit rates. Expected empty results are counted separately.
 
-The initial baseline uses the **2026-09-30** Traficom snapshot (archive last modified 2026-10-14 at 09:42:59 UTC) and the default build settings. It covers 12 positive cases and four expected empty results. All positive targets were available, all six documented positive examples ranked first, and all four expected empty results passed.
+### Original baseline (spec 039)
+
+Both reports below use the **2026-09-30** Traficom snapshot (archive last modified 2026-10-14 at 09:42:59 UTC, 206,045,446 bytes) with `MIN_YEAR=1950` and `MIN_VEHICLES=10`. The shared selector SHA-256 is `6ad77da9d4a125bf1aaef1d24f2abdd015645354950e13382c9baeb70e67f5f2`.
+
+The original fixture at `ccec7d1` has SHA-256 `b0d34a4bf1a0398af04c768a4d79edf2f301a8047351e2d9605604302bf59aa0`. All 12 positive targets were available, all six documented positive examples ranked first, and all four expected empty results passed.
 
 | Selection mode |  First place |     Top three |
 | -------------- | -----------: | ------------: |
@@ -62,9 +66,34 @@ The initial baseline uses the **2026-09-30** Traficom snapshot (archive last mod
 | Family         | 1/1 (100.0%) |  1/1 (100.0%) |
 | Hybrid         |  1/2 (50.0%) |   1/2 (50.0%) |
 
-The exploratory query `vw golf` placed Golf Sportsvan third, after Golf and Golf Plus. `bmw 32` placed 320d xDrive third, after 320Ci and 320d. Both prefixes match several plausible choices. `mercedes c diesel` returned no suggestions for C-Class in hybrid mode because the normalized query is neither an exact match nor a prefix of a visible family name.
+### Expanded coverage (spec 042)
 
-These hand-written cases cover specific search behaviors and give family and hybrid modes only a few examples. The scores describe this fixture and snapshot. Review the returned choices and the intended match for each miss before proposing a ranking change. Add a fixture case and a regression assertion when adding a shopper alias.
+The expanded fixture retains the original cases and has SHA-256 `ccc57d5e7ff11b65470fad0227f4ce026e99efb2379f994f5dadd6d9b5c01960`. The added cases draw from high-volume makes in the curation report. We checked each positive target against the selector for its mode and reproduced the report byte for byte.
+
+| Selection mode | Available | Unavailable |   First place |     Top three | Expected empty passed |
+| -------------- | --------: | ----------: | ------------: | ------------: | --------------------: |
+| Overall        |        39 |           0 | 28/39 (71.8%) | 31/39 (79.5%) |                   9/9 |
+| Model          |        14 |           0 | 10/14 (71.4%) | 12/14 (85.7%) |                   3/3 |
+| Family         |        11 |           0 | 10/11 (90.9%) | 10/11 (90.9%) |                   3/3 |
+| Hybrid         |        14 |           0 |  8/14 (57.1%) |  9/14 (64.3%) |                   3/3 |
+
+Short prefixes account for every result below first place that still returned its target. In model mode, `vw golf` put Golf first, Golf Plus second, and Golf Sportsvan third. The fixture counts Golf and Golf Sportsvan as separate intents. `bmw 32` put 320d xDrive third, after 320Ci and 320d. In hybrid mode, `bmw x` returned X1 through X7 followed by XM. The fixture counts X3 and X5 as separate intents at ranks three and five. Both Golf Sportsvan and the BMW choices appear in the selector for their respective modes.
+
+| Mode   | Query with no suggestions | Intended choice       | Control and outcome                                                                                      |
+| ------ | ------------------------- | --------------------- | -------------------------------------------------------------------------------------------------------- |
+| Model  | `mb c200`                 | Mercedes-Benz C 200   | `mercedes-benz c200` ranks first. The make abbreviation is unsupported.                                  |
+| Model  | `mb e220 d`               | Mercedes-Benz E 220 d | `mercedes-benz e220 d` ranks first. The same abbreviation misses a second variant.                       |
+| Family | `bmw 3 sarja`             | BMW 3 Series          | `bmw 3 series` ranks first. The Finnish family wording is unsupported.                                   |
+| Hybrid | `mercedes c diesel`       | Mercedes-Benz C-Class | The supported `mercedes` prefix still needs a visible choice name. `mercedes-benz c-class` ranks first.  |
+| Hybrid | `mersu c-sarja`           | Mercedes-Benz C-Class | `mercedes-benz c-sarja` also returns no suggestions. Replacing the nickname leaves unsupported wording.  |
+| Hybrid | `mercedes-benz c-sarja`   | Mercedes-Benz C-Class | `mercedes-benz c-class` ranks first. The Finnish family wording is unsupported.                          |
+| Hybrid | `mersu c-class`           | Mercedes-Benz C-Class | `mercedes-benz c-class` ranks first. The nickname is unsupported and has one qualifying comparison here. |
+
+No positive miss came from an absent selector choice. The expected-empty cases cover inputs such as `bmw 320d` in family and hybrid modes, where the variant is hidden, and `toyota octavia`, where the named make and choice do not form a catalog pair. Octavia Combi and Golf Variant were considered during fixture design but were absent as separate selector choices on this snapshot. The final body-style examples use visible choices such as A4 Avant and A4 Limousine.
+
+`mb` qualifies for [spec 043](specs/043-search-aliases.md) because the full make retrieves two distinct visible choices. `mersu` has one full-make comparison that retrieves its target. The `c-sarja` comparison still misses with the full make, so it does not supply a second case for an alias alone.
+
+These hand-written cases cannot estimate shopper traffic. The original and expanded scores use different fixtures and cannot establish a change in ranking quality. Add a fixture case and a regression assertion when adding a shopper alias.
 
 ## Submit a pull request
 

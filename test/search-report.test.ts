@@ -2,6 +2,37 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { evaluateSearchQueries } from '../scripts/search-report.ts';
 import type { SearchQueryFixture } from '../scripts/search-report.ts';
+import queryFixture from './fixtures/search-queries.json' with { type: 'json' };
+
+test('checked-in search queries have valid, distinct expectations', () => {
+  const { positive, negative } = queryFixture;
+  const nonblank = (value: unknown) => typeof value === 'string' && value.trim().length > 0;
+  for (const { query, selection, category, reason } of [...positive, ...negative]) {
+    const label = `${selection}: ${JSON.stringify(query)}`;
+    assert.ok(nonblank(query), `Missing query for ${label}`);
+    assert.ok(['model', 'family', 'hybrid'].includes(selection), `Invalid selection mode for ${label}`);
+    assert.ok(['documented', 'exploratory'].includes(category), `Invalid category for ${label}`);
+    assert.ok(nonblank(reason), `Missing reason for ${label}`);
+  }
+
+  const positiveCases = new Set<string>();
+  const positiveQueries = new Set<string>();
+  for (const { selection, query, expected } of positive) {
+    assert.ok(nonblank(expected?.make) && nonblank(expected?.model), `Incomplete target for ${selection}: ${query}`);
+    const caseKey = JSON.stringify([selection, query, expected.make, expected.model]);
+    assert.ok(!positiveCases.has(caseKey), `Duplicate positive case ${caseKey}`);
+    positiveCases.add(caseKey);
+    positiveQueries.add(JSON.stringify([selection, query]));
+  }
+
+  const negativeQueries = new Set<string>();
+  for (const { selection, query } of negative) {
+    const queryKey = JSON.stringify([selection, query]);
+    assert.ok(!positiveQueries.has(queryKey), `Conflicting positive and expected-empty cases ${queryKey}`);
+    assert.ok(!negativeQueries.has(queryKey), `Duplicate expected-empty case ${queryKey}`);
+    negativeQueries.add(queryKey);
+  }
+});
 
 test('reports ranks with the default limit and keeps unavailable and negative cases out of the hit rates', () => {
   const selector = [
