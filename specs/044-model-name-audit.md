@@ -2,7 +2,7 @@
 
 ## Status
 
-todo
+done
 
 ## Problem / motivation
 
@@ -19,10 +19,10 @@ For scale, the 2026-09-30 snapshot at commit `e68c1fc` with the default settings
 
 ## Acceptance criteria
 
-- [ ] The audit records the included makes, key counts and published vehicle counts. Totals across the four outcomes reconcile to the selected rows and the sum of `unmappedCatalogVehicles` for those makes. Count each key once even if multiple keys share a label.
-- [ ] Each proposed change identifies the affected make, key, current and proposed names, possible name collisions, family references and examples that must remain distinct. Separate confirmed corrections from cases needing owner judgment.
-- [ ] Rank follow-ups by published impact. Flag deliberate public renames or removals under the [release rules](../RELEASING.md#automated-releases). A review finding no corrections is a valid outcome.
-- [ ] The audit leaves mappings, published names, grouping, thresholds and measurements unchanged. Only aggregate findings appear in Git.
+- [x] The audit records the included makes, key counts and published vehicle counts. Totals across the four outcomes reconcile to the selected rows and the sum of `unmappedCatalogVehicles` for those makes. Count each key once even if multiple keys share a label.
+- [x] Each proposed change identifies the affected make, key, current and proposed names, possible name collisions, family references and examples that must remain distinct. Separate confirmed corrections from cases needing owner judgment.
+- [x] Rank follow-ups by published impact. Flag deliberate public renames or removals under the [release rules](../RELEASING.md#automated-releases). A review finding no corrections is a valid outcome.
+- [x] The audit leaves mappings, published names, grouping, thresholds and measurements unchanged. Only aggregate findings appear in Git.
 
 ## Out of scope
 
