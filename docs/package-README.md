@@ -74,7 +74,7 @@ For static hosting, copy `node_modules/{{name}}/data/selector.json` into your si
 
 ## Search by make or model
 
-Import the optional `/search` entry point to suggest published names as someone types. It runs synchronously in Vite and Node.js 24+ and uses only the compact selector. Searches accept model names on their own or with a make prefix, including `vw` and `mercedes`. Matching ignores case, accents, punctuation, and spaces. Exact matches come first, followed by prefix matches.
+Import the optional `/search` entry point to suggest published names as someone types. It runs synchronously in Vite and Node.js 24+ and uses only the compact selector. Searches accept model names on their own or with a make prefix, including `vw` for Volkswagen and `mercedes` or `mb` for Mercedes-Benz. Matching ignores case, accents, punctuation, and spaces. Exact matches come first, followed by prefix matches.
 
 ```js
 import { createCatalogClient } from '{{name}}';

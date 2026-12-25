@@ -48,6 +48,8 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 ## Status
 
+- Spec 043 adds `mb` as a Mercedes-Benz search prefix for the choices visible in each selection mode. The comparison report records first-place results for both motivating queries.
+
 - Spec 042 expands the offline search report to 39 available positive cases and nine expected-empty cases across the three selection modes. Full make comparisons confirm `mb` as a candidate for spec 043.
 
 - Spec 041 compiles the public search entry point and its declaration from TypeScript. Package staging generates the private module that imports the selector.

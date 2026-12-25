@@ -1,18 +1,18 @@
 # Roadmap
 
-The next search priority is **043**, which follows up on two Mercedes-Benz abbreviation misses measured in **042**. The **044** review of model names can proceed independently.
+The next catalog priority is the **044** review of model names. Search now accepts `mb` for Mercedes-Benz after the comparison in **043**.
 
-The [specs index](specs/README.md) tracks status, dependencies and completed work through 042.
+The [specs index](specs/README.md) tracks status, dependencies and completed work through 043.
 
 ## Search and catalog quality
 
 | Priority | Work                                                                        | Outcome                                                                                                              |
 | -------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | Complete | [042 · Expand search coverage](specs/042-search-coverage.md)                | Measured Finnish shorthand, body styles and family names across all three selection modes.                           |
-| High     | [043 · Add search aliases for repeated misses](specs/043-search-aliases.md) | Test `mb` as a search alias for Mercedes-Benz while preserving existing matches.                                     |
+| Complete | [043 · Add search aliases for repeated misses](specs/043-search-aliases.md) | Added `mb` as a search alias for Mercedes-Benz.                                                                      |
 | Medium   | [044 · Audit model names](specs/044-model-name-audit.md)                    | Review 156 keys outside the top 30 makes on the current baseline. Prioritize corrections by published vehicle count. |
 
-The [expanded search report](CONTRIBUTING.md#expanded-coverage-spec-042) found that `mb c200` and `mb e220 d` returned no suggestions and that substituting `Mercedes-Benz` ranked each intended choice first. Compare the same queries on the same selector before and after changing search. The hand-written examples cannot estimate shopper traffic.
+The [alias comparison](CONTRIBUTING.md#mercedes-benz-abbreviation-spec-043) placed both motivating queries first. The hand-written examples cannot estimate shopper traffic.
 
 Use 044 to separate display issues from possible changes to how vehicles are grouped. Review proposed corrections in focused follow-ups. When a new snapshot changes popular labels, repeat the [curation report](CONTRIBUTING.md#curate-make-and-model-names) to reassess priorities.
 
