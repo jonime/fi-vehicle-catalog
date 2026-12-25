@@ -48,6 +48,8 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 ## Status
 
+- Spec 042 expands the offline search report to 39 available positive cases and nine expected-empty cases across the three selection modes. Full make comparisons confirm `mb` as a candidate for spec 043.
+
 - Spec 041 compiles the public search entry point and its declaration from TypeScript. Package staging generates the private module that imports the selector.
 
 - Spec 040 moves autocomplete state and interactions into `demo/autocomplete.ts`. The search demo still loads the selector on first input and ignores responses for suggestions cleared by a mode change.

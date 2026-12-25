@@ -2,7 +2,7 @@
 
 ## Status
 
-todo
+done
 
 ## Problem / motivation
 
@@ -25,10 +25,10 @@ The [initial search report](../CONTRIBUTING.md#measure-search-quality) has 12 po
 
 ## Acceptance criteria
 
-- [ ] The expanded fixture meets the per-mode targets. A test in `test/search-report.test.ts` checks the checked-in cases for valid modes, categories, nonblank reasons, complete targets and duplicate cases. Allow one query to have different intended targets. Reject conflicting positive and expected-empty cases in the same mode.
-- [ ] Use the existing offline report. Record the snapshot, build settings, selector and fixture digests, available and unavailable counts, first-place and top-three results by mode and overall, and expected-empty outcomes in [CONTRIBUTING.md](../CONTRIBUTING.md#measure-search-quality). Keep the original baseline identifiable. Scores from different fixtures cannot establish a ranking improvement.
-- [ ] Review each miss and lower-ranked result. Distinguish ambiguous intent, missing make aliases, unsupported wording and absent catalog choices. For each candidate alias show results with the full make substituted. Identify candidates for [043](043-search-aliases.md) or explain why none qualify.
-- [ ] Search behavior, selector data and package exports stay unchanged. Document that the cases are hand-written and cannot estimate shopper traffic.
+- [x] The expanded fixture meets the per-mode targets. A test in `test/search-report.test.ts` checks the checked-in cases for valid modes, categories, nonblank reasons, complete targets and duplicate cases. Allow one query to have different intended targets. Reject conflicting positive and expected-empty cases in the same mode.
+- [x] Use the existing offline report. Record the snapshot, build settings, selector and fixture digests, available and unavailable counts, first-place and top-three results by mode and overall, and expected-empty outcomes in [CONTRIBUTING.md](../CONTRIBUTING.md#measure-search-quality). Keep the original baseline identifiable. Scores from different fixtures cannot establish a ranking improvement.
+- [x] Review each miss and lower-ranked result. Distinguish ambiguous intent, missing make aliases, unsupported wording and absent catalog choices. For each candidate alias show results with the full make substituted. Identify candidates for [043](043-search-aliases.md) or explain why none qualify.
+- [x] Search behavior, selector data and package exports stay unchanged. Document that the cases are hand-written and cannot estimate shopper traffic.
 
 ## Out of scope
 
