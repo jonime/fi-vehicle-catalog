@@ -3,6 +3,7 @@ import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSy
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
+import { comparePackages, packedFingerprint, readPackedFiles, type PackedFiles } from './package-comparison.ts';
 import { packageReadme } from './package-readme.ts';
 
 const bootstrapVersion = '0.1.0';
@@ -53,6 +54,62 @@ export function decideRelease(input: { lastVersion: string; commitMessages: stri
   return { bump, nextVersion, reason };
 }
 
+interface ReleaseCommit {
+  message: string;
+  paths: string[];
+}
+
+const packageBuildInput = /^(?:scripts\/package(?:-data)?\.ts|tsconfig(?:\.package)?\.json|package(?:-lock)?\.json)$/;
+const dataSource =
+  /^(?:data\/|src\/(?:catalog|normalize|mercedes|plausible|types)\.ts$|scripts\/(?:build(?:-info)?|download|split|package(?:-data)?)\.ts$)/;
+
+export function planRelease(
+  baseline: ReleaseManifest,
+  staged: ReleaseManifest,
+  changes: ReturnType<typeof comparePackages>,
+  commits: ReleaseCommit[],
+) {
+  const changedSources = new Set(
+    changes.code
+      .filter(({ path }) => path.startsWith('client/'))
+      .map(({ path }) => path.replace(/^client\//, 'src/').replace(/(?:\.d)?\.[cm]?[jt]s$/, '.ts')),
+  );
+  const appliesToCode = (commit: ReleaseCommit) =>
+    changes.code.length > 0 && commit.paths.some((path) => changedSources.has(path) || packageBuildInput.test(path));
+  const appliesToData = (commit: ReleaseCommit) => changes.data.length > 0 && commit.paths.some((path) => dataSource.test(path));
+  const applicable = commits.filter((commit) => appliesToCode(commit) || appliesToData(commit));
+  const codeMessages = applicable.filter(appliesToCode).map(({ message }) => message);
+  const dataBreakingMessages = applicable
+    .filter((commit) => appliesToData(commit) && parseCommit(commit.message).breaking)
+    .map(({ message }) => message);
+  const codeBump = decideRelease({
+    lastVersion: baseline.version,
+    commitMessages: codeMessages,
+    dataHash: baseline.dataHash,
+    lastDataHash: baseline.dataHash,
+  }).bump;
+  const decision = decideRelease({
+    lastVersion: baseline.version,
+    commitMessages: [...codeMessages, ...dataBreakingMessages],
+    dataHash: staged.dataHash,
+    lastDataHash: baseline.dataHash,
+  });
+  const review = changes.code.length > 0 && codeBump === 'none';
+  const reason = review
+    ? decision.nextVersion
+      ? `${decision.reason} Package changes have no classified bump and ride with this release.`
+      : 'Package changes have no classified bump. Review the changed paths before a release.'
+    : !decision.nextVersion
+      ? 'No releasable commits or changed catalog data. Packed code and catalog data match.'
+      : decision.reason;
+  return {
+    ...decision,
+    reason,
+    applicableCommits: applicable.map(({ message }) => parseCommit(message).subject),
+    catalogOnly: codeBump === 'none' && dataBreakingMessages.length === 0,
+  };
+}
+
 export interface ReleaseManifest {
   version: string;
   sourceCommit: string;
@@ -60,8 +117,15 @@ export interface ReleaseManifest {
   snapshotDate?: string | null;
 }
 
-export function releaseNotes(input: { commitMessages: string[]; snapshotDate?: string | null; repo: string; previousTag: string; tag: string }) {
-  const { commitMessages, snapshotDate, repo, previousTag, tag } = input;
+export function releaseNotes(input: {
+  commitMessages: string[];
+  snapshotDate?: string | null;
+  repo: string;
+  previousTag: string;
+  tag: string;
+  catalogOnly?: boolean;
+}) {
+  const { commitMessages, snapshotDate, repo, previousTag, tag, catalogOnly } = input;
   const repoUrl = `https://github.com/${repo}`;
   const entries: Record<string, string[]> = {
     'Breaking changes': [],
@@ -82,7 +146,7 @@ export function releaseNotes(input: { commitMessages: string[]; snapshotDate?: s
     else entries.Maintenance.push(subject);
   }
   // A published release without a code or breaking change was driven by catalog data.
-  if (!entries['Breaking changes'].length && !entries.Features.length && !entries['Bug fixes and performance'].length) {
+  if (catalogOnly ?? (!entries['Breaking changes'].length && !entries.Features.length && !entries['Bug fixes and performance'].length)) {
     const date = typeof snapshotDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(snapshotDate) ? snapshotDate : 'date unavailable';
     entries['Catalog data'].unshift(`Traficom snapshot: ${date}.`);
   }
@@ -104,7 +168,7 @@ interface ReleaseServices {
   metadata: (version: string) => ReleaseMetadata;
   validateCommit: (commit: string) => void;
   createTag: (manifest: ReleaseManifest) => void;
-  createRelease: (manifest: ReleaseManifest, baseline?: ReleaseManifest) => void;
+  createRelease: (manifest: ReleaseManifest, baseline?: ReleaseManifest, catalogOnly?: boolean) => void;
 }
 
 function checkMetadata(manifest: ReleaseManifest, service: ReleaseServices) {
@@ -129,10 +193,10 @@ export function baselineState(bootstrap: ReleaseManifest | null, latest: Release
   return current.tag && current.release ? 'ready' : 'repair';
 }
 
-export function ensureReleaseMetadata(manifest: ReleaseManifest, services: ReleaseServices, baseline?: ReleaseManifest) {
+export function ensureReleaseMetadata(manifest: ReleaseManifest, services: ReleaseServices, baseline?: ReleaseManifest, catalogOnly?: boolean) {
   const { tag, release } = checkMetadata(manifest, services);
   if (!tag) services.createTag(manifest);
-  if (!release) services.createRelease(manifest, baseline);
+  if (!release) services.createRelease(manifest, baseline, catalogOnly);
 }
 
 function matchesManifest(a: ReleaseManifest | null, b: ReleaseManifest) {
@@ -159,7 +223,9 @@ const execute = (command: string, args: string[], timeout?: number, input?: stri
   spawnSync(command, args, { encoding: 'utf8', maxBuffer: 8 * 1024 * 1024, timeout, input });
 function required(command: string, args: string[], input?: string) {
   const result = execute(command, args, undefined, input);
-  if (result.status !== 0 || result.error) throw new Error(`${command} ${args[0]} failed (exit ${result.status ?? 'unavailable'}).`);
+  if (result.status !== 0 || result.error) {
+    throw new Error(`${command} ${args[0]} failed (exit ${result.status ?? 'unavailable'}).`, { cause: result.error });
+  }
   return result.stdout.trim();
 }
 const git = (...args: string[]) => required('git', args);
@@ -189,21 +255,50 @@ function readNpmVersion(name: string, version: string) {
   return resolved;
 }
 
-function readNpmManifest(name: string, version: string) {
+function readNpmPackage(name: string, version: string) {
   if (!readNpmVersion(name, version)) return null;
   mkdirSync('.cache', { recursive: true });
   const dir = mkdtempSync(resolve('.cache/registry-'));
   try {
     const packs = readRegistry<{ filename: string }[]>('pack', `${name}@${version}`, ['--ignore-scripts', '--pack-destination', dir]);
     if (packs === null) return null;
-    const [pack] = packs;
-    const tarball = join(dir, pack.filename);
-    const packageJson = JSON.parse(required('tar', ['-xOf', tarball, 'package/package.json']));
-    if (packageJson.name !== name || packageJson.version !== version) throw new Error('Registry tarball does not match the requested package.');
-    return readManifest(required('tar', ['-xOf', tarball, 'package/data-manifest.json']), version);
+    const files = readPackedFiles(packPath(dir, packs));
+    return { files, manifest: packedManifest(files, name, version) };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+}
+
+function packPath(dir: string, packs: { filename: string }[]) {
+  if (packs.length !== 1 || !/^[a-z0-9._-]+\.tgz$/i.test(packs[0]?.filename)) throw new Error('Expected exactly one npm tarball.');
+  return join(dir, packs[0].filename);
+}
+
+function packedManifest(files: PackedFiles, name: string, version: string) {
+  const pkg = JSON.parse(files.get('package.json')?.toString('utf8') ?? 'null');
+  if (pkg?.name !== name || pkg.version !== version) throw new Error('Packed package does not match the requested name and version.');
+  return readManifest(files.get('data-manifest.json')?.toString('utf8') ?? 'null', version);
+}
+
+function packStagedPackage() {
+  mkdirSync('.cache', { recursive: true });
+  const dir = mkdtempSync(resolve('.cache/preview-'));
+  try {
+    const packs = JSON.parse(npm('pack', './dist-pkg', '--json', '--ignore-scripts', '--pack-destination', dir));
+    return readPackedFiles(packPath(dir, packs));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+function releaseCommits(baseline: string, head: string): ReleaseCommit[] {
+  const commits = git('log', '--first-parent', '--format=%H', `${baseline}..${head}`);
+  return commits
+    ? commits.split('\n').map((commit) => ({
+        message: git('show', '-s', '--format=%B', commit),
+        paths: git('diff', '--name-only', '--no-renames', '-z', `${commit}^1`, commit).split('\0').filter(Boolean),
+      }))
+    : [];
 }
 
 function commitsSince(baseline: string, head: string) {
@@ -251,7 +346,7 @@ function githubServices(repo: string, head: string): ReleaseServices {
         `sha=${manifest.sourceCommit}`,
       ]);
     },
-    createRelease(manifest, baseline) {
+    createRelease(manifest, baseline, catalogOnly) {
       const tag = `v${manifest.version}`;
       const previousTag = baseline ? `v${baseline.version}` : previousReleaseTag(manifest);
       const previousCommit = baseline?.sourceCommit ?? git('rev-parse', `refs/tags/${previousTag}^{commit}`);
@@ -261,6 +356,7 @@ function githubServices(repo: string, head: string): ReleaseServices {
         repo,
         previousTag,
         tag,
+        catalogOnly,
       });
       required('gh', ['release', 'create', tag, '--repo', repo, '--verify-tag', '--title', tag, '--notes-file', '-'], notes);
     },
@@ -297,21 +393,36 @@ function readStagedPackage(name: string, staged: ReleaseManifest) {
   const packageJson = JSON.parse(readFileSync(join(stage, 'package.json'), 'utf8'));
   if (packageJson.name !== name || packageJson.private !== true || packageJson.version !== staged.version)
     throw new Error('Staged package manifest does not match the verified build.');
-  return packageJson;
 }
 
 function requireUnregisteredVersion(name: string, version: string) {
   if (readNpmVersion(name, version)) throw new Error(`Version ${version} is already registered. Reconcile npm latest before proceeding.`);
 }
 
-async function publishArtifact(name: string, decision: string, staged: ReleaseManifest, repo: string) {
+function requirePlan(ticket: string) {
+  if (process.env.NPM_RELEASE_PLAN !== ticket) throw new Error('The package, baseline or decision changed since planning. Run a fresh release plan.');
+}
+
+async function publishArtifact(
+  name: string,
+  decision: string,
+  staged: ReleaseManifest,
+  repo: string,
+  stagedFiles: PackedFiles,
+  baseline: NonNullable<ReturnType<typeof readNpmPackage>>,
+) {
   const manifest = { ...staged, version: decision };
-  const packageFile = join(stage, 'package.json');
-  const packageJson = readStagedPackage(name, staged);
+  const packageJson = JSON.parse(stagedFiles.get('package.json')?.toString('utf8') ?? 'null');
   delete packageJson.private;
-  writeFileSync(packageFile, `${JSON.stringify({ ...packageJson, version: manifest.version }, null, 2)}\n`);
-  writeFileSync(join(stage, 'data-manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
-  writeFileSync(join(stage, 'README.md'), packageReadme({ name, version: manifest.version, sourceCommit: manifest.sourceCommit }));
+  const versionedFiles = new Map(stagedFiles);
+  for (const [path, content] of [
+    ['package.json', `${JSON.stringify({ ...packageJson, version: manifest.version }, null, 2)}\n`],
+    ['data-manifest.json', `${JSON.stringify(manifest, null, 2)}\n`],
+    ['README.md', packageReadme({ name, version: manifest.version, sourceCommit: manifest.sourceCommit })],
+  ]) {
+    writeFileSync(join(stage, path), content);
+    versionedFiles.set(path, Buffer.from(content));
+  }
   mkdirSync('.cache', { recursive: true });
   const dir = mkdtempSync(resolve('.cache/release-'));
   try {
@@ -319,15 +430,31 @@ async function publishArtifact(name: string, decision: string, staged: ReleaseMa
     if (smoke.status !== 0 || smoke.error) throw new Error('Final package smoke check failed.');
     const files = readdirSync(dir);
     if (files.length !== 1 || !files[0].endsWith('.tgz')) throw new Error('Expected exactly one verified tarball to publish.');
+    const tarball = join(dir, files[0]);
+    const verifiedFingerprint = packedFingerprint(versionedFiles);
+    if (packedFingerprint(readPackedFiles(tarball)) !== verifiedFingerprint) {
+      throw new Error('The final verified tarball differs from the planned package.');
+    }
+    const current = readNpmVersion(name, 'latest') === baseline.manifest.version && readNpmPackage(name, baseline.manifest.version);
+    if (!current || packedFingerprint(current.files) !== packedFingerprint(baseline.files)) {
+      throw new Error('The npm latest baseline changed during verification. Run a fresh release plan.');
+    }
     requireCurrentMain(repo, staged.sourceCommit);
     requireUnregisteredVersion(name, decision);
-    const publish = spawnSync('npm', ['publish', join(dir, files[0]), '--access', 'public', '--provenance', `--registry=${registryUrl}`], {
+    const publish = spawnSync('npm', ['publish', tarball, '--access', 'public', '--provenance', `--registry=${registryUrl}`], {
       stdio: 'inherit',
     });
     console.log(`Waiting up to ${registryWaitMs / 60_000} minutes to verify ${name}@${decision} and npm latest.`);
     const registered = await waitForPublishedManifest(
       manifest,
-      () => readNpmManifest(name, decision),
+      () => {
+        const published = readNpmPackage(name, decision);
+        if (!published) return null;
+        if (packedFingerprint(published.files) !== verifiedFingerprint) {
+          throw new Error('Registry tarball differs from the verified package that was submitted.');
+        }
+        return published.manifest;
+      },
       () => readNpmVersion(name, 'latest'),
     );
     if (registered) return registered;
@@ -367,9 +494,6 @@ async function main() {
   if (name) readStagedPackage(name, staged);
   if (publishing) {
     requireCurrentMain(repo, head);
-  } else {
-    const [packed] = JSON.parse(npm('pack', '--dry-run', './dist-pkg', '--json', '--ignore-scripts'));
-    console.log('Private package', { name: packed.name, version: packed.version, files: packed.files.length, size: packed.size });
   }
   if (fixture) {
     const decision = decideRelease({
@@ -382,11 +506,12 @@ async function main() {
     return;
   }
   const latestVersion = name ? readNpmVersion(name, 'latest') : null;
-  const latest = latestVersion && name ? readNpmManifest(name, latestVersion) : null;
-  const bootstrap = latest?.version === bootstrapVersion ? latest : latest && name ? readNpmManifest(name, bootstrapVersion) : null;
+  const baseline = latestVersion && name ? readNpmPackage(name, latestVersion) : null;
+  const latest = baseline?.manifest;
+  const bootstrap = latest?.version === bootstrapVersion ? latest : latest && name ? readNpmPackage(name, bootstrapVersion)?.manifest : null;
   const services = githubServices(repo, head);
-  const state = baselineState(bootstrap, latest, services);
-  if (!name || !latest || state === 'bootstrap-missing') {
+  const state = baselineState(bootstrap ?? null, latest ?? null, services);
+  if (!name || !baseline || !latest || state === 'bootstrap-missing') {
     const message = 'Bootstrap missing. An approved npm package, its 0.1.0 manifest, tag, and GitHub Release are required.';
     if (publishing) throw new Error(message);
     console.log(message);
@@ -396,39 +521,47 @@ async function main() {
     throw new Error('The npm latest package predates the bootstrap source commit.');
   }
   console.log('Registry baseline', latest);
-  function markActionable() {
+  function markActionable(ticket: string) {
     if (eligible) requireCurrentMain(repo, head);
     if (process.env.GITHUB_OUTPUT) {
-      appendFileSync(process.env.GITHUB_OUTPUT, eligible ? 'actionable=true\npublishable=true\n' : 'actionable=true\n');
+      appendFileSync(process.env.GITHUB_OUTPUT, eligible ? `actionable=true\npublishable=true\nrelease-plan=${ticket}\n` : 'actionable=true\n');
     }
   }
 
+  const baselineFingerprint = packedFingerprint(baseline.files);
   if (state === 'repair') {
+    const ticket = JSON.stringify(['repair', head, baselineFingerprint]);
     console.log(`Release v${latest.version} requires GitHub metadata reconciliation.`);
     if (publishing) {
+      requirePlan(ticket);
       requireCurrentMain(repo, head);
       ensureReleaseMetadata(latest, services);
     } else {
-      markActionable();
+      markActionable(ticket);
     }
     return;
   }
-  const decision = decideRelease({
-    lastVersion: latest.version,
-    commitMessages: commitsSince(latest.sourceCommit, head),
-    dataHash: staged.dataHash,
-    lastDataHash: latest.dataHash,
-  });
+  const files = packStagedPackage();
+  const packed = packedManifest(files, name, staged.version);
+  if (!matchesManifest(packed, staged)) throw new Error('Packed manifest differs from the staged build.');
+  const changes = comparePackages(baseline.files, files, latest.dataHash, packed.dataHash);
+  const decision = planRelease(latest, packed, changes, releaseCommits(latest.sourceCommit, head));
+  console.log('Packed changes', JSON.stringify(changes, null, 2));
   console.log('Release decision', decision);
-  if (!decision.nextVersion) return;
+  if (!decision.nextVersion) {
+    if (publishing) throw new Error('The planned release is no longer actionable. Run a fresh release plan.');
+    return;
+  }
+  const ticket = JSON.stringify(['publish', head, baselineFingerprint, packedFingerprint(files), decision.nextVersion]);
   const next = services.metadata(decision.nextVersion);
   if (next.tag || next.release) throw new Error(`GitHub already has metadata for unpublished version ${decision.nextVersion}.`);
   if (!publishing) {
     requireUnregisteredVersion(name, decision.nextVersion);
-    markActionable();
+    markActionable(ticket);
   } else {
-    const manifest = await publishArtifact(name, decision.nextVersion, staged, repo);
-    ensureReleaseMetadata(manifest, services, latest);
+    requirePlan(ticket);
+    const manifest = await publishArtifact(name, decision.nextVersion, packed, repo, files, baseline);
+    ensureReleaseMetadata(manifest, services, latest, decision.catalogOnly);
   }
 }
 

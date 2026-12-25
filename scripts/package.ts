@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpSync, createReadStream, readFileSync, writeFileSync } from 'node:fs';
 import { archive, fingerprint, upToDate } from './build-info.ts';
-import { packageDataHash } from './package-data.ts';
+import { catalogLoaderEntry, packageDataHash } from './package-data.ts';
 import { packageReadme } from './package-readme.ts';
 import { aggregateCatalog } from '../src/report.ts';
 import type { Catalog, CatalogIndex } from '../src/types.ts';
@@ -37,9 +37,7 @@ const counts = { makes, models, combinations, vehicles };
 const writeJson = (file: string, value: unknown) => writeFileSync(`${output}/${file}`, `${JSON.stringify(value, null, 2)}\n`);
 cpSync('dist/data', `${output}/data`, { recursive: true });
 const catalogFiles = ['index.json', ...index.makes.map(({ file }) => file)];
-const imports = catalogFiles.map(
-  (file) => `  [${JSON.stringify(file)}, () => import(${JSON.stringify(`../data/${file}`)}, { with: { type: 'json' } })],`,
-);
+const imports = catalogFiles.map(catalogLoaderEntry);
 writeFileSync(
   `${output}/client/catalog-loader.js`,
   `const loaders = new Map([

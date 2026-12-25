@@ -41,12 +41,14 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 - Data language: Traficom field names are Finnish (`kayttoonottopvm`, `korityyppi`, …); code, comments and docs are English.
 - Use `dist/unmapped.csv` (columns: make, model, vehicles, allCaps) as the curation worklist. Rows are sorted by vehicle count before the per-year minimum, one per unmapped canonical key. The appended `key,catalogVehicles` columns identify the key and its published vehicle count. Run `npm run report` for curation metrics; rebuild older worklists. `allCaps=true` means the display name was auto-prettified and may need a styling correction. The report measures coverage against the published catalog population.
 - Use Conventional Commit PR titles. Mark deliberate renames or removals of public make/model names or make-file paths with `!`. Snapshot-driven changes use the data patch rule.
-- Check [the npm release rules](RELEASING.md) before choosing a PR title. Use `chore:` for demo-only changes, internal tooling, and PR reporting when the published package and catalog data are unchanged. For example, use `chore: link to GitHub from the demos`. Reserve `feat:` for new functionality in the published npm package because it triggers a minor release. A `fix:` squash commit triggers a patch bump even when the catalog data hash is unchanged. Use the PR title as the squash commit subject.
+- Check [the npm release rules](RELEASING.md) before choosing a PR title. Use `chore:` for demo-only work, internal tooling, and behavior-preserving maintenance. Use `feat:` for new package functionality and `fix:` for package bug fixes. The release plan checks the packed difference and each squash commit's paths before applying its title. A snapshot change can trigger a patch independently. Use the PR title as the squash commit subject.
 - Use Python/`edit`-style replacements, not BSD `sed -i`, on macOS.
 
 - Run `npm run build:if-stale` to reuse a copied catalog and worklist. Both files and a matching `dist/build-info.json` are required. The fingerprint covers the local archive and source metadata, build code, mapping CSVs, lockfile, and effective `MIN_YEAR` and `MIN_VEHICLES`. Run `npm run download` first to check for a newer snapshot. Generate `dist/data/` separately with `npm run split` or `npm run site`.
 
 ## Status
+
+- Spec 048 compares the npm tarball with the staged package, uses applicable commit titles and the data hash to plan releases, and checks the plan again before publication.
 
 - Spec 047 batches npm releases on Mondays at 07:00 UTC. Manual runs default to read-only preview and can publish the pending batch from current `main`.
 

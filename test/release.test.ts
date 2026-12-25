@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { delimiter, join } from 'node:path';
+import { delimiter, dirname, join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { packageDataHash } from '../scripts/package-data.ts';
+import { packedFixture } from './fixtures/packed-package.ts';
 import {
   baselineState,
   decideRelease,
@@ -215,15 +216,17 @@ const baseline: ReleaseManifest = { ...bootstrap, version: '0.6.0', sourceCommit
 const manual = { GITHUB_EVENT_NAME: 'workflow_dispatch', NPM_RELEASE_MODE: 'publish' };
 const scheduled = { GITHUB_EVENT_NAME: 'schedule' };
 
-function releaseRun(t: TestContext, messages = ['feat: new lookup', 'fix: retry lookups', 'docs: document usage']) {
+const defaultMessages = ['feat: new lookup', 'fix: retry lookups', 'docs: document usage'];
+const codePaths = ['src/index.ts'];
+
+function releaseRun(t: TestContext, messages = defaultMessages, paths = messages.map(() => codePaths)) {
   const dir = mkdtempSync(join(tmpdir(), 'catalog-release-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const bin = join(dir, 'bin');
   mkdirSync(bin);
-  for (const command of ['npm', 'git', 'gh', 'tar']) {
+  for (const command of ['npm', 'git', 'gh']) {
     symlinkSync(fileURLToPath(new URL('./fixtures/release-command.mjs', import.meta.url)), join(bin, command));
   }
-  mkdirSync(join(dir, 'dist-pkg'));
   writeFileSync(join(dir, 'writes'), '');
   const statePath = join(dir, 'state.json');
   writeFileSync(
@@ -231,22 +234,35 @@ function releaseRun(t: TestContext, messages = ['feat: new lookup', 'fix: retry 
     JSON.stringify({
       head: next.sourceCommit,
       main: next.sourceCommit,
-      messages,
+      messages: messages.map((message, index) => ({ message, paths: paths[index] })),
       latest: baseline.version,
       tags: { [bootstrap.version]: bootstrap.sourceCommit, [baseline.version]: baseline.sourceCommit },
       releases: [bootstrap.version, baseline.version],
-      registry: { [bootstrap.version]: bootstrap, [baseline.version]: baseline },
+      registry: { [bootstrap.version]: packedFixture(bootstrap).files, [baseline.version]: packedFixture(baseline).files },
     }),
   );
+  let packageCode = messages.length ? 'export const lookup = 2;' : undefined;
+  let extraFile: string | undefined;
+  let ticket: string | undefined;
   return {
-    configure(patch: { main?: string; failSmoke?: boolean; failRelease?: boolean; advanceMain?: string; invalidCommit?: string }) {
+    configure(patch: Record<string, unknown>) {
       writeFileSync(statePath, JSON.stringify({ ...JSON.parse(readFileSync(statePath, 'utf8')), ...patch }));
     },
-    run(mode: '--publish' | '--dry-run', env: Record<string, string>, dataHash = baseline.dataHash) {
+    stage(code?: string, extra?: string) {
+      packageCode = code;
+      extraFile = extra;
+    },
+    run(mode: '--publish' | '--dry-run', env: Record<string, string>, snapshot?: string) {
       const output = join(dir, 'output');
       writeFileSync(output, '');
-      writeFileSync(join(dir, 'dist-pkg/package.json'), JSON.stringify({ name: 'catalog-test', version: '0.0.0', private: true }));
-      writeFileSync(join(dir, 'dist-pkg/data-manifest.json'), JSON.stringify({ ...next, version: '0.0.0', dataHash }));
+      const files = packedFixture({ ...next, version: '0.0.0' }, { code: packageCode, archive: snapshot }).files;
+      if (extraFile) files[extraFile] = 'unexpected';
+      rmSync(join(dir, 'dist-pkg'), { recursive: true, force: true });
+      for (const [path, content] of Object.entries(files)) {
+        const file = join(dir, 'dist-pkg', path);
+        mkdirSync(dirname(file), { recursive: true });
+        writeFileSync(file, content);
+      }
       const result = spawnSync(process.execPath, [fileURLToPath(new URL('../scripts/release.ts', import.meta.url)), mode], {
         cwd: dir,
         encoding: 'utf8',
@@ -258,10 +274,12 @@ function releaseRun(t: TestContext, messages = ['feat: new lookup', 'fix: retry 
           GITHUB_OUTPUT: output,
           NPM_PACKAGE_NAME: 'catalog-test',
           NPM_RELEASE_ENABLED: 'true',
+          NPM_RELEASE_PLAN: ticket ?? '',
           ...env,
         },
       });
       const outputs = readFileSync(output, 'utf8').split('\n');
+      if (mode === '--dry-run') ticket = outputs.find((line) => line.startsWith('release-plan='))?.slice('release-plan='.length);
       return { ...result, actionable: outputs.includes('actionable=true'), publishable: outputs.includes('publishable=true') };
     },
     writes: () => readFileSync(join(dir, 'writes'), 'utf8').trim().split('\n').filter(Boolean),
@@ -313,7 +331,7 @@ test('manual publication batches feature, fix and docs commits once, and the nex
   const published = release.run('--publish', manual);
   assert.equal(published.status, 0, published.stderr);
   assert.deepEqual(release.writes(), ['publish:0.7.0', 'tag:0.7.0', 'release:0.7.0']);
-  const repeated = release.run('--publish', scheduled);
+  const repeated = release.run('--dry-run', scheduled);
   assert.equal(repeated.status, 0, repeated.stderr);
   assert.match(repeated.stdout, /No releasable commits or changed catalog data/);
   assert.equal(release.writes().length, 3);
@@ -324,10 +342,12 @@ test('an unchanged week skips and a changed snapshot alone publishes a patch', (
   const unchanged = release.run('--dry-run', scheduled);
   assert.equal(unchanged.status, 0, unchanged.stderr);
   assert.equal(unchanged.actionable, false);
-  const published = release.run('--publish', scheduled, next.dataHash);
+  const snapshot = 'b'.repeat(64);
+  assert.equal(release.run('--dry-run', scheduled, snapshot).publishable, true);
+  const published = release.run('--publish', scheduled, snapshot);
   assert.equal(published.status, 0, published.stderr);
   assert.deepEqual(release.writes(), ['publish:0.6.1', 'tag:0.6.1', 'release:0.6.1']);
-  const repeated = release.run('--dry-run', scheduled, next.dataHash);
+  const repeated = release.run('--dry-run', scheduled, snapshot);
   assert.equal(repeated.status, 0, repeated.stderr);
   assert.equal(repeated.actionable, false);
 });
@@ -341,6 +361,7 @@ test('publication rechecks main after verification and rejects failed validation
   assert.equal(invalid.actionable, false);
   assert.equal(release.run('--publish', scheduled).status, 1);
   release.configure({ invalidCommit: '', failSmoke: true });
+  assert.equal(release.run('--dry-run', scheduled).publishable, true);
   const invalidTarball = release.run('--publish', scheduled);
   assert.equal(invalidTarball.status, 1);
   assert.match(invalidTarball.stderr, /Final package smoke check failed/);
@@ -358,6 +379,7 @@ test('publication rechecks main after verification and rejects failed validation
 test('a later run repairs GitHub metadata after npm accepts a publish, while preview makes no writes', (t) => {
   const release = releaseRun(t);
   release.configure({ failRelease: true });
+  assert.equal(release.run('--dry-run', scheduled).publishable, true);
   const interrupted = release.run('--publish', scheduled);
   assert.equal(interrupted.status, 1);
   assert.deepEqual(release.writes(), ['publish:0.7.0', 'tag:0.7.0']);
@@ -367,9 +389,64 @@ test('a later run repairs GitHub metadata after npm accepts a publish, while pre
   assert.match(preview.stdout, /requires GitHub metadata reconciliation/);
   assert.equal(preview.actionable, true);
   assert.equal(release.writes().length, 2);
+  assert.equal(release.run('--dry-run', manual).publishable, true);
   const repaired = release.run('--publish', manual);
   assert.equal(repaired.status, 0, repaired.stderr);
   assert.deepEqual(release.writes(), ['publish:0.7.0', 'tag:0.7.0', 'release:0.7.0']);
-  assert.equal(release.run('--publish', scheduled).status, 0);
+  assert.equal(release.run('--dry-run', scheduled).status, 0);
   assert.equal(release.writes().length, 3);
+});
+
+test('a demo-only feature cannot inflate a later package fix or snapshot patch', (t) => {
+  const release = releaseRun(t, ['feat: polish demos (#69)', 'fix: retry the catalog lookup'], [['demo/main.ts', 'demo/search.ts'], codePaths]);
+  release.stage();
+  const unchanged = release.run('--dry-run', scheduled);
+  assert.equal(unchanged.status, 0, unchanged.stderr);
+  assert.equal(unchanged.actionable, false);
+
+  const snapshot = release.run('--dry-run', scheduled, 'b'.repeat(64));
+  assert.equal(snapshot.status, 0, snapshot.stderr);
+  assert.match(snapshot.stdout, /0\.6\.1/);
+  assert.match(snapshot.stdout, /Catalog data hash changed/);
+
+  release.stage('export const lookup = 2;');
+  const fixed = release.run('--dry-run', scheduled);
+  assert.equal(fixed.status, 0, fixed.stderr);
+  assert.match(fixed.stdout, /0\.6\.1/);
+  assert.match(fixed.stdout, /applicableCommits: \[ 'fix: retry the catalog lookup' \]/);
+});
+
+test('unsupported or missing comparison inputs block a plan', (t) => {
+  const release = releaseRun(t);
+  release.stage('export const lookup = 2;', 'extra/runtime.bin');
+  const unknown = release.run('--dry-run', scheduled);
+  assert.equal(unknown.status, 1);
+  assert.match(unknown.stderr, /Unrecognized packed file extra\/runtime\.bin/);
+  assert.equal(unknown.publishable, false);
+  release.stage('export const lookup = 2;');
+  release.configure({ registry: { [bootstrap.version]: packedFixture(bootstrap).files, [baseline.version]: { 'package.json': '{}' } } });
+  const incomplete = release.run('--dry-run', scheduled);
+  assert.equal(incomplete.status, 1);
+  assert.equal(incomplete.publishable, false);
+});
+
+test('publication rejects changes to the planned artifact or baseline', (t) => {
+  const release = releaseRun(t);
+  assert.equal(release.run('--dry-run', scheduled).publishable, true);
+  release.stage('export const lookup = 3;');
+  const changed = release.run('--publish', scheduled);
+  assert.equal(changed.status, 1);
+  assert.match(changed.stderr, /changed since planning/);
+
+  assert.equal(release.run('--dry-run', scheduled).publishable, true);
+  release.configure({ changeArtifact: true });
+  const changedAfterSmoke = release.run('--publish', scheduled);
+  assert.equal(changedAfterSmoke.status, 1);
+  assert.match(changedAfterSmoke.stderr, /final verified tarball differs/);
+
+  release.configure({ changeArtifact: false, advanceLatest: bootstrap.version });
+  const changedBaseline = release.run('--publish', scheduled);
+  assert.equal(changedBaseline.status, 1);
+  assert.match(changedBaseline.stderr, /latest baseline changed during verification/);
+  assert.deepEqual(release.writes(), []);
 });

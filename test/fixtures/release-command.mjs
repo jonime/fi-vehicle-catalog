@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
-import { basename, join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join, resolve } from 'node:path';
 
 const command = basename(process.argv[1]);
 const args = process.argv.slice(2);
@@ -9,6 +10,31 @@ const state = JSON.parse(readFileSync('state.json', 'utf8'));
 const json = (value) => console.log(JSON.stringify(value));
 const save = () => writeFileSync('state.json', JSON.stringify(state));
 const record = (operation) => appendFileSync('writes', operation + '\n');
+
+function stageFiles() {
+  return Object.fromEntries(
+    readdirSync('dist-pkg', { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => {
+        const path = join(entry.parentPath, entry.name);
+        return [path.slice('dist-pkg/'.length), readFileSync(path, 'utf8')];
+      }),
+  );
+}
+
+function pack(destination, files) {
+  const temp = mkdtempSync('.cache/fake-pack-');
+  try {
+    for (const [path, content] of Object.entries(files)) {
+      const file = join(temp, 'package', path);
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(file, content);
+    }
+    execFileSync('tar', ['-czf', resolve(destination), '-C', temp, ...Object.keys(files).map((path) => 'package/' + path)]);
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+}
 
 if (command === 'git') {
   if (action === 'rev-parse') {
@@ -19,7 +45,14 @@ if (command === 'git') {
     process.exit(args[2] === state.invalidCommit ? 1 : 0);
   } else if (action === 'log') {
     const [base, head] = args[2].split('..');
-    console.log(base === head ? '' : state.messages.join('\0'));
+    const messages = base === head ? [] : state.messages;
+    console.log(
+      args.includes('--first-parent') ? messages.map((_, i) => String(i + 1)).join('\n') : messages.map(({ message }) => message).join('\0'),
+    );
+  } else if (action === 'show') {
+    console.log(state.messages[Number(args.at(-1)) - 1].message);
+  } else if (action === 'diff') {
+    process.stdout.write(state.messages[Number(args.at(-1)) - 1].paths.join('\0') + '\0');
   } else if (action === 'tag') {
     console.log(
       Object.keys(state.tags)
@@ -55,35 +88,42 @@ if (command === 'git') {
     throw new Error(`Unexpected gh call: ${args}`);
   }
 } else if (command === 'npm') {
-  if (action === 'pack' && target === '--dry-run') {
-    json([{ ...JSON.parse(readFileSync('dist-pkg/package.json', 'utf8')), files: [], size: 10 }]);
+  if (action === 'pack' && target === './dist-pkg') {
+    const filename = 'staged.tgz';
+    pack(join(args[args.indexOf('--pack-destination') + 1], filename), stageFiles());
+    json([{ filename }]);
   } else if (action === 'view' || action === 'pack') {
     const requested = target.split('@').at(-1);
     const version = requested === 'latest' ? state.latest : requested;
-    if (!state.registry[version]) {
+    const files = state.registry[version];
+    if (!files) {
       json({ error: { code: 'E404' } });
       process.exit(1);
     }
-    json(action === 'view' ? version : [{ filename: version + '.tgz' }]);
+    if (action === 'view') json(version);
+    else {
+      const filename = version + '.tgz';
+      pack(join(args[args.indexOf('--pack-destination') + 1], filename), files);
+      json([{ filename }]);
+    }
   } else if (action === 'run' && target === 'package:smoke') {
     if (state.failSmoke) process.exit(1);
-    if (state.advanceMain) {
-      state.main = state.advanceMain;
-      save();
-    }
-    writeFileSync(join(process.env.PACKAGE_TARBALL_DIR, 'verified.tgz'), '');
+    if (state.advanceMain) state.main = state.advanceMain;
+    if (state.advanceLatest) state.latest = state.advanceLatest;
+    save();
+    const files = stageFiles();
+    if (state.changeArtifact) files['client/index.js'] += '\n// Changed during smoke';
+    pack(join(process.env.PACKAGE_TARBALL_DIR, 'verified.tgz'), files);
   } else if (action === 'publish') {
-    const manifest = JSON.parse(readFileSync('dist-pkg/data-manifest.json', 'utf8'));
+    const files = stageFiles();
+    const manifest = JSON.parse(files['data-manifest.json']);
     record('publish:' + manifest.version);
-    state.registry[manifest.version] = manifest;
+    state.registry[manifest.version] = files;
     state.latest = manifest.version;
     save();
   } else {
     throw new Error(`Unexpected npm call: ${args}`);
   }
-} else if (command === 'tar') {
-  const version = basename(target, '.tgz');
-  json(args[2] === 'package/package.json' ? { name: 'catalog-test', version } : state.registry[version]);
 } else {
   throw new Error(`Unexpected command: ${command}`);
 }
