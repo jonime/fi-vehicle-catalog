@@ -38,7 +38,20 @@ The npm release workflow runs every Monday at 07:00 UTC. In **Actions → npm re
 - **preview** is the default. Choose any branch to build and smoke-test its package, then see the decision in the plan log. The run has read-only repository permissions.
 - **publish** requires current `main`. Use it for an immediate release of the complete pending batch, including any new Traficom snapshot.
 
-Both paths check Traficom with a HEAD request and reuse a cached archive when its validators match. Each full run builds and sanity-checks the catalog and verifies the private tarball. With `NPM_PACKAGE_NAME` configured, the plan uses verified npm `latest` and GitHub release metadata as its baseline. It considers every commit since the published source and applies the highest eligible bump once. A changed data hash can trigger a patch on its own. A weekly run after a manual release uses the new baseline and skips when there are no eligible changes.
+Both paths check Traficom with a HEAD request and reuse a cached archive when its validators match. Each full run builds and sanity-checks the catalog and verifies the private tarball. With `NPM_PACKAGE_NAME` configured, the plan uses verified npm `latest` and GitHub release metadata as its baseline. It compares the files npm packs from the staged package with the published tarball and reports changed paths, applicable squash commits, and the decision. Missing or unsupported inputs stop the plan for review. Review the packed file list and both data manifests before retrying.
+
+Commit titles affect the version only when their paths apply to a packed change. Demo, CI, test, and documentation changes do not qualify. The comparison also ignores staging flags, version fields, generation timestamps, and tar metadata. A changed make inventory includes the associated generated loader entries in the catalog change.
+
+| Verified change                                 | Version decision                                                       |
+| ----------------------------------------------- | ---------------------------------------------------------------------- |
+| Package and catalog match                       | Skip publication.                                                      |
+| Catalog or snapshot only                        | Patch. Deliberate lookup renames or removals follow the breaking rule. |
+| Package code, declarations, or runtime settings | Use the highest applicable Conventional Commit bump.                   |
+| Both package and catalog                        | Apply the highest of the two decisions once.                           |
+
+A maintenance-only package change is listed for review and waits for an eligible package or catalog release. If a changed file contains an overlooked feature or fix, open a follow-up PR before publication. Use a `feat:` or `fix:` title, touch the affected package input in that PR, and explain the pending change in the description. Run a branch preview to verify the resulting version.
+
+The publish job verifies the plan against the staged package and current baseline, then checks that the final smoke-tested tarball differs only by the expected versioning edits. It checks npm `latest` again before publishing that same file. A weekly run after a manual release uses the new baseline.
 
 Scheduled and manual publication share one concurrency group. Previews run independently. The publish job requires an actionable plan, an approved `NPM_PACKAGE_NAME`, and `NPM_RELEASE_ENABLED=true`. Set `NPM_RELEASE_ENABLED` to `false` or remove it to pause publishing while keeping plans available.
 
@@ -51,7 +64,7 @@ NPM_PACKAGE_NAME=fi-vehicle-catalog node scripts/release.ts --dry-run
 node scripts/release.ts --dry-run --fixture
 ```
 
-A `feat` bumps minor. A `fix`, `perf`, `data` commit, or a register archive or catalog-data change on its own bumps patch. A breaking change bumps major, or minor while the version is `0.x`. A deliberate rename or removal of a published make, model, or make-file path is breaking. Use `!` in the title, for example `data!: update published model spellings`. Entries can also disappear as the register changes or groups fall below the inclusion threshold. Those snapshot-only changes follow the data patch rule.
+An applicable `feat` bumps minor. An applicable `fix`, `perf`, or `data` commit bumps patch. A register archive or catalog-data change qualifies for a patch on its own. A breaking change bumps major, or minor while the version is `0.x`. A deliberate rename or removal of a published make, model, or make-file path is breaking. Use `!` in the title, for example `data!: update published model spellings`. Entries can also disappear as the register changes or groups fall below the inclusion threshold. Those snapshot-only changes follow the data patch rule.
 
 [GitHub Releases](https://github.com/jonime/fi-vehicle-catalog/releases) records the changelog. Each release groups squash commit titles since the previous release under Breaking changes, Features, Bug fixes and performance, Catalog data, Documentation, and Maintenance. Empty sections are omitted. Data-only releases show the Traficom snapshot date from the published package manifest, including releases driven by a snapshot update with no new commits.
 

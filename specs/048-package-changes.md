@@ -2,7 +2,7 @@
 
 ## Status
 
-todo
+done
 
 ## Problem / motivation
 
@@ -30,10 +30,10 @@ When package files change under maintenance titles alone, list the paths and ski
 
 ## Acceptance criteria
 
-- [ ] A fixture reproducing #69 skips publication. Adding a real package fix to that history yields a patch. Adding only a fresh snapshot also yields a patch.
-- [ ] Tests detect a changed implementation, declaration-only change, export addition or removal, selector-only change and removed make file. They cover mixed batches, reverted changes, intentional breaking changes before and after 1.0 and an unclassified package change.
-- [ ] Repacking with a different version, timestamp or source commit gives the same comparison. A previous tarball without extra comparison metadata works. An unreadable baseline or unexplained file never produces a publishable plan.
-- [ ] A dry run identifies changed categories, applicable commits and the reason for the decision. A changed baseline or artifact invalidates the plan. Repair remains possible when the package contents match.
+- [x] A fixture reproducing #69 skips publication. Adding a real package fix to that history yields a patch. Adding only a fresh snapshot also yields a patch.
+- [x] Tests detect a changed implementation, declaration-only change, export addition or removal, selector-only change and removed make file. They cover mixed batches, reverted changes, intentional breaking changes before and after 1.0 and an unclassified package change.
+- [x] Repacking with a different version, timestamp or source commit gives the same comparison. A previous tarball without extra comparison metadata works. An unreadable baseline or unexplained file never produces a publishable plan.
+- [x] A dry run identifies changed categories, applicable commits and the reason for the decision. A changed baseline or artifact invalidates the plan. Repair remains possible when the package contents match.
 
 ## Out of scope
 

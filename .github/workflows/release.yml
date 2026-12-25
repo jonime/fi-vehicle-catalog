@@ -18,9 +18,14 @@ on:
       - '.github/workflows/release.yml'
       - 'scripts/download.ts'
       - 'scripts/release.ts'
+      - 'scripts/package-comparison.ts'
+      - 'scripts/package-data.ts'
       - 'test/download.test.ts'
       - 'test/release.test.ts'
+      - 'test/package-data.test.ts'
+      - 'test/package-comparison.test.ts'
       - 'test/fixtures/release-command.mjs'
+      - 'test/fixtures/packed-package.ts'
 
 permissions:
   contents: read
@@ -47,7 +52,7 @@ jobs:
           node-version-file: .nvmrc
           package-manager-cache: false
       - name: Test release and download logic
-        run: node --test test/release.test.ts test/download.test.ts
+        run: node --test test/release.test.ts test/download.test.ts test/package-data.test.ts test/package-comparison.test.ts
       - name: Validate the release workflow
         env:
           ACTIONLINT_VERSION: '1.7.12'
@@ -67,6 +72,7 @@ jobs:
     outputs:
       actionable: ${{ steps.plan.outputs.actionable }}
       publishable: ${{ steps.plan.outputs.publishable }}
+      release-plan: ${{ steps.plan.outputs.release-plan }}
     steps:
       - name: Reject manual publication outside main
         if: github.event_name == 'workflow_dispatch' && inputs.mode == 'publish' && github.ref != 'refs/heads/main'
@@ -142,4 +148,5 @@ jobs:
           NPM_PACKAGE_NAME: ${{ vars.NPM_PACKAGE_NAME }}
           NPM_RELEASE_ENABLED: ${{ vars.NPM_RELEASE_ENABLED }}
           NPM_RELEASE_MODE: ${{ inputs.mode }}
+          NPM_RELEASE_PLAN: ${{ needs.plan.outputs.release-plan }}
         run: node scripts/release.ts --publish
