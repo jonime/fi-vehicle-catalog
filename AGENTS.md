@@ -48,6 +48,8 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 ## Status
 
+- Spec 049 shows the npm release plan in the CLI and Actions job summary, including verified inputs, pending commits, the decision and whether the invocation permits writes.
+
 - Spec 048 compares the npm tarball with the staged package, uses applicable commit titles and the data hash to plan releases, and checks the plan again before publication.
 
 - Spec 047 batches npm releases on Mondays at 07:00 UTC. Manual runs default to read-only preview and can publish the pending batch from current `main`.

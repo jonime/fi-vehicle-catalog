@@ -35,10 +35,14 @@ Pull requests that change the release workflow, shared catalog action, or releas
 
 The npm release workflow runs every Monday at 07:00 UTC. In **Actions → npm release → Run workflow**, choose one of two modes.
 
-- **preview** is the default. Choose any branch to build and smoke-test its package, then see the decision in the plan log. The run has read-only repository permissions.
+- **preview** is the default. Choose any branch to build and smoke-test its package, then open the run’s **Summary** to see the release plan. The run has read-only repository permissions.
 - **publish** requires current `main`. Use it for an immediate release of the complete pending batch, including any new Traficom snapshot.
 
-Both paths check Traficom with a HEAD request and reuse a cached archive when its validators match. Each full run builds and sanity-checks the catalog and verifies the private tarball. With `NPM_PACKAGE_NAME` configured, the plan uses verified npm `latest` and GitHub release metadata as its baseline. It compares the files npm packs from the staged package with the published tarball and reports changed paths, applicable squash commits, and the decision. Missing or unsupported inputs stop the plan for review. Review the packed file list and both data manifests before retrying.
+Both paths check Traficom with a HEAD request and reuse a cached archive when its validators match. Each full run builds and sanity-checks the catalog and verifies the private tarball. With `NPM_PACKAGE_NAME` configured, the plan uses verified npm `latest` and GitHub release metadata as its baseline. The release plan in the job summary and CLI shows the package, verified baseline and candidate commits, Traficom snapshot date, data hash comparison, changed package paths and pending squash commits. It identifies the commits that contribute a bump and includes draft release notes for a proposed release. Long commit lists link to the full source comparison. If the summary omits packed-file paths, see the plan log for the full list.
+
+The plan states its decision and whether the invocation permits release writes. For example, with `0.6.0` published, a feature and a fix that both touch packed code qualify for a single minor release, `0.7.0`. A documentation commit appears in the same batch and draft notes. If packed code and catalog data match, the plan says **Skip release** and omits the proposed version. A new snapshot can produce a patch even when the pending commit list is empty. Missing or unsupported inputs are identified in the plan for review.
+
+A later **publish** request recalculates the plan from current `main`, the latest registry baseline and the current snapshot.
 
 Commit titles affect the version only when their paths apply to a packed change. Demo, CI, test, and documentation changes do not qualify. The comparison also ignores staging flags, version fields, generation timestamps, and tar metadata. A changed make inventory includes the associated generated loader entries in the catalog change.
 
@@ -57,7 +61,7 @@ Scheduled and manual publication share one concurrency group. Previews run indep
 
 If a run reports a stale source commit, dispatch again from current `main`. If npm accepted the version and GitHub metadata creation failed, verify that npm `latest` points to the expected version and dispatch **publish** from current `main` to repair the missing tag or GitHub Release. If npm or GitHub reports a conflicting baseline, check the registry manifest and GitHub metadata before retrying.
 
-To check the full release path before merge, run **preview** on the PR branch. To verify locally, run the baseline check and fixture after staging the package.
+To check the full release path before merge, run **preview** on the PR branch. To preview locally, stage the package and run the same read-only command using a checkout with the release tags and working GitHub CLI access. Use the fixture to exercise a synthetic decision without registry or GitHub access.
 
 ```sh
 NPM_PACKAGE_NAME=fi-vehicle-catalog node scripts/release.ts --dry-run

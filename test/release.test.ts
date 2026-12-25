@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import test, { type TestContext } from 'node:test';
@@ -95,7 +95,7 @@ test('data-only release notes show the packaged snapshot date even without a dat
 });
 
 const bootstrap: ReleaseManifest = { version: '0.1.0', sourceCommit: 'a'.repeat(40), dataHash: 'v1:' + 'b'.repeat(64) };
-const next: ReleaseManifest = { version: '0.1.1', sourceCommit: 'c'.repeat(40), dataHash: 'v1:' + 'd'.repeat(64) };
+const next: ReleaseManifest = { version: '0.1.1', sourceCommit: 'c'.repeat(40), dataHash: 'v1:' + 'd'.repeat(64), snapshotDate: '2026-09-30' };
 function fixture() {
   const tags = new Map<string, string>([[bootstrap.version, bootstrap.sourceCommit]]);
   const releases = new Set([bootstrap.version]);
@@ -242,21 +242,23 @@ function releaseRun(t: TestContext, messages = defaultMessages, paths = messages
     }),
   );
   let packageCode = messages.length ? 'export const lookup = 2;' : undefined;
-  let extraFile: string | undefined;
+  let extraFiles: string[] = [];
   let ticket: string | undefined;
   return {
     configure(patch: Record<string, unknown>) {
       writeFileSync(statePath, JSON.stringify({ ...JSON.parse(readFileSync(statePath, 'utf8')), ...patch }));
     },
-    stage(code?: string, extra?: string) {
+    stage(code?: string, extras: string[] = []) {
       packageCode = code;
-      extraFile = extra;
+      extraFiles = extras;
     },
     run(mode: '--publish' | '--dry-run', env: Record<string, string>, snapshot?: string) {
       const output = join(dir, 'output');
+      const summaryPath = join(dir, 'summary.md');
+      rmSync(summaryPath, { force: true });
       writeFileSync(output, '');
       const files = packedFixture({ ...next, version: '0.0.0' }, { code: packageCode, archive: snapshot }).files;
-      if (extraFile) files[extraFile] = 'unexpected';
+      for (const path of extraFiles) files[path] = 'extra';
       rmSync(join(dir, 'dist-pkg'), { recursive: true, force: true });
       for (const [path, content] of Object.entries(files)) {
         const file = join(dir, 'dist-pkg', path);
@@ -272,6 +274,7 @@ function releaseRun(t: TestContext, messages = defaultMessages, paths = messages
           GITHUB_ACTIONS: 'true',
           GITHUB_REF: 'refs/heads/main',
           GITHUB_OUTPUT: output,
+          GITHUB_STEP_SUMMARY: summaryPath,
           NPM_PACKAGE_NAME: 'catalog-test',
           NPM_RELEASE_ENABLED: 'true',
           NPM_RELEASE_PLAN: ticket ?? '',
@@ -280,7 +283,12 @@ function releaseRun(t: TestContext, messages = defaultMessages, paths = messages
       });
       const outputs = readFileSync(output, 'utf8').split('\n');
       if (mode === '--dry-run') ticket = outputs.find((line) => line.startsWith('release-plan='))?.slice('release-plan='.length);
-      return { ...result, actionable: outputs.includes('actionable=true'), publishable: outputs.includes('publishable=true') };
+      return {
+        ...result,
+        summary: existsSync(summaryPath) ? readFileSync(summaryPath, 'utf8') : null,
+        actionable: outputs.includes('actionable=true'),
+        publishable: outputs.includes('publishable=true'),
+      };
     },
     writes: () => readFileSync(join(dir, 'writes'), 'utf8').trim().split('\n').filter(Boolean),
   };
@@ -342,8 +350,15 @@ test('an unchanged week skips and a changed snapshot alone publishes a patch', (
   const unchanged = release.run('--dry-run', scheduled);
   assert.equal(unchanged.status, 0, unchanged.stderr);
   assert.equal(unchanged.actionable, false);
+  assert.match(unchanged.summary!, /Decision: Skip release/);
+  assert.doesNotMatch(unchanged.summary!, /Proposed version/);
   const snapshot = 'b'.repeat(64);
-  assert.equal(release.run('--dry-run', scheduled, snapshot).publishable, true);
+  const plan = release.run('--dry-run', scheduled, snapshot);
+  assert.equal(plan.publishable, true);
+  assert.match(plan.summary!, /Proposed version: 0\.6\.1 \(patch bump\)/);
+  assert.match(plan.summary!, /Catalog data hash changed/);
+  assert.match(plan.summary!, /## Pending commits\n\nNone\./);
+  assert.match(plan.summary!, /Traficom snapshot: 2026-09-30/);
   const published = release.run('--publish', scheduled, snapshot);
   assert.equal(published.status, 0, published.stderr);
   assert.deepEqual(release.writes(), ['publish:0.6.1', 'tag:0.6.1', 'release:0.6.1']);
@@ -387,6 +402,8 @@ test('a later run repairs GitHub metadata after npm accepts a publish, while pre
   const preview = release.run('--dry-run', { ...manual, NPM_RELEASE_MODE: 'preview' });
   assert.equal(preview.status, 0, preview.stderr);
   assert.match(preview.stdout, /requires GitHub metadata reconciliation/);
+  assert.match(preview.summary!, /Decision: Repair metadata/);
+  assert.doesNotMatch(preview.summary!, /Proposed version/);
   assert.equal(preview.actionable, true);
   assert.equal(release.writes().length, 2);
   assert.equal(release.run('--dry-run', manual).publishable, true);
@@ -413,15 +430,19 @@ test('a demo-only feature cannot inflate a later package fix or snapshot patch',
   const fixed = release.run('--dry-run', scheduled);
   assert.equal(fixed.status, 0, fixed.stderr);
   assert.match(fixed.stdout, /0\.6\.1/);
-  assert.match(fixed.stdout, /applicableCommits: \[ 'fix: retry the catalog lookup' \]/);
+  assert.match(fixed.stdout, /fix: retry the catalog lookup — contributes a patch bump/);
+  assert.match(fixed.stdout, /feat: polish demos .* — accompanying change/);
 });
 
 test('unsupported or missing comparison inputs block a plan', (t) => {
   const release = releaseRun(t);
-  release.stage('export const lookup = 2;', 'extra/runtime.bin');
+  release.stage('export const lookup = 2;', ['extra/runtime.bin']);
   const unknown = release.run('--dry-run', scheduled);
   assert.equal(unknown.status, 1);
   assert.match(unknown.stderr, /Unrecognized packed file extra\/runtime\.bin/);
+  assert.match(unknown.summary!, /Decision: Blocked/);
+  assert.match(unknown.summary!, /comparison unavailable/);
+  assert.doesNotMatch(unknown.summary!, /Proposed version/);
   assert.equal(unknown.publishable, false);
   release.stage('export const lookup = 2;');
   release.configure({ registry: { [bootstrap.version]: packedFixture(bootstrap).files, [baseline.version]: { 'package.json': '{}' } } });
@@ -448,5 +469,101 @@ test('publication rejects changes to the planned artifact or baseline', (t) => {
   const changedBaseline = release.run('--publish', scheduled);
   assert.equal(changedBaseline.status, 1);
   assert.match(changedBaseline.stderr, /latest baseline changed during verification/);
+  assert.deepEqual(release.writes(), []);
+});
+
+test('read-only, scheduled and publishing runs report the same mixed release decision', (t) => {
+  const release = releaseRun(t, ['feat: new lookup (#42)', 'fix: retry lookups', 'docs: document usage', 'chore: update CI']);
+  const snapshot = 'b'.repeat(64);
+  const readOnly = release.run('--dry-run', { ...manual, NPM_RELEASE_MODE: 'preview' }, snapshot);
+  assert.equal(readOnly.status, 0, readOnly.stderr);
+  assert.equal(readOnly.summary, readOnly.stdout);
+  assert.match(readOnly.summary!, /Writes: This invocation makes no release writes/);
+  assert.match(readOnly.summary!, /Verified baseline: 0\.6\.0 \(commit: e{40}\)/);
+  assert.match(readOnly.summary!, /Candidate: refs\/heads\/main \(commit: c{40}\)/);
+  assert.match(readOnly.summary!, /Data hash: v1:[a-f0-9]{64} → v1:[a-f0-9]{64} \(changed\)/);
+  assert.match(readOnly.summary!, /Register archive: changed/);
+  assert.match(readOnly.summary!, /Commit messages require a minor bump/);
+  assert.match(
+    readOnly.summary!,
+    /feat: new lookup \(\[#42\]\(https:\/\/github\.com\/jonime\/fi-vehicle-catalog\/pull\/42\)\) — contributes a minor bump/,
+  );
+  assert.match(readOnly.summary!, /fix: retry lookups — contributes a patch bump/);
+  assert.match(readOnly.summary!, /docs: document usage — accompanying change/);
+  assert.match(readOnly.summary!, /chore: update CI — accompanying change/);
+  assert.match(readOnly.summary!, /## Features.*## Bug fixes and performance.*## Documentation.*## Maintenance/s);
+  assert.equal(readOnly.publishable, false);
+  assert.deepEqual(release.writes(), []);
+  const unauthorized = release.run('--publish', manual, snapshot);
+  assert.equal(unauthorized.status, 1);
+  assert.match(unauthorized.summary!, /changed since planning/);
+  assert.deepEqual(release.writes(), []);
+
+  const weeklyPlan = release.run('--dry-run', scheduled, snapshot);
+  assert.equal(weeklyPlan.publishable, true);
+  assert.deepEqual(release.writes(), []);
+  const published = release.run('--publish', scheduled, snapshot);
+  assert.equal(published.status, 0, published.stderr);
+  for (const result of [readOnly, weeklyPlan, published]) assert.match(result.summary!, /Proposed version: 0\.7\.0 \(minor bump\)/);
+  assert.deepEqual(release.writes(), ['publish:0.7.0', 'tag:0.7.0', 'release:0.7.0']);
+});
+
+test('missing baseline, unclassified changes and disabled publication are visible in the summary', (t) => {
+  const release = releaseRun(t, ['chore: refactor the lookup']);
+  const unclassified = release.run('--dry-run', scheduled);
+  assert.equal(unclassified.status, 0, unclassified.stderr);
+  assert.match(unclassified.summary!, /Decision: Review required/);
+  assert.match(unclassified.summary!, /changed: client\/index\.js/);
+  assert.doesNotMatch(unclassified.summary!, /Proposed version/);
+  assert.equal(unclassified.publishable, false);
+
+  const missing = release.run('--dry-run', { ...scheduled, NPM_PACKAGE_NAME: '' });
+  assert.equal(missing.status, 0, missing.stderr);
+  assert.match(missing.summary!, /Decision: Blocked/);
+  assert.match(missing.summary!, /Verified baseline: Unavailable/);
+  assert.match(missing.summary!, /Bootstrap missing/);
+  assert.doesNotMatch(missing.summary!, /Proposed version/);
+
+  const disabled = release.run('--dry-run', { ...scheduled, NPM_RELEASE_ENABLED: 'false' }, 'b'.repeat(64));
+  assert.equal(disabled.status, 0, disabled.stderr);
+  assert.match(disabled.summary!, /Publication is disabled/);
+  assert.match(disabled.summary!, /Proposed version: 0\.6\.1 \(patch bump\)/);
+  assert.equal(disabled.publishable, false);
+  assert.deepEqual(release.writes(), []);
+});
+
+test('summary escapes commit text, retains PR links and bounds long lists', (t) => {
+  const release = releaseRun(t, [
+    'feat: [link](https://elsewhere.test) <img> @someone _text_ (#12)',
+    ...Array.from({ length: 40 }, (_, i) => 'docs: extra item ' + i + ' ' + '*'.repeat(400)),
+  ]);
+  release.stage(
+    'export const lookup = 2;',
+    Array.from({ length: 41 }, (_, i) => `client/item-${i}.js`),
+  );
+  const preview = release.run('--dry-run', { ...manual, NPM_RELEASE_MODE: 'preview' });
+  assert.equal(preview.status, 0, preview.stderr);
+  assert.match(preview.summary!, /12 more paths/);
+  assert.match(preview.summary!, /full packed-file comparison/);
+  assert.match(preview.stdout, /Full packed-file comparison[\s\S]*client\/item-40\.js/);
+  assert.match(preview.summary!, /\\\[link\\\].*&#60;img&#62; &#64;someone \\_text\\_/);
+  assert.doesNotMatch(preview.summary!, /\[link\]\(|<img>|@someone/);
+  assert.match(preview.summary!, /\[#12\]\(https:\/\/github\.com\/jonime\/fi-vehicle-catalog\/pull\/12\)/);
+  assert.match(preview.summary!, /11 more commits\. See the full source comparison/);
+  assert.match(preview.summary!, /compare\/e{40}\.\.\.c{40}/);
+  assert.ok(Buffer.byteLength(preview.summary!) < 40_000);
+  assert.deepEqual(release.writes(), []);
+});
+
+test('an absent or unwritable job summary path leaves the CLI and job outputs usable', (t) => {
+  const release = releaseRun(t);
+  const local = release.run('--dry-run', { ...scheduled, GITHUB_STEP_SUMMARY: '' });
+  assert.equal(local.status, 0, local.stderr);
+  assert.match(local.stdout, /Proposed version: 0\.7\.0/);
+  const unwritable = release.run('--dry-run', { ...scheduled, GITHUB_STEP_SUMMARY: 'absent-parent/summary.md' });
+  assert.equal(unwritable.status, 0, unwritable.stderr);
+  assert.equal(unwritable.publishable, true);
+  assert.match(unwritable.stderr, /Could not write the GitHub Actions job summary/);
+  assert.equal(unwritable.stdout, local.stdout);
   assert.deepEqual(release.writes(), []);
 });

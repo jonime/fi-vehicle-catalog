@@ -2,7 +2,7 @@
 
 ## Status
 
-todo
+done
 
 ## Problem / motivation
 
@@ -18,11 +18,11 @@ Before requesting an immediate release, maintainers need to see everything that 
 
 ## Acceptance criteria
 
-- [ ] A maintainer can see all pending changes, the proposed version and the reason for the highest bump in one summary. Data-only batches with no commits still show the snapshot and patch reason.
-- [ ] Fixtures cover a mixed batch, unchanged content, an unclassified change, a missing baseline, disabled publication, metadata repair and an invalid comparison. No version is invented for a skipped, blocked or repair-only plan.
-- [ ] The same inputs produce the same decision in preview and publication. A preview of an eligible batch clearly states that it will make no changes. Mock services observe zero npm, tag or GitHub Release writes.
-- [ ] Tests cover missing summary paths, long lists and Markdown-sensitive commit subjects. Escape untrusted text, keep the summary bounded and point to the full comparison when truncating. Exclude credentials, environment dumps and raw registry responses.
-- [ ] Preview preserves the existing publication gates, workflow outputs and failure status. A preview run cannot authorize a later publish.
+- [x] A maintainer can see all pending changes, the proposed version and the reason for the highest bump in one summary. Data-only batches with no commits still show the snapshot and patch reason.
+- [x] Fixtures cover a mixed batch, unchanged content, an unclassified change, a missing baseline, disabled publication, metadata repair and an invalid comparison. No version is invented for a skipped, blocked or repair-only plan.
+- [x] The same inputs produce the same decision in preview and publication. A preview of an eligible batch clearly states that it will make no changes. Mock services observe zero npm, tag or GitHub Release writes.
+- [x] Tests cover missing summary paths, long lists and Markdown-sensitive commit subjects. Escape untrusted text, keep the summary bounded and point to the full comparison when truncating. Exclude credentials, environment dumps and raw registry responses.
+- [x] Preview preserves the existing publication gates, workflow outputs and failure status. A preview run cannot authorize a later publish.
 
 ## Out of scope
 

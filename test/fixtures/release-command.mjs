@@ -46,9 +46,7 @@ if (command === 'git') {
   } else if (action === 'log') {
     const [base, head] = args[2].split('..');
     const messages = base === head ? [] : state.messages;
-    console.log(
-      args.includes('--first-parent') ? messages.map((_, i) => String(i + 1)).join('\n') : messages.map(({ message }) => message).join('\0'),
-    );
+    console.log(args.includes('--format=%H') ? messages.map((_, i) => String(i + 1)).join('\n') : messages.map(({ message }) => message).join('\0'));
   } else if (action === 'show') {
     console.log(state.messages[Number(args.at(-1)) - 1].message);
   } else if (action === 'diff') {
