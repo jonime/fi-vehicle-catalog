@@ -78,6 +78,29 @@ test('searches only visible choices in each selection mode', () => {
   }
 });
 
+test('ranks the Mercedes-Benz alias alongside competing prefixes without duplicating models', () => {
+  const mercedes = { name: 'Mercedes-Benz', models: ['C 200 Coupé', 'C 200', 'E 220 d', 'C 200'], families: ['C-Class', 'E-Class'] };
+  const aliasSelector = [{ name: 'Other', models: ['MB C 200 Sport'] }, mercedes];
+  const search = createVehicleSearch(aliasSelector);
+  const c200 = { make: 'Mercedes-Benz', model: 'C 200' };
+  const coupe = { make: 'Mercedes-Benz', model: 'C 200 Coupé' };
+  const competing = { make: 'Other', model: 'MB C 200 Sport' };
+  assert.deepEqual(search('  M.B. C-200! '), [c200, competing, coupe]);
+  assert.deepEqual(search('mb c2'), [competing, coupe, c200]);
+  assert.deepEqual(search('mb c200 coupe'), [coupe]);
+  assert.deepEqual(search('mb e220 d'), search('Mercedes-Benz E 220 d'));
+  assert.deepEqual(search('mb e220 d'), [{ make: 'Mercedes-Benz', model: 'E 220 d' }]);
+  assert.deepEqual(createVehicleSearch(aliasSelector, { limit: 1 })('mb c200'), [c200]);
+  assert.deepEqual(search('mb c-class'), []);
+
+  for (const selection of ['family', 'hybrid'] as const) {
+    const grouped = createVehicleSearch([mercedes], { selection });
+    assert.deepEqual(grouped('mb c-class'), [{ make: 'Mercedes-Benz', model: 'C-Class' }]);
+    assert.deepEqual(grouped('mb c200'), []);
+    assert.deepEqual(grouped('mb c diesel'), []);
+  }
+});
+
 test('limits ranked, unique results and returns fresh arrays and objects', () => {
   const search = createVehicleSearch(selector, { limit: 1 });
   const results = search('320d');

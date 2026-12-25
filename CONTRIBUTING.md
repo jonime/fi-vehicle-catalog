@@ -68,7 +68,7 @@ The original fixture at `ccec7d1` has SHA-256 `b0d34a4bf1a0398af04c768a4d79edf2f
 
 ### Expanded coverage (spec 042)
 
-The expanded fixture retains the original cases and has SHA-256 `ccc57d5e7ff11b65470fad0227f4ce026e99efb2379f994f5dadd6d9b5c01960`. The added cases draw from high-volume makes in the curation report. We checked each positive target against the selector for its mode and reproduced the report byte for byte.
+The expanded fixture at `b7aecf2` retains the original cases and has SHA-256 `ccc57d5e7ff11b65470fad0227f4ce026e99efb2379f994f5dadd6d9b5c01960`. The added cases draw from high-volume makes in the curation report. We checked each positive target against the selector for its mode and reproduced the report byte for byte.
 
 | Selection mode | Available | Unavailable |   First place |     Top three | Expected empty passed |
 | -------------- | --------: | ----------: | ------------: | ------------: | --------------------: |
@@ -91,9 +91,21 @@ Short prefixes account for every result below first place that still returned it
 
 No positive miss came from an absent selector choice. The expected-empty cases cover inputs such as `bmw 320d` in family and hybrid modes, where the variant is hidden, and `toyota octavia`, where the named make and choice do not form a catalog pair. Octavia Combi and Golf Variant were considered during fixture design but were absent as separate selector choices on this snapshot. The final body-style examples use visible choices such as A4 Avant and A4 Limousine.
 
-`mb` qualifies for [spec 043](specs/043-search-aliases.md) because the full make retrieves two distinct visible choices. `mersu` has one full-make comparison that retrieves its target. The `c-sarja` comparison still misses with the full make, so it does not supply a second case for an alias alone.
+`mb` qualified for [spec 043](specs/043-search-aliases.md) because the full make retrieves two distinct visible choices. `mersu` has one full-make comparison that retrieves its target. The `c-sarja` comparison still misses with the full make, so it does not supply a second case for an alias alone.
 
 These hand-written cases cannot estimate shopper traffic. The original and expanded scores use different fixtures and cannot establish a change in ranking quality. Add a fixture case and a regression assertion when adding a shopper alias.
+
+### Mercedes-Benz abbreviation (spec 043)
+
+The before and after reports use the same September 2026 selector and the same 42 positive and 12 expected-empty cases. The fixture SHA-256 is `d3ffe2b353bb9c5091cf69673b17c1892b68a6e06cc0dbfac51b77f915f678b4`.
+
+| Selection mode    | Query        | First result before | First result after    |
+| ----------------- | ------------ | ------------------- | --------------------- |
+| Model             | `mb c200`    | No suggestions      | Mercedes-Benz C 200   |
+| Model             | `mb e220 d`  | No suggestions      | Mercedes-Benz E 220 d |
+| Family and hybrid | `mb c-class` | No suggestions      | Mercedes-Benz C-Class |
+
+Each changed list matches the corresponding full-make query. The original search had no existing keys matching the prefix `mb` in any mode, and the complete results for `m` were identical before and after. All other fixture result lists stayed identical. First-place hits rose from 29/42 to 33/42, and top-three hits rose from 32/42 to 36/42. All 12 expected-empty cases passed in both runs.
 
 ## Submit a pull request
 

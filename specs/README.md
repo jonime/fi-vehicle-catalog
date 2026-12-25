@@ -50,7 +50,7 @@ Pages deployments and catalog builds are serialized by their workflow concurrenc
 | 040 | [Extract the demo autocomplete](040-demo-autocomplete.md)                       | done   | 034                | 038         |
 | 041 | [Compile the public search entry point from TypeScript](041-search-entry.md)    | done   | 034                | 036, 037    |
 | 042 | [Expand search coverage for Finnish shoppers](042-search-coverage.md)           | done   | 039                | –           |
-| 043 | [Add shopper aliases supported by search misses](043-search-aliases.md)         | todo   | 034, 042           | 041         |
+| 043 | [Add shopper aliases supported by search misses](043-search-aliases.md)         | done   | 034, 042           | 041         |
 | 044 | [Audit remaining model names and normalization gaps](044-model-name-audit.md)   | todo   | 004, 014, 015, 032 | 035         |
 | 045 | [Extend strict checks to scripts and parsers](045-strict-tooling.md)            | todo   | 036, 037           | –           |
 | 046 | [Separate release planning from publishing](046-release-modules.md)             | todo   | 030, 047, 048      | 045         |
@@ -62,7 +62,7 @@ The manual [0.1.0 bootstrap](../RELEASING.md#published-baseline) is complete. Th
 
 ## Suggested order
 
-Start 043, 044 and 047 independently. For releases, follow 047 with 048 and then 049. Revisit 046 only after 047 and 048. See the [roadmap](../ROADMAP.md) for priorities and start conditions.
+Start 044 and 047 independently. For releases, follow 047 with 048 and then 049. Revisit 046 only after 047 and 048. See the [roadmap](../ROADMAP.md) for priorities and start conditions.
 
 ## Workflow
 

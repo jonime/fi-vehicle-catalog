@@ -389,6 +389,36 @@
         "model": "X5"
       },
       "reason": "Same short BMW SUV prefix with intent to select X5"
+    },
+    {
+      "query": "mb c-class",
+      "selection": "family",
+      "category": "exploratory",
+      "expected": {
+        "make": "Mercedes-Benz",
+        "model": "C-Class"
+      },
+      "reason": "Alias with a visible family choice"
+    },
+    {
+      "query": "mb c-class",
+      "selection": "hybrid",
+      "category": "exploratory",
+      "expected": {
+        "make": "Mercedes-Benz",
+        "model": "C-Class"
+      },
+      "reason": "Alias with a family available for variant selection"
+    },
+    {
+      "query": "b-max",
+      "selection": "model",
+      "category": "exploratory",
+      "expected": {
+        "make": "Ford",
+        "model": "B-MAX"
+      },
+      "reason": "Existing model-only match for a similar short key"
     }
   ],
   "negative": [
@@ -445,6 +475,24 @@
       "selection": "hybrid",
       "category": "documented",
       "reason": "Punctuation alone normalizes to an empty query"
+    },
+    {
+      "query": "mb c200",
+      "selection": "family",
+      "category": "exploratory",
+      "reason": "Alias cannot expose a hidden individual variant"
+    },
+    {
+      "query": "mb c diesel",
+      "selection": "hybrid",
+      "category": "exploratory",
+      "reason": "Alias cannot strip a fuel term or infer a family"
+    },
+    {
+      "query": "mb b-max",
+      "selection": "model",
+      "category": "exploratory",
+      "reason": "Alias cannot claim another make’s visible model"
     }
   ]
 }

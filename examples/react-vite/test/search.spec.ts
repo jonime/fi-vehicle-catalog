@@ -30,6 +30,8 @@ test('emits only the search entry and sends no requests while typing', async ({ 
   await expect(page.getByText('Škoda Octavia', { exact: true })).toBeVisible();
   await query.fill('vw golf');
   await expect(page.getByRole('listitem').first()).toHaveText('Volkswagen Golf');
+  await query.fill('mb c200');
+  await expect(page.getByRole('listitem').first()).toHaveText('Mercedes-Benz C 200');
   await query.clear();
   await expect(page.getByRole('listitem')).toHaveCount(0);
   expect(requests).toEqual(['/shop/search/', '/shop/search/' + script]);

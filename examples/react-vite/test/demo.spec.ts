@@ -58,6 +58,17 @@ test('selects a standalone model by keyboard and a hybrid family by pointer', as
   expect(requests).toEqual(['index.json', 'selector.json', 'makes/toyota.json', 'makes/bmw.json']);
 });
 
+test('loads years for a Mercedes-Benz model selected through the make abbreviation', async ({ page }) => {
+  await page.goto(searchDemo);
+  const search = page.getByRole('combobox', { name: 'Search make or model' });
+  await search.fill('mb c200');
+  await page.getByRole('option', { name: 'Mercedes-Benz C 200', exact: true }).click();
+  await expect(search).toHaveValue('Mercedes-Benz C 200');
+  const year = page.getByLabel('Year', { exact: true });
+  await expect(year).toBeEnabled();
+  await expect(year.getByRole('option', { name: '2018', exact: true })).toHaveCount(1);
+});
+
 test('a late selector response cannot reopen suggestions after a mode change', async ({ page }) => {
   const selectorFile = data + 'selector.json';
   let releaseSelector!: () => void;

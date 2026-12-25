@@ -17,8 +17,8 @@ export interface SelectorEntry {
 }
 
 const aliases = new Map([
-  ['Volkswagen', 'vw'],
-  ['Mercedes-Benz', 'mercedes'],
+  ['Volkswagen', ['vw']],
+  ['Mercedes-Benz', ['mercedes', 'mb']],
 ]);
 
 function searchKey(value: string) {
@@ -39,7 +39,7 @@ export function createVehicleSearch(
   const seen = new Map<string, Set<string>>();
   for (const { name: make, models, families } of selector) {
     const makeKey = searchKey(make);
-    const alias = aliases.get(make);
+    const aliasKeys = (aliases.get(make) ?? []).map(searchKey);
     const choices = selection === 'model' ? models : (families ?? models);
     const seenModels = seen.get(make) ?? new Set<string>();
     seen.set(make, seenModels);
@@ -47,8 +47,7 @@ export function createVehicleSearch(
       if (seenModels.has(model)) continue;
       seenModels.add(model);
       const modelKey = searchKey(model);
-      const keys = [modelKey, makeKey + modelKey];
-      if (alias) keys.push(alias + modelKey);
+      const keys = [modelKey, makeKey + modelKey, ...aliasKeys.map((aliasKey) => aliasKey + modelKey)];
       entries.push({ make, model, keys });
     }
   }
