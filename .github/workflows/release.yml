@@ -18,6 +18,7 @@ on:
       - '.github/workflows/release.yml'
       - 'scripts/download.ts'
       - 'scripts/release.ts'
+      - 'scripts/release-summary.ts'
       - 'scripts/package-comparison.ts'
       - 'scripts/package-data.ts'
       - 'test/download.test.ts'
@@ -102,7 +103,7 @@ jobs:
         run: node scripts/release.ts --dry-run
       - name: Exercise the release decision before bootstrap
         if: vars.NPM_PACKAGE_NAME == ''
-        run: node scripts/release.ts --dry-run --fixture
+        run: GITHUB_STEP_SUMMARY= node scripts/release.ts --dry-run --fixture
       - name: Save the verified package for publication
         if: >-
           vars.NPM_RELEASE_ENABLED == 'true' && vars.NPM_PACKAGE_NAME != ''

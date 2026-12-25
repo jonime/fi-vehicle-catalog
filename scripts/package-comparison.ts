@@ -5,6 +5,8 @@ import { dirname, join } from 'node:path';
 import type { CatalogIndex } from '../src/types.ts';
 import { catalogLoaderEntry, packageDataHash } from './package-data.ts';
 
+export class PackageComparisonError extends Error {}
+
 export type PackedFiles = Map<string, Buffer>;
 const makeFile = /^makes\/[a-z\d][a-z\d-]*\.json$/;
 const clientFile = /^client\/[a-z\d][a-z\d-]*\.(?:[cm]?js|d\.[cm]?ts)$/;
@@ -37,7 +39,7 @@ export function readPackedFiles(tarball: string): PackedFiles {
     details.some((line) => !line.startsWith('-')) ||
     entries.some((entry) => !/^package\/(?:[A-Za-z0-9_][A-Za-z0-9_.-]*\/)*[A-Za-z0-9_][A-Za-z0-9_.-]*$/.test(entry))
   ) {
-    throw new Error('Unsupported or duplicate entries in npm tarball.');
+    throw new PackageComparisonError('Unsupported or duplicate entries in npm tarball.');
   }
   const dir = mkdtempSync(join(dirname(tarball), 'contents-'));
   try {
@@ -50,7 +52,7 @@ export function readPackedFiles(tarball: string): PackedFiles {
 
 function file(files: PackedFiles, path: string) {
   const content = files.get(path);
-  if (!content?.length) throw new Error(`Missing or empty packed file ${path}.`);
+  if (!content?.length) throw new PackageComparisonError(`Missing or empty packed file ${path}.`);
   return content;
 }
 
@@ -82,11 +84,11 @@ function comparisonFiles(files: PackedFiles, expectedDataHash: string) {
   const index: CatalogIndex = JSON.parse(file(files, 'data/index.json').toString('utf8'));
   const archive: unknown = manifest.archiveSha256;
   if (typeof archive !== 'string' || !/^[a-f0-9]{64}$/.test(archive) || !Array.isArray(index.makes) || !index.makes.length) {
-    throw new Error('Packed data manifest or catalog index is incomplete.');
+    throw new PackageComparisonError('Packed data manifest or catalog index is incomplete.');
   }
   const paths = index.makes.map((make) => make?.file);
   if (new Set(paths).size !== paths.length || paths.some((path) => typeof path !== 'string' || !makeFile.test(path))) {
-    throw new Error('Invalid make-file inventory in the packed index.');
+    throw new PackageComparisonError('Invalid make-file inventory in the packed index.');
   }
   const hasSelector = files.has('data/selector.json');
   const dataPaths = hasSelector ? ['selector.json', ...paths] : paths;
@@ -98,7 +100,7 @@ function comparisonFiles(files: PackedFiles, expectedDataHash: string) {
     manifest.dataHash !== expectedDataHash ||
     packageDataHash(archive, index, (path) => file(files, `data/${path}`), hasSelector) !== expectedDataHash
   ) {
-    throw new Error('Packed catalog data does not match its data hash.');
+    throw new PackageComparisonError('Packed catalog data does not match its data hash.');
   }
 
   const settings = Object.fromEntries(Object.entries(pkg).filter(([key]) => !ignoredSettings.has(key)));
@@ -107,7 +109,7 @@ function comparisonFiles(files: PackedFiles, expectedDataHash: string) {
   const code = new Map([['package.json', digest(JSON.stringify(orderedSettings(settings)))]]);
   for (const [path, content] of files) {
     if (metadataFiles.has(path) || data.has(path)) continue;
-    if (!clientFile.test(path)) throw new Error(`Unrecognized packed file ${path}. Review the package contents before releasing.`);
+    if (!clientFile.test(path)) throw new PackageComparisonError(`Unrecognized packed file ${path}. Review the package contents before releasing.`);
     code.set(path, digest(path === 'client/catalog-loader.js' ? loaderWithoutInventory(content, paths) : content));
   }
   return { code, data, archive };
