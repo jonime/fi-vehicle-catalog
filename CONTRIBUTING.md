@@ -119,6 +119,8 @@ The job summary shows the curation report or a cache-miss notice. Same-repositor
 
 Full catalog builds, Pages deployments, and npm releases share the Traficom archive cache. A HEAD request checks for new data and a matching snapshot skips the full download and cache upload. The catalog still builds and runs its sanity checks with the verified input.
 
+Merges to `main` keep catalog validation. The npm release workflow evaluates the pending batch on Mondays at 07:00 UTC. Run it in **preview** mode to check a branch, or explicitly choose **publish** on current `main` to release all eligible changes and any snapshot update immediately. See [Automated releases](RELEASING.md#automated-releases) for the enablement switch and metadata recovery.
+
 ## Find your way around
 
 | Path                                                         | Purpose                                                    |

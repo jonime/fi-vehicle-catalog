@@ -293,12 +293,21 @@ export async function waitForPublishedManifest(
   return null;
 }
 
+function readStagedPackage(name: string, staged: ReleaseManifest) {
+  const packageJson = JSON.parse(readFileSync(join(stage, 'package.json'), 'utf8'));
+  if (packageJson.name !== name || packageJson.private !== true || packageJson.version !== staged.version)
+    throw new Error('Staged package manifest does not match the verified build.');
+  return packageJson;
+}
+
+function requireUnregisteredVersion(name: string, version: string) {
+  if (readNpmVersion(name, version)) throw new Error(`Version ${version} is already registered. Reconcile npm latest before proceeding.`);
+}
+
 async function publishArtifact(name: string, decision: string, staged: ReleaseManifest, repo: string) {
   const manifest = { ...staged, version: decision };
   const packageFile = join(stage, 'package.json');
-  const packageJson = JSON.parse(readFileSync(packageFile, 'utf8'));
-  if (packageJson.name !== name || packageJson.private !== true || packageJson.version !== staged.version)
-    throw new Error('Staged package manifest does not match the verified build.');
+  const packageJson = readStagedPackage(name, staged);
   delete packageJson.private;
   writeFileSync(packageFile, `${JSON.stringify({ ...packageJson, version: manifest.version }, null, 2)}\n`);
   writeFileSync(join(stage, 'data-manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
@@ -311,7 +320,7 @@ async function publishArtifact(name: string, decision: string, staged: ReleaseMa
     const files = readdirSync(dir);
     if (files.length !== 1 || !files[0].endsWith('.tgz')) throw new Error('Expected exactly one verified tarball to publish.');
     requireCurrentMain(repo, staged.sourceCommit);
-    if (readNpmVersion(name, decision)) throw new Error(`Version ${decision} is already registered. Reconcile npm latest before proceeding.`);
+    requireUnregisteredVersion(name, decision);
     const publish = spawnSync('npm', ['publish', join(dir, files[0]), '--access', 'public', '--provenance', `--registry=${registryUrl}`], {
       stdio: 'inherit',
     });
@@ -338,18 +347,25 @@ async function main() {
   const publishing = mode === '--publish';
   const name = process.env.NPM_PACKAGE_NAME;
   const repo = process.env.GITHUB_REPOSITORY ?? 'jonime/fi-vehicle-catalog';
+  const manualPublish = process.env.GITHUB_EVENT_NAME === 'workflow_dispatch' && process.env.NPM_RELEASE_MODE === 'publish';
+  if (manualPublish && process.env.GITHUB_REF !== 'refs/heads/main') {
+    throw new Error('Manual publication requires the main branch.');
+  }
+  const eligible =
+    process.env.GITHUB_ACTIONS === 'true' &&
+    process.env.GITHUB_REF === 'refs/heads/main' &&
+    (process.env.GITHUB_EVENT_NAME === 'schedule' || manualPublish) &&
+    process.env.NPM_RELEASE_ENABLED === 'true' &&
+    Boolean(name);
+  if (publishing && !eligible) {
+    throw new Error('Live publication requires an enabled scheduled or explicit manual publish run on main and an approved npm package name.');
+  }
+
   const head = git('rev-parse', 'HEAD');
   const staged = readManifest(readFileSync(join(stage, 'data-manifest.json'), 'utf8'));
   if (head !== staged.sourceCommit) throw new Error('Staged package was produced for a different source commit.');
+  if (name) readStagedPackage(name, staged);
   if (publishing) {
-    if (
-      process.env.GITHUB_ACTIONS !== 'true' ||
-      process.env.GITHUB_REF !== 'refs/heads/main' ||
-      process.env.NPM_RELEASE_ENABLED !== 'true' ||
-      !name
-    ) {
-      throw new Error('Live publication requires an enabled GitHub Actions run on main and an approved npm package name.');
-    }
     requireCurrentMain(repo, head);
   } else {
     const [packed] = JSON.parse(npm('pack', '--dry-run', './dist-pkg', '--json', '--ignore-scripts'));
@@ -370,7 +386,7 @@ async function main() {
   const bootstrap = latest?.version === bootstrapVersion ? latest : latest && name ? readNpmManifest(name, bootstrapVersion) : null;
   const services = githubServices(repo, head);
   const state = baselineState(bootstrap, latest, services);
-  if (!latest || state === 'bootstrap-missing') {
+  if (!name || !latest || state === 'bootstrap-missing') {
     const message = 'Bootstrap missing. An approved npm package, its 0.1.0 manifest, tag, and GitHub Release are required.';
     if (publishing) throw new Error(message);
     console.log(message);
@@ -380,12 +396,21 @@ async function main() {
     throw new Error('The npm latest package predates the bootstrap source commit.');
   }
   console.log('Registry baseline', latest);
+  function markActionable() {
+    if (eligible) requireCurrentMain(repo, head);
+    if (process.env.GITHUB_OUTPUT) {
+      appendFileSync(process.env.GITHUB_OUTPUT, eligible ? 'actionable=true\npublishable=true\n' : 'actionable=true\n');
+    }
+  }
+
   if (state === 'repair') {
     console.log(`Release v${latest.version} requires GitHub metadata reconciliation.`);
     if (publishing) {
       requireCurrentMain(repo, head);
       ensureReleaseMetadata(latest, services);
-    } else if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, 'actionable=true\n');
+    } else {
+      markActionable();
+    }
     return;
   }
   const decision = decideRelease({
@@ -396,11 +421,12 @@ async function main() {
   });
   console.log('Release decision', decision);
   if (!decision.nextVersion) return;
+  const next = services.metadata(decision.nextVersion);
+  if (next.tag || next.release) throw new Error(`GitHub already has metadata for unpublished version ${decision.nextVersion}.`);
   if (!publishing) {
-    if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, 'actionable=true\n');
-  } else if (name) {
-    const next = services.metadata(decision.nextVersion);
-    if (next.tag || next.release) throw new Error(`GitHub already has metadata for unpublished version ${decision.nextVersion}.`);
+    requireUnregisteredVersion(name, decision.nextVersion);
+    markActionable();
+  } else {
     const manifest = await publishArtifact(name, decision.nextVersion, staged, repo);
     ensureReleaseMetadata(manifest, services, latest);
   }

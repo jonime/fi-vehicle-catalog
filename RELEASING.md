@@ -31,13 +31,20 @@ To verify the baseline, run `npm view fi-vehicle-catalog@0.1.0 version` and `npm
 
 Use a Conventional Commit pull request title. Squash merges use the PR title as the commit subject and the PR description as the body so a `BREAKING CHANGE:` footer survives. Set the GitHub merge method and required title check in repository settings.
 
-The publish job runs when the repository variable `NPM_RELEASE_ENABLED` is set to `true` and the run on `main` has an actionable release plan.
+Pull requests that change the release workflow, shared catalog action, or release and download tooling run the release and downloader tests and validate the workflow with actionlint. Package-related PRs still get the Build catalog smoke tests. Pushes to `main` run Build catalog validation.
 
-Pull requests that change the release workflow, shared catalog action, or release and download tooling run the release and downloader unit tests and validate the release workflow with actionlint. These checks use mocked Traficom responses. The Build catalog workflow still runs the package smoke test for package-related PRs.
+The npm release workflow runs every Monday at 07:00 UTC. In **Actions → npm release → Run workflow**, choose one of two modes.
 
-Full release planning runs on pushes to `main`, weekly, and on manual dispatch. It checks Traficom with a HEAD request and reuses the GitHub Actions archive cache when the ETag, or Last-Modified and file size, still match. A cache miss or a changed snapshot triggers a full download. Each full run builds and sanity-checks the catalog and verifies the private tarball. With `NPM_PACKAGE_NAME` configured, the dry run uses the published baseline and compares the staged data hash and commit messages against npm `latest`.
+- **preview** is the default. Choose any branch to build and smoke-test its package, then see the decision in the plan log. The run has read-only repository permissions.
+- **publish** requires current `main`. Use it for an immediate release of the complete pending batch, including any new Traficom snapshot.
 
-To check the full release path before merge, manually run the npm release workflow on the PR branch. The publish job requires `main`. To verify locally, run the baseline check and fixture after staging the package.
+Both paths check Traficom with a HEAD request and reuse a cached archive when its validators match. Each full run builds and sanity-checks the catalog and verifies the private tarball. With `NPM_PACKAGE_NAME` configured, the plan uses verified npm `latest` and GitHub release metadata as its baseline. It considers every commit since the published source and applies the highest eligible bump once. A changed data hash can trigger a patch on its own. A weekly run after a manual release uses the new baseline and skips when there are no eligible changes.
+
+Scheduled and manual publication share one concurrency group. Previews run independently. The publish job requires an actionable plan, an approved `NPM_PACKAGE_NAME`, and `NPM_RELEASE_ENABLED=true`. Set `NPM_RELEASE_ENABLED` to `false` or remove it to pause publishing while keeping plans available.
+
+If a run reports a stale source commit, dispatch again from current `main`. If npm accepted the version and GitHub metadata creation failed, verify that npm `latest` points to the expected version and dispatch **publish** from current `main` to repair the missing tag or GitHub Release. If npm or GitHub reports a conflicting baseline, check the registry manifest and GitHub metadata before retrying.
+
+To check the full release path before merge, run **preview** on the PR branch. To verify locally, run the baseline check and fixture after staging the package.
 
 ```sh
 NPM_PACKAGE_NAME=fi-vehicle-catalog node scripts/release.ts --dry-run

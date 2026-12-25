@@ -48,6 +48,8 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 ## Status
 
+- Spec 047 batches npm releases on Mondays at 07:00 UTC. Manual runs default to read-only preview and can publish the pending batch from current `main`.
+
 - Spec 044 audits 156 published model keys outside the 30 largest makes. `FINDINGS.md` records four spelling corrections for follow-up and identifies grouping candidates and unresolved labels.
 
 - Spec 043 adds `mb` as a Mercedes-Benz search prefix for the choices visible in each selection mode. The comparison report records first-place results for both motivating queries.
