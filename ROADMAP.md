@@ -2,7 +2,7 @@
 
 The **044** model-name audit identified four spelling corrections for focused follow-ups across Smart and Cadillac. Search accepts `mb` for Mercedes-Benz after the comparison in **043**.
 
-The [specs index](specs/README.md) tracks status, dependencies and completed work through 044.
+The [specs index](specs/README.md) tracks status, dependencies and completed work.
 
 ## Search and catalog quality
 
@@ -18,13 +18,13 @@ See the [model-name audit](FINDINGS.md#model-name-audit-outside-the-30-largest-m
 
 ## npm releases
 
-The [current workflow](RELEASING.md#automated-releases) checks for a release on every push to `main`. The proposed changes below would batch updates weekly and let maintainers ship urgent fixes sooner. Start 047 independently of search and curation.
+The [release workflow](RELEASING.md#automated-releases) batches updates weekly. Maintainers can preview a branch or publish the pending batch from current `main`.
 
-| Priority          | Work                                                                       | Outcome                                                                                                                                       |
-| ----------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| High              | [047 · Schedule weekly and manual releases](specs/047-release-schedule.md) | Keep merge checks. Publish eligible changes on Mondays at 07:00 UTC or by explicit request on current `main`. Manual runs default to preview. |
-| High, after 047   | [048 · Compare package contents](specs/048-package-changes.md)             | Check what consumers would receive before choosing a version. Skip demo-only changes and retain snapshot patches.                             |
-| Medium, after 048 | [049 · Preview pending releases](specs/049-release-preview.md)             | Show pending changes, the proposed version and the reasons for publishing, skipping, repairing metadata or stopping for review.               |
+| Priority          | Work                                                                       | Outcome                                                                                                                         |
+| ----------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Complete          | [047 · Schedule weekly and manual releases](specs/047-release-schedule.md) | Publishes eligible changes on Mondays at 07:00 UTC or by explicit request on current `main`. Manual runs default to preview.    |
+| High, after 047   | [048 · Compare package contents](specs/048-package-changes.md)             | Check what consumers would receive before choosing a version. Skip demo-only changes and retain snapshot patches.               |
+| Medium, after 048 | [049 · Preview pending releases](specs/049-release-preview.md)             | Show pending changes, the proposed version and the reasons for publishing, skipping, repairing metadata or stopping for review. |
 
 An immediate release includes all eligible changes since the last published version. The next weekly run uses that new baseline, so an unchanged package and snapshot produce no additional release.
 

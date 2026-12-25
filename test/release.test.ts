@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { delimiter, join } from 'node:path';
+import test, { type TestContext } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { packageDataHash } from '../scripts/package-data.ts';
 import {
   baselineState,
@@ -204,4 +209,167 @@ test('stops waiting when the registry tarball or latest remains unavailable', as
     );
     assert.equal(clock.now(), 20 * 60_000);
   }
+});
+
+const baseline: ReleaseManifest = { ...bootstrap, version: '0.6.0', sourceCommit: 'e'.repeat(40) };
+const manual = { GITHUB_EVENT_NAME: 'workflow_dispatch', NPM_RELEASE_MODE: 'publish' };
+const scheduled = { GITHUB_EVENT_NAME: 'schedule' };
+
+function releaseRun(t: TestContext, messages = ['feat: new lookup', 'fix: retry lookups', 'docs: document usage']) {
+  const dir = mkdtempSync(join(tmpdir(), 'catalog-release-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const bin = join(dir, 'bin');
+  mkdirSync(bin);
+  for (const command of ['npm', 'git', 'gh', 'tar']) {
+    symlinkSync(fileURLToPath(new URL('./fixtures/release-command.mjs', import.meta.url)), join(bin, command));
+  }
+  mkdirSync(join(dir, 'dist-pkg'));
+  writeFileSync(join(dir, 'writes'), '');
+  const statePath = join(dir, 'state.json');
+  writeFileSync(
+    statePath,
+    JSON.stringify({
+      head: next.sourceCommit,
+      main: next.sourceCommit,
+      messages,
+      latest: baseline.version,
+      tags: { [bootstrap.version]: bootstrap.sourceCommit, [baseline.version]: baseline.sourceCommit },
+      releases: [bootstrap.version, baseline.version],
+      registry: { [bootstrap.version]: bootstrap, [baseline.version]: baseline },
+    }),
+  );
+  return {
+    configure(patch: { main?: string; failSmoke?: boolean; failRelease?: boolean; advanceMain?: string; invalidCommit?: string }) {
+      writeFileSync(statePath, JSON.stringify({ ...JSON.parse(readFileSync(statePath, 'utf8')), ...patch }));
+    },
+    run(mode: '--publish' | '--dry-run', env: Record<string, string>, dataHash = baseline.dataHash) {
+      const output = join(dir, 'output');
+      writeFileSync(output, '');
+      writeFileSync(join(dir, 'dist-pkg/package.json'), JSON.stringify({ name: 'catalog-test', version: '0.0.0', private: true }));
+      writeFileSync(join(dir, 'dist-pkg/data-manifest.json'), JSON.stringify({ ...next, version: '0.0.0', dataHash }));
+      const result = spawnSync(process.execPath, [fileURLToPath(new URL('../scripts/release.ts', import.meta.url)), mode], {
+        cwd: dir,
+        encoding: 'utf8',
+        timeout: 15_000,
+        env: {
+          PATH: [bin, process.env.PATH].join(delimiter),
+          GITHUB_ACTIONS: 'true',
+          GITHUB_REF: 'refs/heads/main',
+          GITHUB_OUTPUT: output,
+          NPM_PACKAGE_NAME: 'catalog-test',
+          NPM_RELEASE_ENABLED: 'true',
+          ...env,
+        },
+      });
+      const outputs = readFileSync(output, 'utf8').split('\n');
+      return { ...result, actionable: outputs.includes('actionable=true'), publishable: outputs.includes('publishable=true') };
+    },
+    writes: () => readFileSync(join(dir, 'writes'), 'utf8').trim().split('\n').filter(Boolean),
+  };
+}
+
+test('the release CLI permits writes only for scheduled runs or an explicit manual publish on main', (t) => {
+  const release = releaseRun(t);
+  for (const env of [
+    { GITHUB_EVENT_NAME: 'push' },
+    { GITHUB_EVENT_NAME: 'pull_request' },
+    { GITHUB_EVENT_NAME: 'workflow_dispatch' },
+    { ...manual, NPM_RELEASE_MODE: 'preview' },
+    { ...manual, GITHUB_REF: 'refs/heads/topic' },
+    { ...manual, NPM_RELEASE_ENABLED: 'false' },
+    { ...manual, NPM_RELEASE_ENABLED: 'TRUE' },
+    { ...scheduled, NPM_PACKAGE_NAME: '' },
+    { ...scheduled, GITHUB_ACTIONS: 'false' },
+  ]) {
+    const result = release.run('--publish', env);
+    assert.equal(result.status, 1, JSON.stringify(env));
+    assert.match(result.stderr, /Live publication requires|Manual publication requires/);
+    assert.equal(result.actionable, false);
+  }
+  for (const env of [
+    { GITHUB_EVENT_NAME: 'workflow_dispatch' },
+    { ...manual, NPM_RELEASE_MODE: 'preview', GITHUB_REF: 'refs/heads/topic' },
+    { ...manual, NPM_RELEASE_ENABLED: 'false' },
+  ]) {
+    const result = release.run('--dry-run', env);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.actionable, true);
+    assert.equal(result.publishable, false);
+    assert.match(result.stdout, /0\.7\.0/);
+  }
+  assert.deepEqual(release.writes(), []);
+  const rejected = release.run('--dry-run', { ...manual, GITHUB_REF: 'refs/heads/topic' });
+  assert.equal(rejected.status, 1);
+  assert.equal(rejected.actionable, false);
+});
+
+test('manual publication batches feature, fix and docs commits once, and the next weekly run skips', (t) => {
+  const release = releaseRun(t);
+  const plan = release.run('--dry-run', manual);
+  assert.equal(plan.status, 0, plan.stderr);
+  assert.equal(plan.actionable, true);
+  assert.equal(plan.publishable, true);
+  assert.deepEqual(release.writes(), []);
+  const published = release.run('--publish', manual);
+  assert.equal(published.status, 0, published.stderr);
+  assert.deepEqual(release.writes(), ['publish:0.7.0', 'tag:0.7.0', 'release:0.7.0']);
+  const repeated = release.run('--publish', scheduled);
+  assert.equal(repeated.status, 0, repeated.stderr);
+  assert.match(repeated.stdout, /No releasable commits or changed catalog data/);
+  assert.equal(release.writes().length, 3);
+});
+
+test('an unchanged week skips and a changed snapshot alone publishes a patch', (t) => {
+  const release = releaseRun(t, []);
+  const unchanged = release.run('--dry-run', scheduled);
+  assert.equal(unchanged.status, 0, unchanged.stderr);
+  assert.equal(unchanged.actionable, false);
+  const published = release.run('--publish', scheduled, next.dataHash);
+  assert.equal(published.status, 0, published.stderr);
+  assert.deepEqual(release.writes(), ['publish:0.6.1', 'tag:0.6.1', 'release:0.6.1']);
+  const repeated = release.run('--dry-run', scheduled, next.dataHash);
+  assert.equal(repeated.status, 0, repeated.stderr);
+  assert.equal(repeated.actionable, false);
+});
+
+test('publication rechecks main after verification and rejects failed validation and invalid baselines', (t) => {
+  const release = releaseRun(t);
+  release.configure({ invalidCommit: baseline.sourceCommit });
+  const invalid = release.run('--dry-run', scheduled);
+  assert.equal(invalid.status, 1);
+  assert.match(invalid.stderr, /outside this build's history/);
+  assert.equal(invalid.actionable, false);
+  assert.equal(release.run('--publish', scheduled).status, 1);
+  release.configure({ invalidCommit: '', failSmoke: true });
+  const invalidTarball = release.run('--publish', scheduled);
+  assert.equal(invalidTarball.status, 1);
+  assert.match(invalidTarball.stderr, /Final package smoke check failed/);
+  release.configure({ failSmoke: false, advanceMain: 'f'.repeat(40) });
+  const superseded = release.run('--publish', manual);
+  assert.equal(superseded.status, 1);
+  assert.match(superseded.stderr, /no longer the current main commit/);
+  const stalePlan = release.run('--dry-run', scheduled);
+  assert.equal(stalePlan.status, 1);
+  assert.equal(stalePlan.actionable, false);
+  assert.equal(stalePlan.publishable, false);
+  assert.deepEqual(release.writes(), []);
+});
+
+test('a later run repairs GitHub metadata after npm accepts a publish, while preview makes no writes', (t) => {
+  const release = releaseRun(t);
+  release.configure({ failRelease: true });
+  const interrupted = release.run('--publish', scheduled);
+  assert.equal(interrupted.status, 1);
+  assert.deepEqual(release.writes(), ['publish:0.7.0', 'tag:0.7.0']);
+  release.configure({ failRelease: false });
+  const preview = release.run('--dry-run', { ...manual, NPM_RELEASE_MODE: 'preview' });
+  assert.equal(preview.status, 0, preview.stderr);
+  assert.match(preview.stdout, /requires GitHub metadata reconciliation/);
+  assert.equal(preview.actionable, true);
+  assert.equal(release.writes().length, 2);
+  const repaired = release.run('--publish', manual);
+  assert.equal(repaired.status, 0, repaired.stderr);
+  assert.deepEqual(release.writes(), ['publish:0.7.0', 'tag:0.7.0', 'release:0.7.0']);
+  assert.equal(release.run('--publish', scheduled).status, 0);
+  assert.equal(release.writes().length, 3);
 });

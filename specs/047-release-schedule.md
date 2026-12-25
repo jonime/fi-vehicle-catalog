@@ -2,7 +2,7 @@
 
 ## Status
 
-todo
+done
 
 ## Problem / motivation
 
@@ -28,10 +28,10 @@ Change `.github/workflows/release.yml` to separate validation from publication. 
 
 ## Acceptance criteria
 
-- [ ] Tests cover every event above, omitted manual input, disabled publication, stale heads and failed validation. Only the publish job can obtain write and OIDC permissions. Preview cannot publish, tag, create a release or repair metadata.
-- [ ] Starting at `0.6.0`, a package feature, a fix and documentation changes produce one `0.7.0` release. Repeating the run with identical inputs produces no new version.
-- [ ] A new Traficom snapshot alone can produce a patch. An unchanged week produces no release. A manual release followed by the weekly run cannot publish the same changes twice.
-- [ ] Offline tests cover overlapping requests and recovery after npm publication succeeds but GitHub metadata creation fails. An invalid baseline blocks publication.
+- [x] Tests cover every event above, omitted manual input, disabled publication, stale heads and failed validation. Only the publish job can obtain write and OIDC permissions. Preview cannot publish, tag, create a release or repair metadata.
+- [x] Starting at `0.6.0`, a package feature, a fix and documentation changes produce one `0.7.0` release. Repeating the run with identical inputs produces no new version.
+- [x] A new Traficom snapshot alone can produce a patch. An unchanged week produces no release. A manual release followed by the weekly run cannot publish the same changes twice.
+- [x] Offline tests cover overlapping requests and recovery after npm publication succeeds but GitHub metadata creation fails. An invalid baseline blocks publication.
 
 ## Out of scope
 
