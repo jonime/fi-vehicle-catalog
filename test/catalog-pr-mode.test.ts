@@ -19,6 +19,7 @@ const fullPaths = [
   'src/index.ts',
   'tsconfig.json',
   'tsconfig.package.json',
+  'tsconfig.tooling.json',
   'scripts/package.ts',
   'scripts/package-smoke.ts',
   'docs/package-README.md',

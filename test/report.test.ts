@@ -40,7 +40,10 @@ test('keeps individual unmapped keys when display names merge into a published g
     const row = (year: number, model: string) => `M1;;Example;${year}0101;${model}\n`;
     const csv = header + row(2020, 'FOO').repeat(4) + row(2020, 'OTHER').repeat(6) + row(2021, 'FOO').repeat(9);
     const result = await buildCatalog(Readable.from([csv]), { mappingsDir: dir, minVehicles: 10, minYear: 1950 });
-    assert.equal(result.makes[0].models[0].years[0].vehicles, 10);
+    const [year] = result.makes[0].models[0].years;
+    assert.equal(year.vehicles, 10);
+    assert.equal(year.complete, false);
+    assert.deepEqual(year.dimensions, {});
     assert.deepEqual(
       result.unmapped.map(({ key, vehicles, catalogVehicles }) => ({ key, vehicles, catalogVehicles })),
       [{ key: 'FOO', vehicles: 13, catalogVehicles: 4 }],

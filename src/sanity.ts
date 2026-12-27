@@ -145,7 +145,7 @@ export function catalogTotals(value: unknown): Totals {
       const label = `${makeLabel} model ${JSON.stringify(model.name)}`;
       if (models.has(model.name)) invalid(`duplicate ${label}`);
       if (model.family !== undefined && !isName(model.family)) invalid(`${label} has an invalid family name`);
-      models.set(model.name, { family: model.family, years: validateYears(model.years, label) });
+      models.set(model.name, { ...(model.family === undefined ? {} : { family: model.family }), years: validateYears(model.years, label) });
     }
     validateFamilies(make.families, models, makeLabel);
   }

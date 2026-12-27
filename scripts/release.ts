@@ -27,8 +27,8 @@ const precedence = ['none', 'patch', 'minor', 'major'] as const;
 type Bump = (typeof precedence)[number];
 
 function parseCommit(message: string) {
-  const [header, ...paragraphs] = message.trim().split(/\r?\n\s*\r?\n/);
-  const subject = header.split(/\r?\n/)[0];
+  const [header = '', ...paragraphs] = message.trim().split(/\r?\n\s*\r?\n/);
+  const [subject = ''] = header.split(/\r?\n/);
   const match = conventional.exec(subject);
   return { subject, type: match?.[1], breaking: Boolean(match?.[2]) || breakingFooter.test(paragraphs.at(-1) ?? '') };
 }
@@ -41,7 +41,9 @@ function commitBump(message: string): Bump {
 export function decideRelease(input: { lastVersion: string; commitMessages: string[]; dataHash: string; lastDataHash: string }) {
   const match = input.lastVersion.match(stableVersion);
   if (!match) throw new ReleaseError(`Invalid release baseline version: ${input.lastVersion}`);
-  const [major, minor, patch] = match.slice(1).map(Number);
+  const major = Number(match[1]);
+  const minor = Number(match[2]);
+  const patch = Number(match[3]);
   if (![major, minor, patch].every(Number.isSafeInteger)) throw new ReleaseError('Release version exceeds the safe integer range.');
   let bump: Bump = 'none';
   for (const message of input.commitMessages) {
@@ -139,13 +141,13 @@ export function releaseNotes(input: {
 }) {
   const { commitMessages, snapshotDate, repo, previousTag, tag, catalogOnly } = input;
   const repoUrl = repositoryUrl(repo);
-  const entries: Record<string, string[]> = {
-    'Breaking changes': [],
-    Features: [],
-    'Bug fixes and performance': [],
-    'Catalog data': [],
-    Documentation: [],
-    Maintenance: [],
+  const entries = {
+    'Breaking changes': Array<string>(),
+    Features: Array<string>(),
+    'Bug fixes and performance': Array<string>(),
+    'Catalog data': Array<string>(),
+    Documentation: Array<string>(),
+    Maintenance: Array<string>(),
   };
   for (const message of commitMessages) {
     const { subject, type, breaking } = parseCommit(message);
@@ -276,7 +278,7 @@ function readNpmPackage(name: string, version: string) {
   mkdirSync('.cache', { recursive: true });
   const dir = mkdtempSync(resolve('.cache/registry-'));
   try {
-    const packs = readRegistry<{ filename: string }[]>('pack', `${name}@${version}`, ['--ignore-scripts', '--pack-destination', dir]);
+    const packs = readRegistry<unknown>('pack', `${name}@${version}`, ['--ignore-scripts', '--pack-destination', dir]);
     if (packs === null) return null;
     const files = readPackedFiles(packPath(dir, packs));
     return { files, manifest: packedManifest(files, name, version) };
@@ -285,9 +287,10 @@ function readNpmPackage(name: string, version: string) {
   }
 }
 
-function packPath(dir: string, packs: { filename: string }[]) {
-  if (packs.length !== 1 || !/^[a-z0-9._-]+\.tgz$/i.test(packs[0]?.filename)) throw new ReleaseError('Expected exactly one npm tarball.');
-  return join(dir, packs[0].filename);
+function packPath(dir: string, packs: unknown) {
+  const filename: unknown = Array.isArray(packs) && packs.length === 1 ? packs[0]?.filename : undefined;
+  if (typeof filename !== 'string' || !/^[a-z0-9._-]+\.tgz$/i.test(filename)) throw new ReleaseError('Expected exactly one npm tarball.');
+  return join(dir, filename);
 }
 
 function packedManifest(files: PackedFiles, name: string, version: string) {
@@ -368,11 +371,11 @@ function githubServices(repo: string, head: string): ReleaseServices {
       const previousCommit = baseline?.sourceCommit ?? git('rev-parse', `refs/tags/${previousTag}^{commit}`);
       const notes = releaseNotes({
         commitMessages: commitsSince(previousCommit, manifest.sourceCommit),
-        snapshotDate: manifest.snapshotDate,
+        ...(manifest.snapshotDate === undefined ? {} : { snapshotDate: manifest.snapshotDate }),
         repo,
         previousTag,
         tag,
-        catalogOnly,
+        ...(catalogOnly === undefined ? {} : { catalogOnly }),
       });
       required('gh', ['release', 'create', tag, '--repo', repo, '--verify-tag', '--title', tag, '--notes-file', '-'], notes);
     },
@@ -442,11 +445,12 @@ async function publishArtifact(
   const packageJson = JSON.parse(stagedFiles.get('package.json')?.toString('utf8') ?? 'null');
   delete packageJson.private;
   const versionedFiles = new Map(stagedFiles);
-  for (const [path, content] of [
+  const updatedFiles: [string, string][] = [
     ['package.json', `${JSON.stringify({ ...packageJson, version: manifest.version }, null, 2)}\n`],
     ['data-manifest.json', `${JSON.stringify(manifest, null, 2)}\n`],
     ['README.md', packageReadme({ name, version: manifest.version, sourceCommit: manifest.sourceCommit })],
-  ]) {
+  ];
+  for (const [path, content] of updatedFiles) {
     writeFileSync(join(stage, path), content);
     versionedFiles.set(path, Buffer.from(content));
   }
@@ -456,8 +460,9 @@ async function publishArtifact(
     const smoke = spawnSync('npm', ['run', 'package:smoke'], { stdio: 'inherit', env: { ...process.env, PACKAGE_TARBALL_DIR: dir } });
     if (smoke.status !== 0 || smoke.error) throw new ReleaseError('Final package smoke check failed.');
     const files = readdirSync(dir);
-    if (files.length !== 1 || !files[0].endsWith('.tgz')) throw new ReleaseError('Expected exactly one verified tarball to publish.');
-    const tarball = join(dir, files[0]);
+    const [filename] = files;
+    if (files.length !== 1 || !filename?.endsWith('.tgz')) throw new ReleaseError('Expected exactly one verified tarball to publish.');
+    const tarball = join(dir, filename);
     const verifiedFingerprint = packedFingerprint(versionedFiles);
     if (packedFingerprint(readPackedFiles(tarball)) !== verifiedFingerprint) {
       throw new ReleaseError('The final verified tarball differs from the planned package.');
@@ -532,7 +537,10 @@ async function runRelease(summary: ReleaseSummary) {
   const head = (summary.head = git('rev-parse', 'HEAD'));
   summary.ref ||= execute('git', ['symbolic-ref', '--quiet', 'HEAD']).stdout?.trim() || 'Detached HEAD';
   const staged = (summary.staged = readManifest(readFileSync(join(stage, 'data-manifest.json'), 'utf8')));
-  if (!name) summary.name = stagedPackageName();
+  if (!name) {
+    const stagedName = stagedPackageName();
+    if (stagedName !== undefined) summary.name = stagedName;
+  }
   if (head !== staged.sourceCommit) throw new ReleaseError('Staged package was produced for a different source commit.');
   if (name) readStagedPackage(name, staged);
   if (publishing) {
@@ -630,7 +638,7 @@ async function runRelease(summary: ReleaseSummary) {
   summary.outcome = publishing ? 'Published release' : 'Propose a release';
   const notes = releaseNotes({
     commitMessages: commits.slice(0, summaryListLimit).map(({ message }) => message),
-    snapshotDate: packed.snapshotDate,
+    ...(packed.snapshotDate === undefined ? {} : { snapshotDate: packed.snapshotDate }),
     repo,
     previousTag: `v${latest.version}`,
     tag: `v${decision.nextVersion}`,
@@ -642,10 +650,11 @@ async function runRelease(summary: ReleaseSummary) {
 }
 
 async function main() {
+  const { NPM_PACKAGE_NAME: name, GITHUB_REF: ref } = process.env;
   const summary: ReleaseSummary = {
     repo: process.env.GITHUB_REPOSITORY ?? 'jonime/fi-vehicle-catalog',
-    name: process.env.NPM_PACKAGE_NAME,
-    ref: process.env.GITHUB_REF,
+    ...(name === undefined ? {} : { name }),
+    ...(ref === undefined ? {} : { ref }),
     writePolicy: 'This invocation makes no release writes.',
     outcome: 'Blocked',
   };

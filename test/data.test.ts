@@ -18,6 +18,7 @@ test('mapping validation reports file and line', () => {
   const cases: [string, string, RegExp][] = [
     ['make-aliases.csv', 'wrong,header\n', /:1:.*header/],
     ['make-aliases.csv', 'key,make\nKEY,Make,extra\n', /:2:.*fields/],
+    ['model-rules.csv', 'make,pattern,replacement,targetMake\nToyota,OLD,\n', /:2: expected 4 fields/],
     ['make-aliases.csv', 'key,make\n"KEY",Make\n', /:2:.*quotes/],
     ['make-aliases.csv', 'key,make\nkey,Make\n', /:2:.*key/],
     ['make-aliases.csv', 'key,make\nKEY,Make\nKEY,Make\n', /:3:.*duplicate/],
@@ -46,8 +47,18 @@ test('mapping validation reports file and line', () => {
   }
 });
 
+test('reports the missing mapping file by name', () => {
+  const files: Record<string, string> = valid();
+  delete files['model-families.csv'];
+  assert.throws(() => parseMappings(files), /model-families\.csv: missing required mapping file/);
+});
+
 test('rules preserve whitespace, empty fields and order', () => {
   const maps = parseMappings(valid());
+  const rule = maps.modelRules.get('Toyota')?.[0];
+  assert.ok(rule);
+  assert.equal(rule.replacement, '');
+  assert.equal(Object.hasOwn(rule, 'targetMake'), false);
   assert.deepEqual(canonicalModel(maps, 'Toyota', 'NEW OLD'), { make: 'Toyota', key: 'FINAL' });
   assert.deepEqual(canonicalModel(maps, 'Toyota', 'NEWOLD'), { make: 'Toyota', key: 'FINALOLD' });
   assert.equal(maps.modelOverrides.get('Toyota|QASHQAI+2'), 'Qashqai+2');

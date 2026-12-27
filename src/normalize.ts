@@ -29,44 +29,54 @@ export const modelKey = (s: string) => stripAccents(s).toUpperCase().replace(/\s
 
 export const isAllCaps = (s: string) => s === s.toUpperCase() && /[A-Z]{2}/.test(s);
 
-type CsvFile = { name: string; text: string };
-type CsvRow = { line: number; fields: string[] };
+type CsvRow = { line: number };
+type CsvFields<Header extends readonly string[]> = { [Index in keyof Header]: string };
+
+function matchesHeader<Header extends readonly string[]>(fields: string[], header: Header): fields is string[] & CsvFields<Header> {
+  return fields.length === header.length;
+}
 
 /** Parse mapping files without losing their header, line numbers or significant rule whitespace. */
-function parseCsv(file: CsvFile, header: string[]): CsvRow[] {
-  const lines = file.text.split(/\r?\n/);
-  const fail = (line: number, message: string): never => {
-    throw new Error(`${file.name}:${line}: ${message}`);
-  };
-  if (lines[0] !== header.join(',')) fail(1, `expected header ${header.join(',')}`);
-  const rows: CsvRow[] = [];
-  for (let i = 1; i < lines.length; i++) {
-    if (!lines[i] && i === lines.length - 1) continue;
-    const fields = lines[i].split(',');
-    if (fields.length !== header.length) fail(i + 1, `expected ${header.length} fields`);
-    if (lines[i].includes('"')) fail(i + 1, 'quotes are not allowed');
+function parseCsv<const Header extends readonly string[]>(name: string, text: string, header: Header) {
+  const [first, ...lines] = text.split(/\r?\n/);
+  function fail(line: number, message: string): never {
+    throw new Error(`${name}:${line}: ${message}`);
+  }
+  if (first !== header.join(',')) fail(1, `expected header ${header.join(',')}`);
+  const rows: (CsvRow & { fields: CsvFields<Header> })[] = [];
+  const isRules = name === 'model-rules.csv';
+  for (const [index, text] of lines.entries()) {
+    if (!text && index === lines.length - 1) continue;
+    const line = index + 2;
+    const fields = text.split(',');
+    if (!matchesHeader(fields, header)) fail(line, `expected ${header.length} fields`);
+    if (text.includes('"')) fail(line, 'quotes are not allowed');
     fields.forEach((value, j) => {
-      const ruleText = file.name.endsWith('model-rules.csv') && (j === 1 || j === 2);
-      if (!ruleText && value !== value.trim()) fail(i + 1, `field ${header[j]} must be trimmed`);
-      if (!value && !(file.name.endsWith('model-rules.csv') && (j === 2 || j === 3))) fail(i + 1, `field ${header[j]} must not be empty`);
+      const ruleText = isRules && (j === 1 || j === 2);
+      if (!ruleText && value !== value.trim()) fail(line, `field ${header[j]} must be trimmed`);
+      if (!value && !(isRules && (j === 2 || j === 3))) fail(line, `field ${header[j]} must not be empty`);
     });
-    rows.push({ line: i + 1, fields });
+    rows.push({ line, fields });
   }
   return rows;
 }
 
 /** Validate and load mapping files. The same parser is used by tests and the build. */
 export function parseMappings(files: Record<string, string>): Mappings {
-  const rows = (name: string, header: string[]) => parseCsv({ name, text: files[name] }, header);
+  function rows<const Header extends readonly string[]>(name: string, header: Header) {
+    const text = files[name];
+    if (text === undefined) throw new Error(`${name}: missing required mapping file`);
+    return parseCsv(name, text, header);
+  }
   const aliases = rows('make-aliases.csv', ['key', 'make']);
   const overrides = rows('model-overrides.csv', ['make', 'key', 'model']);
   const excluded = rows('excluded-makes.csv', ['make', 'reason']);
   const rules = rows('model-rules.csv', ['make', 'pattern', 'replacement', 'targetMake']);
   const familyFile = 'model-families.csv';
   const families = rows(familyFile, ['make', 'model', 'family']);
-  const fail = (file: string, row: CsvRow, message: string): never => {
+  function fail(file: string, row: CsvRow, message: string): never {
     throw new Error(`${file}:${row.line}: ${message}`);
-  };
+  }
   const excludedMakes = new Set<string>();
   for (const row of excluded) {
     const [make] = row.fields;
@@ -108,11 +118,11 @@ export function parseMappings(files: Record<string, string>): Mappings {
       fail('model-rules.csv', row, 'invalid regular expression');
     }
     const list = modelRules.get(make) ?? [];
-    list.push({ re: re!, replacement, targetMake: targetMake || undefined });
+    list.push({ re, replacement, ...(targetMake ? { targetMake } : {}) });
     modelRules.set(make, list);
   }
   const modelFamilies = new Map<string, Map<string, string>>();
-  const modelNames = new Map<string, CsvRow>();
+  const modelNames = new Map<string, (typeof families)[number]>();
   const familyNames = new Map<string, string>();
   for (const row of families) {
     const [make, model, family] = row.fields;
@@ -202,7 +212,7 @@ export function prettify(key: string): string {
     .map((w) =>
       w
         .split('-')
-        .map((p) => (p.length <= 3 || /\d/.test(p) ? p : p[0] + p.slice(1).toLowerCase()))
+        .map((p) => (p.length <= 3 || /\d/.test(p) ? p : p.charAt(0) + p.slice(1).toLowerCase()))
         .join('-'),
     )
     .join(' ');
@@ -210,5 +220,11 @@ export function prettify(key: string): string {
 
 export function median(sorted: number[]): number {
   const n = sorted.length;
-  return n % 2 ? sorted[(n - 1) / 2] : Math.round((sorted[n / 2 - 1] + sorted[n / 2]) / 2);
+  const middle = Math.floor(n / 2);
+  const upper = sorted[middle];
+  if (upper === undefined) throw new Error('Cannot calculate a median without measurements.');
+  if (n % 2) return upper;
+  const lower = sorted[middle - 1];
+  if (lower === undefined) throw new Error('Missing lower middle measurement.');
+  return Math.round((lower + upper) / 2);
 }

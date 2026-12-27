@@ -7,7 +7,7 @@ while IFS= read -r -d '' path; do
   case "$path" in
     demo/* | src/search.ts | src/search-entry.ts | src/selector-loader.d.ts | \
       src/client.ts | src/types.ts | src/catalog-loader.d.ts | src/index.ts | \
-      tsconfig.json | tsconfig.package.json | scripts/package*.ts | docs/package-README.md | \
+      tsconfig.json | tsconfig.package.json | tsconfig.tooling.json | scripts/package*.ts | docs/package-README.md | \
       examples/react-vite/* | package.json | package-lock.json | .github/workflows/build-catalog.yml)
       mode=full
       ;;

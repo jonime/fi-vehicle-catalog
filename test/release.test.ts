@@ -451,6 +451,18 @@ test('unsupported or missing comparison inputs block a plan', (t) => {
   assert.equal(incomplete.publishable, false);
 });
 
+test('release planning rejects missing or invalid npm tarball names', (t) => {
+  const release = releaseRun(t);
+  for (const stagedPackResult of [[], [{}], [{ filename: null }], [{ filename: '../staged.tgz' }]]) {
+    release.configure({ stagedPackResult });
+    const result = release.run('--dry-run', scheduled);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /Expected exactly one npm tarball/);
+    assert.equal(result.publishable, false);
+  }
+  assert.deepEqual(release.writes(), []);
+});
+
 test('publication rejects changes to the planned artifact or baseline', (t) => {
   const release = releaseRun(t);
   assert.equal(release.run('--dry-run', scheduled).publishable, true);

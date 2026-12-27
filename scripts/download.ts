@@ -38,11 +38,12 @@ async function fetchRegister(method: 'HEAD' | 'GET'): Promise<Response> {
 
 function responseMetadata({ headers }: Response) {
   const size = Number(headers.get('content-length'));
+  const etag = headers.get('etag');
   return {
     url: URL_,
     size: Number.isSafeInteger(size) && size > 0 ? size : null,
     lastModified: headers.get('last-modified') ?? 'unknown',
-    etag: headers.get('etag') || undefined,
+    ...(etag ? { etag } : {}),
   };
 }
 

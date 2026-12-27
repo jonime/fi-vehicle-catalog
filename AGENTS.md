@@ -48,6 +48,8 @@ Precomputed catalog of make → model → year with dimensions for passenger car
 
 ## Status
 
+- Spec 045 checks indexed access and optional properties across source and scripts. On the same Traficom snapshot, the catalog entries, worklist, selector and packaged data hash matched the baseline.
+
 - Spec 049 shows the npm release plan in the CLI and Actions job summary, including verified inputs, pending commits, the decision and whether the invocation permits writes.
 
 - Spec 048 compares the npm tarball with the staged package, uses applicable commit titles and the data hash to plan releases, and checks the plan again before publication.
