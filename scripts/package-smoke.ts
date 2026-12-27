@@ -39,6 +39,7 @@ try {
     unpackedSize: number;
     files: { path: string }[];
   }[];
+  assert.ok(packed, 'npm pack returned no tarball.');
   assert.deepEqual(packed.files.map(({ path }) => path).sort(), expected);
   console.log(`Tarball ${packed.size} bytes packed, ${packed.unpackedSize} bytes unpacked (${packed.files.length} files)`);
   writeFileSync(join(consumer, 'package.json'), JSON.stringify({ private: true, type: 'module' }));

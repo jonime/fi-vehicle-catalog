@@ -42,6 +42,7 @@ test('a matching ETag skips the GET and a changed ETag replaces a same-size arch
 test('Last-Modified and size are required to reuse an archive without an ETag', async (t) => {
   const { root, remote, requests, download } = register(t, { 'last-modified': firstDate });
   const first = await download();
+  assert.equal(Object.hasOwn(first, 'etag'), false);
   assert.equal(snapshotCacheKey(await download()), snapshotCacheKey(first));
   assert.deepEqual(requests, ['HEAD', 'GET', 'HEAD']);
   remote.headers['last-modified'] = secondDate;

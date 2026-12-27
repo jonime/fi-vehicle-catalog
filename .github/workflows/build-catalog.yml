@@ -19,6 +19,7 @@ on:
       - '.nvmrc'
       - 'tsconfig.json'
       - 'tsconfig.package.json'
+      - 'tsconfig.tooling.json'
       - '.github/actions/build-catalog/**'
       - '.github/workflows/build-catalog.yml'
 

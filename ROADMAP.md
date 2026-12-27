@@ -30,9 +30,9 @@ An immediate release includes all eligible changes since the last published vers
 
 ## Maintenance
 
-| Priority         | Work                                                                            | When to start                                                                                                                      |
+| Priority         | Work                                                                            | Outcome or start condition                                                                                                         |
 | ---------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Medium           | [045 · Extend strict TypeScript checks](specs/045-strict-tooling.md)            | When revisiting scripts or parsers, extend the package checks to catch missing inputs before they affect a build.                  |
+| Complete         | [045 · Extend strict TypeScript checks](specs/045-strict-tooling.md)            | Checks indexed access and optional properties across source and scripts.                                                           |
 | Low, conditional | [046 · Separate release planning from publishing](specs/046-release-modules.md) | After 047 and 048, separate planning and publishing if they need independent changes. Preserve the CLI and publication safeguards. |
 
-Neither maintenance item blocks search or curation. Follow the [spec workflow](specs/README.md#workflow) for implementation. Keep completed work in the index and update this order as the reports and priorities change.
+The remaining maintenance item can proceed independently of search and curation. Follow the [spec workflow](specs/README.md#workflow) for implementation. Keep completed work in the index and update this order as the reports and priorities change.

@@ -57,7 +57,7 @@ function file(files: PackedFiles, path: string) {
 }
 
 export function packedFingerprint(files: PackedFiles) {
-  return digest(JSON.stringify([...files].map(([path, content]) => [path, digest(content)]).sort(([a], [b]) => (a < b ? -1 : 1))));
+  return digest(JSON.stringify([...files].map(([path, content]) => [path, digest(content)] as const).sort(([a], [b]) => (a < b ? -1 : 1))));
 }
 
 // Resolve conditional exports and imports in the order written in package.json.

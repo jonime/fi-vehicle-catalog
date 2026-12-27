@@ -73,9 +73,11 @@ export async function buildCatalog(csv: Readable, opts: BuildOptions): Promise<R
   const parser = csv.pipe(parse({ delimiter: ';', columns: true, relax_quotes: true, relax_column_count: true, skip_empty_lines: true }));
   for await (const r of parser as AsyncIterable<Record<string, string>>) {
     stats.rows++;
-    if (!CLASSES.has(r.ajoneuvoluokka)) continue;
+    const vehicleClass = r.ajoneuvoluokka;
+    if (vehicleClass === undefined || !CLASSES.has(vehicleClass)) continue;
     stats.sourcePassengerCars++;
-    if (EXCLUDED_BODY_TYPES.has(r.korityyppi)) continue;
+    const bodyType = r.korityyppi;
+    if (bodyType !== undefined && EXCLUDED_BODY_TYPES.has(bodyType)) continue;
     stats.passenger++;
     const rawMake = r.merkkiSelvakielinen?.trim();
     if (!rawMake) {
@@ -120,7 +122,7 @@ export async function buildCatalog(csv: Readable, opts: BuildOptions): Promise<R
     }
   }
 
-  const makeName = (mk: string) => resolveMake(mk, makeRaw.get(mk)!, maps);
+  const makeName = (mk: string) => resolveMake(mk, makeRaw.get(mk), maps);
   return finalize(groups, makeName, maps, opts, stats);
 }
 
@@ -132,7 +134,9 @@ function summarize(year: number, { n, vals }: Measurements): YearEntry {
   const dimensions: YearEntry['dimensions'] = {};
   for (const d of DIMS) {
     const values = vals[d].sort((a, b) => a - b);
-    if (values.length) dimensions[d] = { median: median(values), min: values[0], max: values[values.length - 1], n: values.length };
+    const min = values[0];
+    const max = values.at(-1);
+    if (min !== undefined && max !== undefined) dimensions[d] = { median: median(values), min, max, n: values.length };
   }
   return { year, vehicles: n, complete: CORE_DIMS.every((d) => dimensions[d]), dimensions };
 }
@@ -149,12 +153,15 @@ function summarizeFamilyYear(year: number, members: Measurements[]): YearEntry {
 
 const compareNames = (a: string, b: string) => a.localeCompare(b, 'fi', { numeric: true });
 
-function resolveMake(mk: string, raw: Map<string, number>, maps: Mappings): string {
+function resolveMake(mk: string, raw: Map<string, number> | undefined, maps: Mappings): string {
   const alias = maps.makeAliases.get(mk);
   if (alias) return alias;
+  if (!raw) throw new Error(`Missing observed make spellings for ${mk}.`);
   const top = [...raw.entries()].sort((a, b) => b[1] - a[1]);
+  const first = top[0];
+  if (!first) throw new Error(`Missing observed make spellings for ${mk}.`);
   const mixed = top.find(([s]) => !isAllCaps(s));
-  return mixed ? mixed[0] : prettify(top[0][0]);
+  return mixed ? mixed[0] : prettify(first[0]);
 }
 
 function finalize(

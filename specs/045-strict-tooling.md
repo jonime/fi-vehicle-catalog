@@ -2,7 +2,7 @@
 
 ## Status
 
-todo
+done
 
 ## Problem / motivation
 
@@ -17,10 +17,10 @@ todo
 
 ## Acceptance criteria
 
-- [ ] `npm run check` enforces both options across source and scripts without a catalog, generated package or network access. A PR changing only the new config selects the full catalog check.
-- [ ] Tests cover missing required mapping input, a short row, a valid blank replacement, a missing optional field and a group with no usable values for a measurement. Invalid input produces an actionable error. Missing measurements stay absent.
-- [ ] The migration uses validated types or local guards. No blanket casts, new unchecked non-null assertions, suppression comments or file exclusions hide errors.
-- [ ] On identical inputs, catalog entries, the worklist, selector and packaged data hash match the baseline. The package still emits working JavaScript and declarations.
+- [x] `npm run check` enforces both options across source and scripts without a catalog, generated package or network access. A PR changing only the new config selects the full catalog check.
+- [x] Tests cover missing required mapping input, a short row, a valid blank replacement, a missing optional field and a group with no usable values for a measurement. Invalid input produces an actionable error. Missing measurements stay absent.
+- [x] The migration uses validated types or local guards. No blanket casts, new unchecked non-null assertions, suppression comments or file exclusions hide errors.
+- [x] On identical inputs, catalog entries, the worklist, selector and packaged data hash match the baseline. The package still emits working JavaScript and declarations.
 
 ## Out of scope
 

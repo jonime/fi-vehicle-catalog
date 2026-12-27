@@ -11,19 +11,26 @@ export interface UnmappedRow {
 }
 
 export function parseWorklist(csv: string): UnmappedRow[] {
-  const records = parse(csv, { columns: true, skip_empty_lines: true, bom: true }) as Record<string, string>[];
+  const records = parse<Record<string, string | undefined>>(csv, { columns: true, skip_empty_lines: true, bom: true });
   // Check the header even for an empty worklist.
-  const header = parse(csv, { to_line: 1, bom: true })[0] as string[] | undefined;
+  const header = parse(csv, { to_line: 1, bom: true })[0];
   if (!header || !['make', 'model', 'vehicles', 'allCaps', 'key', 'catalogVehicles'].every((name) => header.includes(name))) {
     throw new Error('Worklist schema is outdated or invalid; run npm run build to regenerate dist/unmapped.csv.');
   }
-  return records.map((r) => {
-    const vehicles = Number(r.vehicles),
-      catalogVehicles = Number(r.catalogVehicles);
-    if (!r.make || !r.key || !/^\d+$/.test(r.vehicles) || !/^\d+$/.test(r.catalogVehicles) || !['true', 'false'].includes(r.allCaps)) {
+  return records.map(({ make, model, vehicles, allCaps, key, catalogVehicles }) => {
+    if (
+      !make ||
+      model === undefined ||
+      !key ||
+      vehicles === undefined ||
+      !/^\d+$/.test(vehicles) ||
+      catalogVehicles === undefined ||
+      !/^\d+$/.test(catalogVehicles) ||
+      (allCaps !== 'true' && allCaps !== 'false')
+    ) {
       throw new Error('Invalid worklist row; run npm run build to regenerate dist/unmapped.csv.');
     }
-    return { make: r.make, model: r.model, vehicles, allCaps: r.allCaps === 'true', key: r.key, catalogVehicles };
+    return { make, model, vehicles: Number(vehicles), allCaps: allCaps === 'true', key, catalogVehicles: Number(catalogVehicles) };
   });
 }
 

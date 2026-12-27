@@ -115,7 +115,7 @@ if (import.meta.main) {
       settings: catalogBuildSettings(),
       catalog,
       unmapped,
-      sourcePassengerCars,
+      ...(sourcePassengerCars === undefined ? {} : { sourcePassengerCars }),
     };
     writeFileSync(reportPath, JSON.stringify(baseline) + '\n');
   } else if (command === 'summary' && first && second) {

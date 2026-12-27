@@ -87,6 +87,10 @@ if (command === 'git') {
   }
 } else if (command === 'npm') {
   if (action === 'pack' && target === './dist-pkg') {
+    if (state.stagedPackResult !== undefined) {
+      json(state.stagedPackResult);
+      process.exit(0);
+    }
     const filename = 'staged.tgz';
     pack(join(args[args.indexOf('--pack-destination') + 1], filename), stageFiles());
     json([{ filename }]);
