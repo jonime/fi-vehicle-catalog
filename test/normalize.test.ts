@@ -97,6 +97,23 @@ test('fixDisplay restores brand casing', () => {
   assert.equal(fixDisplay('iX1 xDrive30'), 'iX1 xDrive30');
 });
 
+test('audited Smart and Cadillac model keys use their corrected display names', () => {
+  const cases = [
+    ['Smart', 'FORTWO COUPE', 'fortwo coupé'],
+    ['Smart', 'FORTWO COUPE MHD', 'fortwo coupé'],
+    ['Smart', 'FORTWO COUPE CDI', 'fortwo coupé'],
+    ['Smart', 'FORFOUR', 'forfour'],
+    ['Smart', 'FORFOUR 1.3', 'forfour'],
+    ['Smart', 'FORTWO CABRIO', 'fortwo cabrio'],
+    ['Smart', 'FORTWO CABRIO CDI', 'fortwo cabrio'],
+    ['Cadillac', 'COUPE DE VILLE', 'Coupe de Ville'],
+  ];
+  for (const [make, raw, expected] of cases) {
+    const model = canon(make, raw);
+    assert.equal(maps.modelOverrides.get(`${model.make}|${model.key}`), expected, `${make} ${raw}`);
+  }
+});
+
 test('removes observed engine and trim suffixes while preserving body names', () => {
   const cases = [
     ['Toyota', 'Auris Hybrid', 'AURIS', 'Auris Touring Sports', 'AURIS TOURING SPORTS'],

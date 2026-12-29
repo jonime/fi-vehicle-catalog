@@ -1,6 +1,6 @@
 # Roadmap
 
-The **044** model-name audit identified four spelling corrections for focused follow-ups across Smart and Cadillac. Search accepts `mb` for Mercedes-Benz after the comparison in **043**.
+The catalog includes the four Smart and Cadillac spelling corrections identified in the **044** model-name audit. Search accepts `mb` for Mercedes-Benz after the comparison in **043**.
 
 The [specs index](specs/README.md) tracks status, dependencies and completed work.
 
@@ -14,7 +14,7 @@ The [specs index](specs/README.md) tracks status, dependencies and completed wor
 
 The [alias comparison](CONTRIBUTING.md#mercedes-benz-abbreviation-spec-043) placed both motivating queries first. The hand-written examples cannot estimate shopper traffic.
 
-See the [model-name audit](FINDINGS.md#model-name-audit-outside-the-30-largest-makes-spec-044) for the ranked spelling proposals and the grouping candidates that need owner review. When a new snapshot changes popular labels, repeat the [curation report](CONTRIBUTING.md#curate-make-and-model-names) to reassess priorities.
+See the [model-name audit](FINDINGS.md#model-name-audit-outside-the-30-largest-makes-spec-044) for the evidence behind the spelling corrections and the grouping candidates that need owner review. When a new snapshot changes popular labels, repeat the [curation report](CONTRIBUTING.md#curate-make-and-model-names) to reassess priorities.
 
 ## npm releases
 
